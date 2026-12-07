@@ -81,13 +81,17 @@ class PreviewImageStorage {
 
   /// Full path of the stored image [fileName], for display.
   ///
-  /// Returns `null` until the folder has been resolved, which [store] always
-  /// does, so a name returned by [store] always has a path.
+  /// Returns `null` until the folder has been resolved, which [store] and
+  /// [resolveDirectory] do, so a name returned by [store] always has a path.
   String? filePathFor(String fileName) {
     final directoryPath = _directoryPath;
     if (directoryPath == null) return null;
     return p.join(directoryPath, fileName);
   }
+
+  /// Resolves the preview image folder, so [filePathFor] can build paths of
+  /// images stored earlier, e.g. before showing saved links.
+  Future<void> resolveDirectory() => _directory();
 
   Future<Directory> _directory() => _directoryFuture ??= _createDirectory();
 

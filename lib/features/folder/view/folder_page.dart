@@ -10,6 +10,7 @@ import 'package:keep_links/features/folder/view/widgets/folder_card.dart';
 import 'package:keep_links/features/home/constants/constants.dart';
 import 'package:keep_links/features/theme/colors.dart';
 import 'package:keep_links/features/theme/theme.dart';
+import 'package:keep_links/features/trash/view/trash_page.dart';
 
 /// Lists the folders, with each folder's URL count and first URL.
 class FolderPage extends StatelessWidget {
@@ -92,7 +93,9 @@ class FolderView extends StatelessWidget {
           tooltip: 'Trash',
           icon: Icons.delete_outline_rounded,
           onPressed: () {
-            // TODO: Open the trash screen once it exists.
+            Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => const TrashPage()));
           },
         ),
         Padding(

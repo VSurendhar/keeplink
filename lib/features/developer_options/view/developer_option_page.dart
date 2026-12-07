@@ -11,6 +11,7 @@ import 'package:keep_links/features/settings/service/app_settings_service.dart';
 import 'package:keep_links/features/settings/view/app_settings_page.dart';
 import 'package:keep_links/features/theme/colors.dart';
 import 'package:keep_links/features/theme/theme.dart';
+import 'package:keep_links/features/trash/view/trash_page.dart';
 import 'package:keep_links/utils/utils.dart';
 
 class DeveloperOptionPage extends StatelessWidget {
@@ -110,6 +111,15 @@ class DeveloperOptionView extends StatelessWidget {
                     MaterialPageRoute<void>(
                       builder: (_) => const AddNewLinkPage(),
                     ),
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
+              _buildButton(
+                title: 'Trash Page',
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const TrashPage()),
                   );
                 },
               ),
