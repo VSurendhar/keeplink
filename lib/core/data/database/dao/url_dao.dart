@@ -12,7 +12,7 @@ import 'package:keep_links/core/utils/app_defaults.dart';
 
 @dao
 abstract class UrlDao {
-  @Query('SELECT * FROM url WHERE trash = 0')
+  @Query('SELECT * FROM url WHERE trash = 0 ORDER BY updated_at DESC, id DESC')
   Stream<List<Url>> findAllUrl();
 
   @Query('SELECT * FROM url WHERE trash = 1 ORDER BY updated_at DESC, id DESC')

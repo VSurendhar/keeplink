@@ -36,6 +36,14 @@ class UrlTag {
   final int tagId;
 
   @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is UrlTag && other.urlId == urlId && other.tagId == tagId;
+
+  @override
+  int get hashCode => Object.hash(urlId, tagId);
+
+  @override
   String toString() {
     return 'UrlTag{urlId: $urlId, tagId: $tagId}';
   }

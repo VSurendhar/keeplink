@@ -28,6 +28,17 @@ class Tag {
   }
 
   @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Tag &&
+          other.id == id &&
+          other.tagName == tagName &&
+          other.trash == trash;
+
+  @override
+  int get hashCode => Object.hash(id, tagName, trash);
+
+  @override
   String toString() {
     return 'Tag{id: $id, tagName: $tagName, trash: $trash}';
   }

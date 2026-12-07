@@ -56,17 +56,20 @@ class MockUrlStore implements UrlStore {
 
   void _notifyFolders() => _folderStreamController.add(_untrashedFolders);
 
-  List<Url> get _untrashedUrls =>
-      List.unmodifiable(_urls.where((url) => !url.trash));
+  List<Url> get _untrashedUrls => List.unmodifiable(
+    _urls.where((url) => !url.trash).toList()..sort(_byMostRecentlyChanged),
+  );
 
-  List<Url> get _trashedUrls {
-    final urls = _urls.where((url) => url.trash).toList()
-      ..sort((a, b) {
-        final byUpdatedAt = b.updatedAt.compareTo(a.updatedAt);
-        if (byUpdatedAt != 0) return byUpdatedAt;
-        return (b.id ?? 0).compareTo(a.id ?? 0);
-      });
-    return List.unmodifiable(urls);
+  List<Url> get _trashedUrls => List.unmodifiable(
+    _urls.where((url) => url.trash).toList()..sort(_byMostRecentlyChanged),
+  );
+
+  /// Newest `updatedAt` first, then the highest id, like the database
+  /// queries' `ORDER BY updated_at DESC, id DESC`.
+  static int _byMostRecentlyChanged(Url a, Url b) {
+    final byUpdatedAt = b.updatedAt.compareTo(a.updatedAt);
+    if (byUpdatedAt != 0) return byUpdatedAt;
+    return (b.id ?? 0).compareTo(a.id ?? 0);
   }
 
   void _notifyUrls() => _urlStreamController.add(_untrashedUrls);
