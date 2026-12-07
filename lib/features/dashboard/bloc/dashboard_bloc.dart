@@ -69,10 +69,10 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         onData: (urls) {
           final previousUrls = _urls;
           _urls = urls;
-          // A new link id means a link was just saved (or restored, or
-          // seeded), so "All Items" and no search make sure it isn't hidden.
+          // A new or changed link was just saved, edited, restored or
+          // seeded, so "All Items" and no search make sure it isn't hidden.
           // The first load doesn't count.
-          if (previousUrls != null && _hasNewUrl(previousUrls, urls)) {
+          if (previousUrls != null && _hasNewOrChangedUrl(previousUrls, urls)) {
             _clearFilters(emit);
           }
           return _resolveState();
@@ -142,10 +142,13 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     emit(current.copyWith(viewMode: event.viewMode));
   }
 
-  /// Whether [urls] has a link whose id isn't in [previousUrls].
-  bool _hasNewUrl(List<Url> previousUrls, List<Url> urls) {
-    final previousIds = previousUrls.map((url) => url.id).toSet();
-    return urls.any((url) => !previousIds.contains(url.id));
+  /// Whether [urls] has a link that isn't in [previousUrls] exactly as it is:
+  /// a new link, or one with any field changed. `Url` compares every field,
+  /// so both cases are one check. A link that was only removed, e.g. moved to
+  /// the trash, doesn't count.
+  bool _hasNewOrChangedUrl(List<Url> previousUrls, List<Url> urls) {
+    final previous = previousUrls.toSet();
+    return urls.any((url) => !previous.contains(url));
   }
 
   /// Clears the search box and the search in the state, and selects
