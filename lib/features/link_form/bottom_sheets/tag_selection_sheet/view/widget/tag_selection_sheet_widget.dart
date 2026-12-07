@@ -5,9 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:keep_links/common/widgets/delete_icon_button.dart';
 import 'package:keep_links/common/widgets/sheet_drag_handle.dart';
 import 'package:keep_links/core/data/database/entity/tag.dart';
-import 'package:keep_links/features/add_new_link/bottom_sheets/tag_selection_sheet/bloc/tag_selection_bloc.dart';
-import 'package:keep_links/features/add_new_link/bottom_sheets/tag_selection_sheet/bloc/tag_selection_event.dart';
-import 'package:keep_links/features/add_new_link/bottom_sheets/tag_selection_sheet/bloc/tag_selection_state.dart';
+import 'package:keep_links/features/link_form/bottom_sheets/tag_selection_sheet/bloc/tag_selection_bloc.dart';
+import 'package:keep_links/features/link_form/bottom_sheets/tag_selection_sheet/bloc/tag_selection_event.dart';
+import 'package:keep_links/features/link_form/bottom_sheets/tag_selection_sheet/bloc/tag_selection_state.dart';
 import 'package:keep_links/features/theme/theme.dart';
 import 'package:keep_links/utils/utils.dart';
 

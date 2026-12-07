@@ -29,14 +29,14 @@ Run `build_runner` after touching anything annotated for codegen: Floor entities
 - **Links data — Floor (SQLite)** in `lib/core/data/database/`. Entities `Url`, `Folder`, `Tag`, `UrlTag` (many-to-many join), single `UrlDao`, `UrlDatabase` (`keep_links_db.db`, version 1). All access goes through the abstract `UrlStore` interface; `UrlStore()` factory returns `DatabaseUrlStore`, and `MockUrlStore` is an in-memory alternative. `UrlStoreSwitcher` swaps the GetIt registration at runtime (used by Developer Options), so always resolve `UrlStore` from GetIt rather than holding a concrete implementation. Importing `url_store.dart` re-exports both implementations and the switcher.
 - **Settings — Hive** in `lib/core/data/hive/`. One box (`app_settings`) opened in `HiveService.init()`, keys in `constant.dart`, enums `AppTheme`/`AppLanguage` with generated adapters. Read/write only via `AppSettingsService` (`lib/features/settings/service/`).
 
-**Features (`lib/features/<feature>/`)**: `bloc/` (or `cubit/`) + `view/` + `view/widgets/`. Nested flows (e.g. `add_new_link/bottom_sheets/folder_selection_sheet/`) repeat the same bloc/view structure, with a `show_*_sheet.dart` entry function that provides the BLoC.
+**Features (`lib/features/<feature>/`)**: `bloc/` (or `cubit/`) + `view/` + `view/widgets/`. Nested flows (e.g. `link_form/bottom_sheets/folder_selection_sheet/`) repeat the same bloc/view structure, with a `show_*_sheet.dart` entry function that provides the BLoC.
 
 **BLoC "Action" pattern** — one-off UI side effects (navigation, dialogs, sheets, toasts) are modeled as a sealed `XxxAction` class carried in the state's nullable `action` field, not as separate streams:
 1. Handler emits `state.copyWith(action: SomeAction())`.
 2. View uses `BlocConsumer` with `listenWhen: current.action != null && previous.action != current.action`, switches on the action type, then dispatches `OnActionHandled`.
 3. `OnActionHandled` emits `copyWith(clearAction: true)`.
 
-See `lib/features/add_new_link/` as the reference implementation. States extend `Equatable` and expose `copyWith`; events are named `On...` (e.g. `OnSaveClicked`). Loading on open is an `OnInitEvent` that the page dispatches when creating the BLoC (`..add(const OnInitEvent())`); BLoCs can only `emit` inside event handlers, so don't load or emit from plain methods.
+See `lib/features/link_form/` as the reference implementation. States extend `Equatable` and expose `copyWith`; events are named `On...` (e.g. `OnSaveClicked`). Loading on open is an `OnInitEvent` that the page dispatches when creating the BLoC (`..add(const OnInitEvent())`); BLoCs can only `emit` inside event handlers, so don't load or emit from plain methods.
 
 **Home / navigation**: `HomeCubit` drives the bottom nav (`HomeTab`); the Developer Options tab is only shown when `BuildConfig.isDeveloperOrDebug`. Pages are pushed inline with `Navigator.of(context).push(MaterialPageRoute<void>(builder: ...))`; there are no static `route(...)` helpers.
 

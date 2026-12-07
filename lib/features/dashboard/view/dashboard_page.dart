@@ -4,7 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:keep_links/core/data/database/entity/url.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
 import 'package:keep_links/core/data/files/preview_image_storage.dart';
-import 'package:keep_links/features/add_new_link/view/add_new_link_page.dart';
+import 'package:keep_links/features/link_form/view/link_form_page.dart';
 import 'package:keep_links/features/dashboard/bloc/dashboard_bloc.dart';
 import 'package:keep_links/features/dashboard/bloc/dashboard_event.dart';
 import 'package:keep_links/features/dashboard/bloc/dashboard_state.dart';
@@ -121,7 +121,7 @@ class DashboardView extends StatelessWidget {
           ),
           onPressed: () {
             Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const AddNewLinkPage()),
+              MaterialPageRoute<void>(builder: (_) => const LinkFormPage()),
             );
           },
           child: const Icon(Icons.add_rounded, size: 32),

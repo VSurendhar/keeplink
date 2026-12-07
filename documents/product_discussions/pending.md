@@ -8,7 +8,7 @@ Status: what is still missing from Version 1, compared with [roadmap.md](../road
    - Tapping a link on Home does nothing. `dashboard_page.dart` has the TODO "Wire it when the link preview page is available."
    - `lib/features/link_details/` has only empty folders.
    - Editing and deleting a link will start from this page, so build it first.
-2. **Update a link.** `AddNewLinkPage` can only create a link. It has no edit mode.
+2. **Update a link.** `LinkFormPage` can only create a link. It has no edit mode.
 3. **Delete a link (move it to the trash).**
    - `UrlStore.moveUrlToTrash()` exists, but no screen calls it.
    - The trash page works, but nothing in the app can put a link in the trash yet.

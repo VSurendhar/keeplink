@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:keep_links/core/analytics/app_analytics.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
-import 'package:keep_links/features/add_new_link/view/add_new_link_page.dart';
+import 'package:keep_links/features/link_form/view/link_form_page.dart';
 import 'package:keep_links/features/developer_options/cubit/developer_options_cubit.dart';
 import 'package:keep_links/features/developer_options/cubit/developer_options_state.dart';
 import 'package:keep_links/features/home/constants/constants.dart';
@@ -109,7 +109,7 @@ class DeveloperOptionView extends StatelessWidget {
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => const AddNewLinkPage(),
+                      builder: (_) => const LinkFormPage(),
                     ),
                   );
                 },

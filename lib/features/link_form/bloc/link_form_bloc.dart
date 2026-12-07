@@ -10,13 +10,13 @@ import 'package:keep_links/core/data/database/exception/duplicate_url_exception.
 import 'package:keep_links/core/data/database/exception/folder_not_found_exception.dart';
 import 'package:keep_links/core/data/database/exception/tag_not_found_exception.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
-import 'package:keep_links/features/add_new_link/bloc/add_new_link_event.dart';
-import 'package:keep_links/features/add_new_link/bloc/add_new_link_state.dart';
+import 'package:keep_links/features/link_form/bloc/link_form_event.dart';
+import 'package:keep_links/features/link_form/bloc/link_form_state.dart';
 import 'package:keep_links/features/logger/logger.dart';
 
-class AddNewLinkBloc extends Bloc<AddNewLinkEvent, AddNewLinkState> {
-  AddNewLinkBloc({required this.urlStore, required this.previewImageStorage})
-    : super(AddNewLinkState.initial()) {
+class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
+  LinkFormBloc({required this.urlStore, required this.previewImageStorage})
+    : super(LinkFormState.initial()) {
     nameController = TextEditingController();
     urlController = TextEditingController(text: state.url);
     urlFocusNode = FocusNode();
@@ -54,7 +54,7 @@ class AddNewLinkBloc extends Bloc<AddNewLinkEvent, AddNewLinkState> {
   /// Swaps the initial `AppDefaults` folder, which has no id, for its
   /// database copy, so a link saved without opening the folder sheet still
   /// has a folder id for `UrlStore.createUrl`.
-  Future<void> _onInit(OnInitEvent event, Emitter<AddNewLinkState> emit) async {
+  Future<void> _onInit(OnInitEvent event, Emitter<LinkFormState> emit) async {
     final defaultFolderName = state.selectedFolder.folderName;
     try {
       final defaultFolder = await urlStore.findFolderByName(defaultFolderName);
@@ -80,7 +80,7 @@ class AddNewLinkBloc extends Bloc<AddNewLinkEvent, AddNewLinkState> {
     }
   }
 
-  void _onNameChanged(OnNameChanged event, Emitter<AddNewLinkState> emit) {
+  void _onNameChanged(OnNameChanged event, Emitter<LinkFormState> emit) {
     final characters = event.name.characters;
     final name = characters.length > AppDefaults.linkNameMaxLength
         ? characters.take(AppDefaults.linkNameMaxLength).toString()
@@ -94,7 +94,7 @@ class AddNewLinkBloc extends Bloc<AddNewLinkEvent, AddNewLinkState> {
     emit(state.copyWith(urlName: name));
   }
 
-  void _onUrlChanged(OnUrlChanged event, Emitter<AddNewLinkState> emit) {
+  void _onUrlChanged(OnUrlChanged event, Emitter<LinkFormState> emit) {
     if (urlController.text != event.url) {
       urlController.text = event.url;
     }
@@ -103,37 +103,34 @@ class AddNewLinkBloc extends Bloc<AddNewLinkEvent, AddNewLinkState> {
 
   void _onShowFolderSheetRequested(
     OnShowFolderSheetRequested event,
-    Emitter<AddNewLinkState> emit,
+    Emitter<LinkFormState> emit,
   ) {
     emit(state.copyWith(action: const ShowFolderSelectionSheetAction()));
   }
 
   void _onShowTagSheetRequested(
     OnShowTagSheetRequested event,
-    Emitter<AddNewLinkState> emit,
+    Emitter<LinkFormState> emit,
   ) {
     emit(state.copyWith(action: const ShowTagSelectionSheetAction()));
   }
 
-  void _onFolderSelected(
-    OnFolderSelected event,
-    Emitter<AddNewLinkState> emit,
-  ) {
+  void _onFolderSelected(OnFolderSelected event, Emitter<LinkFormState> emit) {
     emit(state.copyWith(selectedFolder: event.folder));
   }
 
-  void _onTagsSelected(OnTagsSelected event, Emitter<AddNewLinkState> emit) {
+  void _onTagsSelected(OnTagsSelected event, Emitter<LinkFormState> emit) {
     emit(state.copyWith(selectedTags: event.tags));
   }
 
-  void _onTagRemoved(OnTagRemoved event, Emitter<AddNewLinkState> emit) {
+  void _onTagRemoved(OnTagRemoved event, Emitter<LinkFormState> emit) {
     final updatedTags = List<Tag>.from(state.selectedTags)..remove(event.tag);
     emit(state.copyWith(selectedTags: updatedTags));
   }
 
   void _onShowPreviewImageSourceSheetRequested(
     OnShowPreviewImageSourceSheetRequested event,
-    Emitter<AddNewLinkState> emit,
+    Emitter<LinkFormState> emit,
   ) {
     if (state.isSavingPreviewImage) return;
     emit(state.copyWith(action: const ShowPreviewImageSourceSheetAction()));
@@ -144,7 +141,7 @@ class AddNewLinkBloc extends Bloc<AddNewLinkEvent, AddNewLinkState> {
   /// one is stored.
   Future<void> _onPickPreviewImageRequested(
     OnPickPreviewImageRequested event,
-    Emitter<AddNewLinkState> emit,
+    Emitter<LinkFormState> emit,
   ) async {
     if (state.isSavingPreviewImage) return;
 
@@ -194,7 +191,7 @@ class AddNewLinkBloc extends Bloc<AddNewLinkEvent, AddNewLinkState> {
 
   Future<void> _onSaveClicked(
     OnSaveClicked event,
-    Emitter<AddNewLinkState> emit,
+    Emitter<LinkFormState> emit,
   ) async {
     if (state.isSaving || !state.isSaveEnabled) return;
 
@@ -252,7 +249,7 @@ class AddNewLinkBloc extends Bloc<AddNewLinkEvent, AddNewLinkState> {
   }
 
   void _onSaveFailed(
-    Emitter<AddNewLinkState> emit,
+    Emitter<LinkFormState> emit,
     String message,
     Object error,
     StackTrace stackTrace,
@@ -261,7 +258,7 @@ class AddNewLinkBloc extends Bloc<AddNewLinkEvent, AddNewLinkState> {
     emit(state.copyWith(isSaving: false, action: ShowToast(message)));
   }
 
-  void _onActionHandled(OnActionHandled event, Emitter<AddNewLinkState> emit) {
+  void _onActionHandled(OnActionHandled event, Emitter<LinkFormState> emit) {
     emit(state.copyWith(clearAction: true));
   }
 }

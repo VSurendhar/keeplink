@@ -2,12 +2,12 @@ import 'package:equatable/equatable.dart';
 import 'package:keep_links/core/utils/app_defaults.dart';
 import 'package:keep_links/core/data/database/entity/folder.dart';
 import 'package:keep_links/core/data/database/entity/tag.dart';
-import 'package:keep_links/features/add_new_link/bloc/add_new_link_action.dart';
+import 'package:keep_links/features/link_form/bloc/link_form_action.dart';
 
-export 'package:keep_links/features/add_new_link/bloc/add_new_link_action.dart';
+export 'package:keep_links/features/link_form/bloc/link_form_action.dart';
 
-final class AddNewLinkState extends Equatable {
-  const AddNewLinkState({
+final class LinkFormState extends Equatable {
+  const LinkFormState({
     required this.urlName,
     required this.url,
     this.imageUrl = '',
@@ -34,10 +34,10 @@ final class AddNewLinkState extends Equatable {
   /// Whether a picked image is being copied into storage; drives the preview
   /// box's spinner and keeps the Save button disabled.
   final bool isSavingPreviewImage;
-  final AddNewLinkAction? action;
+  final LinkFormAction? action;
 
-  factory AddNewLinkState.initial() {
-    return AddNewLinkState(
+  factory LinkFormState.initial() {
+    return LinkFormState(
       urlName: '',
       url: '',
       selectedFolder: AppDefaults.defaultFolders.first,
@@ -45,7 +45,7 @@ final class AddNewLinkState extends Equatable {
     );
   }
 
-  AddNewLinkState copyWith({
+  LinkFormState copyWith({
     String? urlName,
     String? url,
     String? imageUrl,
@@ -54,10 +54,10 @@ final class AddNewLinkState extends Equatable {
     bool? isSaving,
     String? previewImageName,
     bool? isSavingPreviewImage,
-    AddNewLinkAction? action,
+    LinkFormAction? action,
     bool clearAction = false,
   }) {
-    return AddNewLinkState(
+    return LinkFormState(
       urlName: urlName ?? this.urlName,
       url: url ?? this.url,
       imageUrl: imageUrl ?? this.imageUrl,
@@ -91,6 +91,6 @@ final class AddNewLinkState extends Equatable {
 
   @override
   String toString() {
-    return 'AddNewLinkState{urlName: $urlName, url: $url, imageUrl: $imageUrl, selectedFolder: $selectedFolder, selectedTags: $selectedTags, isSaving: $isSaving, previewImageName: $previewImageName, isSavingPreviewImage: $isSavingPreviewImage, action: $action}';
+    return 'LinkFormState{urlName: $urlName, url: $url, imageUrl: $imageUrl, selectedFolder: $selectedFolder, selectedTags: $selectedTags, isSaving: $isSaving, previewImageName: $previewImageName, isSavingPreviewImage: $isSavingPreviewImage, action: $action}';
   }
 }
