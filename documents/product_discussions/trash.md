@@ -135,6 +135,7 @@ The tasks are in the order to build them.
     - The link and its `url_tag` rows go first, then its folder and tags if they are trashed and no other link, saved or trashed, uses them.
     - The preview image stays in storage until the startup sweep removes it.
     - If the link doesn't exist or isn't in the trash, it throws `UrlNotFoundException` and changes nothing, so a saved link is never deleted this way.
+24. [x] **Folders page entry point:** this replaces task 18. The trash bin icon in the Folders page app bar opens the Trash page, in every build. The Developer Options button stays.
 
 ## UI changes
 
@@ -166,7 +167,6 @@ These apply on top of the design from the external source.
 **Must check before releasing**
 
 - The schema changed but its version is still 1 with no migration. If a build without the `trash` columns was ever released, add a migration that also creates the partial indexes.
-- The Trash page needs an entry point in release builds, because Developer Options is hidden there.
 - Preview images of permanently deleted links, and of erased data, stay in storage until the startup sweep is built.
 
 **When changing the code**
