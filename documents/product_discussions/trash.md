@@ -10,8 +10,8 @@ Deleting a link is never an accident. A deleted link goes to the trash, where th
 
 The tasks are in the order to build them.
 
-1. [ ] **Saved or trashed:** a link is either **saved** (`url.trash = 0`) or **trashed** (`url.trash = 1`). A folder or tag is **trashed** (`trash = 1`) when the user deletes it while a trashed link still uses it.
-2. [ ] **Schema changes:** update `database_schema.md` with every schema change. No migrations are needed during development; existing databases must be cleared after a schema change.
+1. [x] **Saved or trashed:** a link is either **saved** (`url.trash = 0`) or **trashed** (`url.trash = 1`). A folder or tag is **trashed** (`trash = 1`) when the user deletes it while a trashed link still uses it.
+2. [x] **Schema changes:** update `database_schema.md` with every schema change. No migrations are needed during development; existing databases must be cleared after a schema change.
 3. [x] **Uniqueness:** a trashed link doesn't reserve its URL or title, so the user can save the same ones again, and the trash may hold several links with the same URL or title.
     - `url` and `title` are unique only where `trash = 0`: remove the two unique indexes from `url.dart`, and create partial unique indexes (`WHERE trash = 0`) in Floor's `onCreate` callback.
     - Duplicate checks look at saved links only, in both stores. Do this together with the indexes, because allowing duplicates makes the unfiltered checks throw.
@@ -108,7 +108,7 @@ The tasks are in the order to build them.
     ```
 18. [x] **Entry point:** for now, the Trash page opens only from a button in Developer Options. Create no other entry point: the trash bin icon on the Folders page must not be wired to it, even once that icon is available.
 19. [x] **Erase All Data:** it stays a real erase and doesn't use the trash. It permanently deletes all links, including those in the trash, and all folders and tags (`clearAll`). The default folder (**Defaults**) and the default tag (**Tag1**) are then created again. It is the only exception to the goal, so its dialog must say clearly that it can't be undone. Preview images stay in storage until the startup sweep removes them.
-20. [ ] **No automatic deletion:** no link is deleted automatically in version 1.
+20. [x] **No automatic deletion:** no link is deleted automatically in version 1.
 21. [x] **Toasts:** `TrashBloc` handles every failed restore: it catches the exception from `restoreUrl`, logs it and shows a toast. Done with task 17, when `TrashBloc` exists.
 
     | Exception | Toast |
