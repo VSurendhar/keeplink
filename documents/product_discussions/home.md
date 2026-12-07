@@ -21,7 +21,6 @@ Status: confirmed, not implemented.
 **2.2** Out of scope:
 
 - **2.2.1** Opening a link. Tapping a card does nothing yet.
-- **2.2.2** Opening the Trash page. The trash icon does nothing yet.
 
 ## 3. Why
 
@@ -32,7 +31,7 @@ Status: confirmed, not implemented.
 
 ## 4. What
 
-- **4.1** **App bar:** centred title and a trash icon on the right. The title is "Keep Links", the app's current name, instead of the old name in the screenshot.
+- **4.1** **App bar:** centred title and a trash icon on the right, which opens the Trash page, as on the Folders page. The title is "Keep Links", the app's current name, instead of the old name in the screenshot.
 - **4.2** **Search bar:** hint "Search saved links...". Searches both title and URL.
 - **4.3** **Tag chips:** "All Items", then one chip for each tag used by a saved link. Tags with no saved links aren't shown.
   - **4.3.1** Tapping a tag filters the list: only links with that tag are shown, and every other link is hidden.
@@ -56,7 +55,7 @@ Status: confirmed, not implemented.
 - **5.2** **`trash = 0`:** `findAllUrl()` returns only saved links, and `findAllTags()` only tags that aren't trashed, so Home adds no trash filtering of its own. `findAllUrlTags()` also returns the rows of trashed links, which drop out when they are joined with the links from `findAllUrl()`. See [trash.md](trash.md).
 - **5.3** **State:** a BLoC with the Action pattern, as in `lib/features/add_new_link/`, with separate event, action and state files.
 - **5.4** **Icons:** `Symbols.tile_small` (thumbnail view), `Icons.view_list` (list view), `Icons.photo` (placeholder).
-- **5.5** **Preview images:** `Image.file` with `BoxFit.cover`, shaped to `kPreviewImageAspectRatio` in the thumbnail view and to a square in the list view, using the path from `PreviewImageStorage.filePathFor`. It returns `null` until the folder has been resolved, which today happens only when an image is stored or deleted, so the folder must be resolved before Home shows images, or they would be missing after a restart.
+- **5.5** **Preview images:** `Image.file` with `BoxFit.cover`, shaped to `kPreviewImageAspectRatio` in the thumbnail view and to a square in the list view, using the path from `PreviewImageStorage.filePathFor`. It returns `null` until the folder has been resolved, so Home must call `PreviewImageStorage.resolveDirectory()` before showing images, as `TrashBloc` does, or they would be missing after a restart.
 - **5.6** **Colors and text styles:** reuse `KeepLinksTheme` and `KeepLinksColors`. Match Settings: `secondaryLight` background, centred 24 bold app bar title in `appBarTitleColor`, 24 semi-bold heading in `headerTitleColor`.
 - **5.7** **Dimensions:** match Settings and Add New Link: 16 horizontal and 8 vertical page padding, 16 between sections, white cards with radius 16 and the same soft shadow. Follow the dimension rules for anything new.
 - **5.8** **Bottom space:** the list's bottom padding is `paddingForBottomNavBar` plus the FAB's size and margin. The FAB sits above the bottom navigation bar.
@@ -68,7 +67,7 @@ Status: confirmed, not implemented.
 - [ ] **6.1** Load the links only through `findAllUrl()`, and check that a link moved to the trash disappears from Home and a restored one comes back.
 - [ ] **6.2** Make preview image paths available after an app restart.
 - [ ] **6.3** Create the Home BLoC: listen to the links, tags and URL-tag streams, keep the links and chips up to date, and order the links by `updated_at`.
-- [ ] **6.4** Build the app bar and the "Your Archive" heading. The trash icon does nothing: `// TODO: Wire it to the trash page once it is done.`
+- [ ] **6.4** Build the app bar and the "Your Archive" heading. The trash icon opens `TrashPage`, as on the Folders page.
 - [ ] **6.5** Build the search bar (title and URL).
 - [ ] **6.6** Build the tag chips, and filter the list by the selected tag. When the database changes, remove the chip of a tag that disappears, and go back to "All Items" if it was selected (4.3.5).
 - [ ] **6.7** Build the view toggle, starting in the thumbnail view.
