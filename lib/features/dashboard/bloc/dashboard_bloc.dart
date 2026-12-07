@@ -19,6 +19,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     // still waiting, so only the last one filters (a debounce).
     on<OnSearchQueryChanged>(_onSearchQueryChanged, transformer: restartable());
     on<OnTagClicked>(_onTagClicked);
+    on<OnViewModeChanged>(_onViewModeChanged);
   }
 
   /// How long the search waits after the last keystroke before filtering.
@@ -110,6 +111,19 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       current.copyWith(selectedTagId: tagId, clearSelectedTag: tagId == null),
     );
     emit(_resolveState());
+  }
+
+  /// Switches between the thumbnail and list views. The links don't change,
+  /// so nothing is filtered again.
+  ///
+  /// Ignored while loading or on error, where the view toggle isn't shown.
+  void _onViewModeChanged(
+    OnViewModeChanged event,
+    Emitter<DashboardState> emit,
+  ) {
+    final current = state;
+    if (current is! DashboardSuccessState) return;
+    emit(current.copyWith(viewMode: event.viewMode));
   }
 
   /// Logs a stream error and shows the error state.
