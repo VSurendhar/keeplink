@@ -1,6 +1,6 @@
 # Home
 
-Status: confirmed, not implemented.
+Status: implemented. Task 6.1 still needs checking on a device.
 
 | Thumbnail view | List view |
 |---|---|
@@ -67,13 +67,13 @@ Status: confirmed, not implemented.
 ## 6. Tasks
 
 - [ ] **6.1** Load the links only through `findAllUrl()`, and check that a link moved to the trash disappears from Home and a restored one comes back.
-- [ ] **6.2** Make preview image paths available after an app restart.
+- [x] **6.2** Make preview image paths available after an app restart.
 - [x] **6.3** Create the Home BLoC: listen to the links, tags and URL-tag streams, keep the links and chips up to date, and order the links by `updated_at`.
-- [ ] **6.4** Build the app bar and the "Your Archive" heading. The trash icon opens `TrashPage`, as on the Folders page.
-- [ ] **6.5** Build the search bar (title and URL).
-- [ ] **6.6** Build the tag chips, and filter the list by the selected tag. When the database changes, remove the chip of a tag that disappears, and go back to "All Items" if it was selected (4.3.5).
-- [ ] **6.7** Build the view toggle, starting in the thumbnail view.
-- [ ] **6.8** Build the thumbnail card and grid, and the list card and list. The tap callback does nothing: `// TODO: Wire it when the link preview page is available.`
-- [ ] **6.9** Add the FAB, opening Add New Link. When the stream brings a new or edited link, select "All Items" and clear the search (4.6.1, 5.10).
-- [ ] **6.10** Add the bottom padding for the navigation bar and the FAB.
-- [ ] **6.11** Show the empty messages (4.8).
+- [x] **6.4** Build the app bar and the "Your Archive" heading. The trash icon opens `TrashPage`, as on the Folders page.
+- [x] **6.5** Build the search bar (title and URL).
+- [x] **6.6** Build the tag chips, and filter the list by the selected tag. When the database changes, remove the chip of a tag that disappears, and go back to "All Items" if it was selected (4.3.5).
+- [x] **6.7** Build the view toggle, starting in the thumbnail view.
+- [x] **6.8** Build the thumbnail card and grid, and the list card and list. The tap callback does nothing: `// TODO: Wire it when the link preview page is available.`
+- [x] **6.9** Add the FAB, opening Add New Link. When the stream brings a new or edited link, select "All Items" and clear the search (4.6.1, 5.10).
+- [x] **6.10** Add the bottom padding for the navigation bar and the FAB.
+- [x] **6.11** Show the empty messages (4.8).
