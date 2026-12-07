@@ -96,6 +96,37 @@ class Url {
   }
 
   @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Url &&
+          other.id == id &&
+          other.url == url &&
+          other.title == title &&
+          other.metaImageUrl == metaImageUrl &&
+          other.metaDescription == metaDescription &&
+          other.folderId == folderId &&
+          other.createdAt == createdAt &&
+          other.updatedAt == updatedAt &&
+          other.isFavorite == isFavorite &&
+          other.previewImageName == previewImageName &&
+          other.trash == trash;
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    url,
+    title,
+    metaImageUrl,
+    metaDescription,
+    folderId,
+    createdAt,
+    updatedAt,
+    isFavorite,
+    previewImageName,
+    trash,
+  );
+
+  @override
   String toString() {
     return 'Url{id: $id, url: $url, title: $title, metaImageUrl: $metaImageUrl, metaDescription: $metaDescription, folderId: $folderId, createdAt: $createdAt, updatedAt: $updatedAt, isFavorite: $isFavorite, previewImageName: $previewImageName, trash: $trash}';
   }
