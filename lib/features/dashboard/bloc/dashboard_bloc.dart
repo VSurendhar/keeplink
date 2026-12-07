@@ -18,6 +18,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     // restartable: each keystroke cancels the previous handler while it is
     // still waiting, so only the last one filters (a debounce).
     on<OnSearchQueryChanged>(_onSearchQueryChanged, transformer: restartable());
+    on<OnTagClicked>(_onTagClicked);
   }
 
   /// How long the search waits after the last keystroke before filtering.
@@ -93,6 +94,21 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     if (current is! DashboardSuccessState) return;
     emit(current.copyWith(searchQuery: event.query));
     await Future<void>.delayed(_searchDebounce);
+    emit(_resolveState());
+  }
+
+  /// Saves the tapped tag in the state (`null` for "All Items"), then filters
+  /// the links again from the lists already held in the BLoC, keeping the
+  /// search text.
+  ///
+  /// Ignored while loading or on error, where the tag chips aren't shown.
+  void _onTagClicked(OnTagClicked event, Emitter<DashboardState> emit) {
+    final current = state;
+    if (current is! DashboardSuccessState) return;
+    final tagId = event.tagId;
+    emit(
+      current.copyWith(selectedTagId: tagId, clearSelectedTag: tagId == null),
+    );
     emit(_resolveState());
   }
 
