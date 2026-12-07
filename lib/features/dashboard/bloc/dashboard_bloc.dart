@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:flutter/widgets.dart';
 import 'package:keep_links/core/data/database/entity/tag.dart';
 import 'package:keep_links/core/data/database/entity/url.dart';
 import 'package:keep_links/core/data/database/entity/url_tag.dart';
@@ -28,6 +29,10 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   final UrlStore urlStore;
   final PreviewImageStorage previewImageStorage;
 
+  /// The search bar's text. The BLoC owns it so it can clear the text after a
+  /// link is saved, and on Retry.
+  final searchController = TextEditingController();
+
   /// Everything the database streams last sent, unfiltered, or `null` until
   /// each stream first sends. The state holds only what the UI shows.
   List<Url>? _urls;
@@ -42,11 +47,15 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   /// If the folder can't be resolved, the cards show placeholders instead.
   ///
   /// A new [OnInitEvent], e.g. from Retry on the error state, stops the
-  /// listeners of the previous one first, so they never run twice.
+  /// listeners of the previous one first, so they never run twice. It also
+  /// starts again with no search and "All Items": the search box is cleared
+  /// here, and the success state after loading starts with an empty search
+  /// and no selected tag.
   Future<void> _onInit(OnInitEvent event, Emitter<DashboardState> emit) async {
     _urls = null;
     _tags = null;
     _urlTags = null;
+    searchController.clear();
     emit(const DashboardLoadingState());
     try {
       await previewImageStorage.resolveDirectory();
@@ -58,7 +67,14 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       emit.forEach<List<Url>>(
         urlStore.findAllUrl(),
         onData: (urls) {
+          final previousUrls = _urls;
           _urls = urls;
+          // A new link id means a link was just saved (or restored, or
+          // seeded), so "All Items" and no search make sure it isn't hidden.
+          // The first load doesn't count.
+          if (previousUrls != null && _hasNewUrl(previousUrls, urls)) {
+            _clearFilters(emit);
+          }
           return _resolveState();
         },
         onError: (e, st) => _onStreamError('links', e, st),
@@ -124,6 +140,28 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     final current = state;
     if (current is! DashboardSuccessState) return;
     emit(current.copyWith(viewMode: event.viewMode));
+  }
+
+  /// Whether [urls] has a link whose id isn't in [previousUrls].
+  bool _hasNewUrl(List<Url> previousUrls, List<Url> urls) {
+    final previousIds = previousUrls.map((url) => url.id).toSet();
+    return urls.any((url) => !previousIds.contains(url.id));
+  }
+
+  /// Clears the search box and the search in the state, and selects
+  /// "All Items". The links are filtered again by the caller.
+  void _clearFilters(Emitter<DashboardState> emit) {
+    searchController.clear();
+    final current = state;
+    if (current is DashboardSuccessState) {
+      emit(current.copyWith(searchQuery: '', clearSelectedTag: true));
+    }
+  }
+
+  @override
+  Future<void> close() {
+    searchController.dispose();
+    return super.close();
   }
 
   /// Logs a stream error and shows the error state.

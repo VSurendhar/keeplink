@@ -66,7 +66,7 @@ Status: confirmed, not implemented.
 
 - [ ] **6.1** Load the links only through `findAllUrl()`, and check that a link moved to the trash disappears from Home and a restored one comes back.
 - [ ] **6.2** Make preview image paths available after an app restart.
-- [ ] **6.3** Create the Home BLoC: listen to the links, tags and URL-tag streams, keep the links and chips up to date, and order the links by `updated_at`.
+- [x] **6.3** Create the Home BLoC: listen to the links, tags and URL-tag streams, keep the links and chips up to date, and order the links by `updated_at`.
 - [ ] **6.4** Build the app bar and the "Your Archive" heading. The trash icon opens `TrashPage`, as on the Folders page.
 - [ ] **6.5** Build the search bar (title and URL).
 - [ ] **6.6** Build the tag chips, and filter the list by the selected tag. When the database changes, remove the chip of a tag that disappears, and go back to "All Items" if it was selected (4.3.5).
