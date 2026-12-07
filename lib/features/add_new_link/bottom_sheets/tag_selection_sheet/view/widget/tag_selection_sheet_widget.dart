@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:keep_links/common/widgets/delete_icon_button.dart';
@@ -11,6 +13,31 @@ import 'package:keep_links/utils/utils.dart';
 
 class TagSelectionSheetWidget extends StatelessWidget {
   const TagSelectionSheetWidget({super.key});
+
+  static const double _tagNameFontSize = 14;
+  static const double _linkCountFontSize = 12;
+  static const double _tagTextLineHeight = 1.5;
+  static const double _tagTextGap = 2;
+
+  /// Height of a tag card at the current text size: its vertical padding
+  /// (8 + 8) and border (1 + 1), around the taller of the two texts and the
+  /// delete button (4 + 20 + 4).
+  ///
+  /// Each text's height is rounded up to a whole pixel, as Flutter does when
+  /// it lays out text. A fixed width-to-height ratio ignored the text size,
+  /// so the texts overflowed at some sizes.
+  static double _tagItemHeightOf(BuildContext context) {
+    final textScaler = MediaQuery.textScalerOf(context);
+    final nameHeight = (textScaler.scale(_tagNameFontSize) * _tagTextLineHeight)
+        .ceilToDouble();
+    final countHeight =
+        (textScaler.scale(_linkCountFontSize) * _tagTextLineHeight)
+            .ceilToDouble();
+    final textsHeight = nameHeight + _tagTextGap + countHeight;
+    const deleteButtonHeight = 28.0;
+    const paddingAndBorder = 18.0;
+    return paddingAndBorder + math.max(textsHeight, deleteButtonHeight);
+  }
 
   bool _isTagSelected(List<Tag> selectedTags, Tag tag) {
     return selectedTags.any((t) => t.tagName == tag.tagName && t.id == tag.id);
@@ -329,11 +356,11 @@ class TagSelectionSheetWidget extends StatelessWidget {
     return Flexible(
       child: GridView.builder(
         shrinkWrap: true,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
           crossAxisSpacing: 8,
           mainAxisSpacing: 8,
-          childAspectRatio: 2.5,
+          mainAxisExtent: _tagItemHeightOf(context),
         ),
         itemCount: state.tags.length,
         itemBuilder: (context, index) {
@@ -383,25 +410,34 @@ class TagSelectionSheetWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      '#${tag.tagName}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: isSelected
-                            ? FontWeight.w600
-                            : FontWeight.w500,
-                        color: isSelected
-                            ? const Color(0xFF7A4326)
-                            : const Color(0xFF1E1B18),
+                    // Flexible, so the name can lose a pixel when the card's
+                    // computed height is slightly short for the device's
+                    // font, instead of the card overflowing.
+                    Flexible(
+                      child: Text(
+                        '#${tag.tagName}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: _tagNameFontSize,
+                          height: _tagTextLineHeight,
+                          fontWeight: isSelected
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                          color: isSelected
+                              ? const Color(0xFF7A4326)
+                              : const Color(0xFF1E1B18),
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: _tagTextGap),
                     Text(
                       '${item.linkCount} links',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: _linkCountFontSize,
+                        height: _tagTextLineHeight,
                         fontWeight: FontWeight.w400,
                         color: Color(0xFF857B74),
                       ),
