@@ -31,8 +31,8 @@ The tasks are in the order to build them.
     - Example: "Pasta" is saved in the folder **Recipes** with the tag **dinner**, then moved to the trash. **Recipes** is deleted: its saved links move to **Defaults**, and **Recipes** is marked as trashed. **dinner** is deleted and marked as trashed too. "Pasta" isn't touched. Restoring "Pasta" makes **Recipes** and **dinner** visible again, and "Pasta" is back in **Recipes** with the tag **dinner**.
 14. [x] **Restore conflicts:** a restore is blocked if a saved link already has the same URL or title. The user can't rename the link to get around it. The URL is checked first, and the title only if the URL passes, so at most one clash is reported per attempt.
 15. [x] **Emptying the trash:** both stores have an operation that permanently deletes all trashed links and all trashed folders and tags. The links and their `url_tag` rows go first, then the trashed folders and tags that no link uses. It all runs in one transaction. It never touches the preview images, which stay in storage until the startup sweep removes them. See [startup_sweep.md](startup_sweep.md).
-16. [ ] **No access to trashed links:** a trashed link can't be opened or edited. It can only be restored or permanently deleted.
-17. [ ] **Trash page:** build it from the external design and the UI changes below.
+16. [x] **No access to trashed links:** a trashed link can't be opened or edited. It can only be restored or permanently deleted.
+17. [x] **Trash page:** build it from the external design and the UI changes below.
     - The stores return the trashed links, their folders, their tags and their `url_tag` rows separately (task 12). `TrashBloc` combines them with this code. `TrashedUrl` goes in the same file, below `TrashBloc`.
 
     ```dart
@@ -106,10 +106,10 @@ The tasks are in the order to build them.
       }
     }
     ```
-18. [ ] **Entry point:** for now, the Trash page opens only from a button in Developer Options. Create no other entry point: the trash bin icon on the Folders page must not be wired to it, even once that icon is available.
+18. [x] **Entry point:** for now, the Trash page opens only from a button in Developer Options. Create no other entry point: the trash bin icon on the Folders page must not be wired to it, even once that icon is available.
 19. [x] **Erase All Data:** it stays a real erase and doesn't use the trash. It permanently deletes all links, including those in the trash, and all folders and tags (`clearAll`). The default folder (**Defaults**) and the default tag (**Tag1**) are then created again. It is the only exception to the goal, so its dialog must say clearly that it can't be undone. Preview images stay in storage until the startup sweep removes them.
 20. [ ] **No automatic deletion:** no link is deleted automatically in version 1.
-21. [ ] **Toasts:** `TrashBloc` handles every failed restore: it catches the exception from `restoreUrl`, logs it and shows a toast. Done with task 17, when `TrashBloc` exists.
+21. [x] **Toasts:** `TrashBloc` handles every failed restore: it catches the exception from `restoreUrl`, logs it and shows a toast. Done with task 17, when `TrashBloc` exists.
 
     | Exception | Toast |
     |---|---|
