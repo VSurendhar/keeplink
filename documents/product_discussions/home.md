@@ -45,7 +45,7 @@ Status: confirmed, not implemented.
   - **4.5.2** URL: one line, then an ellipsis.
   - **4.5.3** Image: cropped to fill a fixed shape: 1.91:1 in the thumbnail view, which shows the whole image, and square in the list view, which cuts off its sides. Thumbnail cards are therefore shorter than in the screenshot. With no image, or one that can't be read, a placeholder icon is shown.
 - **4.6** **FAB:** opens Add New Link. After saving, the user is back on Home and the new link is shown.
-  - **4.6.1** Saving a link selects "All Items" and clears the search, so the new link is never hidden. Leaving Add New Link without saving keeps the selected tag and the search.
+  - **4.6.1** Saving a new link, or editing one, selects "All Items" and clears the search, so the link is never hidden. Leaving Add New Link without saving keeps the selected tag and the search, and so does a link being moved to the trash or deleted.
 - **4.7** **Order:** most recently changed first, by `updated_at`. Filtering and searching keep this order. A link restored from the trash gets a new `updated_at`, so it appears at the top.
 - **4.8** **Empty messages:** "No links saved yet" when there are no saved links, and "No links found" when the search and the selected tag match nothing.
 
@@ -60,7 +60,9 @@ Status: confirmed, not implemented.
 - **5.7** **Dimensions:** match Settings and Add New Link: 16 horizontal and 8 vertical page padding, 16 between sections, white cards with radius 16 and the same soft shadow. Follow the dimension rules for anything new.
 - **5.8** **Bottom space:** the list's bottom padding is `paddingForBottomNavBar` plus the FAB's size and margin. The FAB sits above the bottom navigation bar.
 - **5.9** **Errors:** handled in the BLoC, following the project's error handling rule.
-- **5.10** **Knowing a link was saved:** Add New Link returns nothing to Home and isn't changed. Home learns about a new link from `findAllUrl()`: when an update has a link whose id wasn't in the previous one, Home resets the tag and search (4.6.1). The first load doesn't count. A link restored from the trash, or added by seeding in Developer Options, also comes in as a new id, so it resets the tag and search too.
+- **5.10** **Knowing a link was saved or edited:** Add New Link returns nothing to Home and isn't changed. Home learns about it from `findAllUrl()`: when an update has a link that isn't in the previous one exactly as it was, new or with any field changed, Home resets the tag and search (4.6.1). `Url` compares every field, so both cases are one check. The first load doesn't count.
+  - **5.10.1** The check is needed because Floor runs `findAllUrl()` again after any change to the `url` table, not only changes to saved links. Deleting a trashed link or emptying the trash sends the same saved links again, and moving a link to the trash sends them minus one. Nothing is new or changed in these updates, so the tag and search are kept.
+  - **5.10.2** A link restored from the trash, or added by seeding in Developer Options, also comes in as new, so it resets the tag and search too. So does any field change, including ones the filters don't use, such as `is_favorite` in a later version. A change to a link's tags alone only writes to `url_tag`, so it doesn't reset them.
 
 ## 6. Tasks
 
@@ -72,6 +74,6 @@ Status: confirmed, not implemented.
 - [ ] **6.6** Build the tag chips, and filter the list by the selected tag. When the database changes, remove the chip of a tag that disappears, and go back to "All Items" if it was selected (4.3.5).
 - [ ] **6.7** Build the view toggle, starting in the thumbnail view.
 - [ ] **6.8** Build the thumbnail card and grid, and the list card and list. The tap callback does nothing: `// TODO: Wire it when the link preview page is available.`
-- [ ] **6.9** Add the FAB, opening Add New Link. When the stream brings a new link, select "All Items" and clear the search (4.6.1, 5.10).
+- [ ] **6.9** Add the FAB, opening Add New Link. When the stream brings a new or edited link, select "All Items" and clear the search (4.6.1, 5.10).
 - [ ] **6.10** Add the bottom padding for the navigation bar and the FAB.
 - [ ] **6.11** Show the empty messages (4.8).
