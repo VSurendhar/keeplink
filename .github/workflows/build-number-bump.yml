@@ -1,30 +1,46 @@
 name: Bump Build Number
 run-name: Bump Build Number
+
 on:
   pull_request:
     types: [ closed ]
+
 permissions:
   contents: write
+
 jobs:
   on-merge:
     if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
+
     steps:
+      # Generate GitHub App installation token
+      - name: Generate GitHub App Token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
+      # Checkout using GitHub App token
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
           ref: ${{ github.base_ref }}
+          token: ${{ steps.app-token.outputs.token }}
+
+      # Increment build number
       - name: Set new version of app
-        env:
-          CURRENT_BUILD: 0
-          NEW_BUILD: 0
         run: |
           CURRENT_BUILD=$(grep "^version:" pubspec.yaml | sed 's/.*+//')
           NEW_BUILD=$((CURRENT_BUILD + 1))
           sed -i "s/+${CURRENT_BUILD}$/+${NEW_BUILD}/" pubspec.yaml
           cat pubspec.yaml
+
+      # Commit and push using GitHub App identity
       - name: Commit Version Bump
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           branch: ${{ github.base_ref }}
           commit_message: "bump: Build Number Version Bump."
+          github_token: ${{ steps.app-token.outputs.token }}
