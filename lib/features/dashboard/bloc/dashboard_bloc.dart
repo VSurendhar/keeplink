@@ -15,7 +15,13 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     // restartable: a new OnInitEvent (Retry) cancels the previous _onInit
     // first, which stops its stream listeners, so they never run twice.
     on<OnInitEvent>(_onInit, transformer: restartable());
+    // restartable: each keystroke cancels the previous handler while it is
+    // still waiting, so only the last one filters (a debounce).
+    on<OnSearchQueryChanged>(_onSearchQueryChanged, transformer: restartable());
   }
+
+  /// How long the search waits after the last keystroke before filtering.
+  static const _searchDebounce = Duration(milliseconds: 300);
 
   final UrlStore urlStore;
   final PreviewImageStorage previewImageStorage;
@@ -72,6 +78,22 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         onError: (e, st) => _onStreamError('link tags', e, st),
       ),
     ]);
+  }
+
+  /// Saves the new search text in the state right away, then filters the
+  /// links again after [_searchDebounce], from the lists already held in the
+  /// BLoC, without querying the database.
+  ///
+  /// Ignored while loading or on error, where the search bar isn't shown.
+  Future<void> _onSearchQueryChanged(
+    OnSearchQueryChanged event,
+    Emitter<DashboardState> emit,
+  ) async {
+    final current = state;
+    if (current is! DashboardSuccessState) return;
+    emit(current.copyWith(searchQuery: event.query));
+    await Future<void>.delayed(_searchDebounce);
+    emit(_resolveState());
   }
 
   /// Logs a stream error and shows the error state.
