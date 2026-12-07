@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:keep_links/common/widgets/sheet_height_limit.dart';
 import 'package:keep_links/core/data/database/entity/tag.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
 import 'package:keep_links/features/add_new_link/bottom_sheets/tag_selection_sheet/bloc/tag_selection_bloc.dart';
@@ -20,20 +21,17 @@ Future<List<Tag>?> showTagSelectionSheet(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (_) => LayoutBuilder(
-      builder: (_, constraints) => ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.75),
-        child: BlocProvider(
-          create: (_) => TagSelectionBloc(
-            urlStore: GetIt.instance.get<UrlStore>(),
-            initialSelectedTags: selectedTags,
-          )..add(const OnTagInit()),
-          child: PopScope(
-            canPop: false,
-            child: AnimatedSize(
-              duration: Duration(milliseconds: 250),
-              child: const TagSelectionSheetWidget(),
-            ),
+    builder: (_) => SheetHeightLimit(
+      child: BlocProvider(
+        create: (_) => TagSelectionBloc(
+          urlStore: GetIt.instance.get<UrlStore>(),
+          initialSelectedTags: selectedTags,
+        )..add(const OnTagInit()),
+        child: PopScope(
+          canPop: false,
+          child: AnimatedSize(
+            duration: Duration(milliseconds: 250),
+            child: const TagSelectionSheetWidget(),
           ),
         ),
       ),
