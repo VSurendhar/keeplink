@@ -5,8 +5,26 @@ import 'package:keep_links/core/data/database/entity/url.dart';
 /// How Home lays out the links.
 enum DashboardViewMode { thumbnail, list }
 
-final class DashboardState extends Equatable {
-  const DashboardState({
+sealed class DashboardState extends Equatable {
+  const DashboardState();
+
+  @override
+  List<Object?> get props => [];
+}
+
+/// The links and tags are being loaded.
+final class DashboardLoadingState extends DashboardState {
+  const DashboardLoadingState();
+}
+
+/// The links and tags couldn't be loaded.
+final class DashboardErrorState extends DashboardState {
+  const DashboardErrorState();
+}
+
+/// The links and tags are loaded and shown.
+final class DashboardSuccessState extends DashboardState {
+  const DashboardSuccessState({
     this.searchQuery = '',
     this.selectedTagId,
     this.viewMode = DashboardViewMode.thumbnail,
@@ -29,7 +47,10 @@ final class DashboardState extends Equatable {
   /// The tags shown as chips, after "All Items".
   final List<Tag> tags;
 
-  DashboardState copyWith({
+  @override
+  List<Object?> get props => [searchQuery, selectedTagId, viewMode, urls, tags];
+
+  DashboardSuccessState copyWith({
     String? searchQuery,
     int? selectedTagId,
     bool clearSelectedTag = false,
@@ -37,7 +58,7 @@ final class DashboardState extends Equatable {
     List<Url>? urls,
     List<Tag>? tags,
   }) {
-    return DashboardState(
+    return DashboardSuccessState(
       searchQuery: searchQuery ?? this.searchQuery,
       selectedTagId: clearSelectedTag
           ? null
@@ -49,10 +70,7 @@ final class DashboardState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [searchQuery, selectedTagId, viewMode, urls, tags];
-
-  @override
   String toString() {
-    return 'DashboardState{searchQuery: $searchQuery, selectedTagId: $selectedTagId, viewMode: $viewMode, urls: $urls, tags: $tags}';
+    return 'DashboardSuccessState{searchQuery: $searchQuery, selectedTagId: $selectedTagId, viewMode: $viewMode, urls: $urls, tags: $tags}';
   }
 }
