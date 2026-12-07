@@ -43,9 +43,14 @@ class LinkThumbnailCard extends StatelessWidget {
             aspectRatio: kPreviewImageAspectRatio,
             child: LinkPreviewImage(imagePath: imagePath),
           ),
-          Padding(
-            padding: const EdgeInsets.all(_padding),
-            child: LinkCardTexts(title: url.title, url: url.url),
+          // Expanded, so the texts get the space left under the image. If
+          // heightOf is a pixel short on some font, the title gives up that
+          // pixel instead of the card overflowing.
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(_padding),
+              child: LinkCardTexts(title: url.title, url: url.url),
+            ),
           ),
         ],
       ),

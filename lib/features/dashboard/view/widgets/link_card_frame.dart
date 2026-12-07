@@ -14,12 +14,17 @@ class LinkCardFrame extends StatelessWidget {
 
   /// Height of a two-line title, the gap and a one-line URL, at the current
   /// text size.
+  ///
+  /// Each text's height is rounded up to a whole pixel, as Flutter does when
+  /// it lays out text. Without this, a text size such as 1.15 makes the texts
+  /// about 1 px taller than this height, and the card overflows.
   static double textHeightOf(BuildContext context) {
     final textScaler = MediaQuery.textScalerOf(context);
-    final linesHeight =
-        (textScaler.scale(titleFontSize) * 2 + textScaler.scale(urlFontSize)) *
-        lineHeight;
-    return linesHeight + textGap;
+    final titleHeight = (textScaler.scale(titleFontSize) * lineHeight * 2)
+        .ceilToDouble();
+    final urlHeight = (textScaler.scale(urlFontSize) * lineHeight)
+        .ceilToDouble();
+    return titleHeight + textGap + urlHeight;
   }
 
   static TextStyle get titleStyle => TextStyle(
