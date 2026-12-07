@@ -51,6 +51,9 @@ abstract class UrlStore {
 
   /// Emits all URLs that are not in the trash, now and again whenever the URL
   /// table changes.
+  ///
+  /// The most recently changed URL comes first (`updatedAt`, newest first,
+  /// then the highest id).
   Stream<List<Url>> findAllUrl();
 
   /// Emits all trashed URLs, now and again whenever the URL table changes.
