@@ -12,7 +12,8 @@ const List<String> seedTagNames = [
 ///
 /// Titles and URLs must be unique, as in the database. The folder sizes vary,
 /// and some names and URLs are long, to cover every look of a folder card.
-const Map<String, List<({String title, String urlString})>> seedLinksByFolder = {
+const Map<String, List<({String title, String urlString})>>
+seedLinksByFolder = {
   'Flutter Resources': [
     (title: 'Flutter', urlString: 'https://flutter.dev'),
     (title: 'Dart', urlString: 'https://dart.dev'),
@@ -21,7 +22,10 @@ const Map<String, List<({String title, String urlString})>> seedLinksByFolder = 
     (title: 'Flutter Docs', urlString: 'https://docs.flutter.dev'),
     (title: 'DartPad', urlString: 'https://dartpad.dev'),
     (title: 'Bloc', urlString: 'https://bloclibrary.dev'),
-    (title: 'Flutter on GitHub', urlString: 'https://github.com/flutter/flutter'),
+    (
+      title: 'Flutter on GitHub',
+      urlString: 'https://github.com/flutter/flutter',
+    ),
   ],
   'Database Resources': [
     (title: 'Floor', urlString: 'https://pub.dev/packages/floor'),
@@ -44,7 +48,10 @@ const Map<String, List<({String title, String urlString})>> seedLinksByFolder = 
   ],
   'Articles & Essays': [
     (title: 'Medium', urlString: 'https://medium.com'),
-    (title: 'Paul Graham Essays', urlString: 'https://paulgraham.com/articles.html'),
+    (
+      title: 'Paul Graham Essays',
+      urlString: 'https://paulgraham.com/articles.html',
+    ),
     (title: 'Aeon', urlString: 'https://aeon.co'),
     (title: 'Longreads', urlString: 'https://longreads.com'),
     (title: 'Martin Fowler', urlString: 'https://martinfowler.com'),

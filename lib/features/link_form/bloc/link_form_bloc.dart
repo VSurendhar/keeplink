@@ -161,11 +161,17 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
   }
 
   void _onFolderSelected(OnFolderSelected event, Emitter<LinkFormState> emit) {
-    _updateSuccessState(emit, (state) => state.copyWith(selectedFolder: event.folder));
+    _updateSuccessState(
+      emit,
+      (state) => state.copyWith(selectedFolder: event.folder),
+    );
   }
 
   void _onTagsSelected(OnTagsSelected event, Emitter<LinkFormState> emit) {
-    _updateSuccessState(emit, (state) => state.copyWith(selectedTags: event.tags));
+    _updateSuccessState(
+      emit,
+      (state) => state.copyWith(selectedTags: event.tags),
+    );
   }
 
   void _onTagRemoved(OnTagRemoved event, Emitter<LinkFormState> emit) {
@@ -212,7 +218,10 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
       return;
     }
     if (croppedFile == null) return;
-    _updateSuccessState(emit, (state) => state.copyWith(isSavingPreviewImage: true));
+    _updateSuccessState(
+      emit,
+      (state) => state.copyWith(isSavingPreviewImage: true),
+    );
     try {
       final fileName = await previewImageStorage.store(croppedFile);
       _updateSuccessState(
