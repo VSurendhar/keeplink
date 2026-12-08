@@ -27,14 +27,12 @@ Status: what is still missing from Version 1, compared with [roadmap.md](../road
 
 ## Checks
 
-- **Link details** on a device: tapping a link opens it in the link form, Save is enabled only after a change, saving updates the link, and the trash icon moves it to the trash.
-- **Home task 6.1** in [home.md](home.md): check on a device that a trashed link disappears from Home and a restored one comes back.
 - **Startup sweep**: approved, to do later. See [startup_sweep.md](startup_sweep.md). The link form no longer deletes preview images, so until the sweep is built, replaced images stay on the device.
 
 ## Done
 
 - Creating a link, with folders and tags, including creating new ones while saving.
-- Opening a saved link in the link form (`LinkFormPage`, titled "Link Details") to update it or move it to the trash.
+- Opening a saved link in the link form (`LinkFormPage`, titled "Link Details") to update it or move it to the trash. Checked on a device with the mock store, with Home task 6.1: a trashed link leaves Home and comes back when restored.
 - Duplicate checks for URLs, titles, folder names and tag names.
 - The Home screen. See [home.md](home.md).
 - The folder list.
@@ -44,6 +42,5 @@ Status: what is still missing from Version 1, compared with [roadmap.md](../road
 
 ## Suggested order
 
-1. Check link details and Home task 6.1 on a device.
-2. Show the links inside a folder (item 1).
-3. Hide the unused Settings cards (item 5).
+1. Show the links inside a folder (item 1).
+2. Hide the unused Settings cards (item 5).
