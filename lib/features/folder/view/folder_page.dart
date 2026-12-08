@@ -8,6 +8,7 @@ import 'package:keep_links/features/folder/bloc/folder_state.dart';
 import 'package:keep_links/features/folder/bottom_sheets/create_folder_sheet/view/show_create_folder_sheet.dart';
 import 'package:keep_links/features/folder/view/widgets/folder_card.dart';
 import 'package:keep_links/features/home/constants/constants.dart';
+import 'package:keep_links/features/show_url/view/show_url_page.dart';
 import 'package:keep_links/features/theme/colors.dart';
 import 'package:keep_links/features/theme/theme.dart';
 import 'package:keep_links/features/trash/view/trash_page.dart';
@@ -211,8 +212,13 @@ class FolderView extends StatelessWidget {
                 onTap: () {
                   final folderId = item.folder.id;
                   if (folderId == null) return;
-                  context.read<FolderBloc>().add(
-                    OnFolderItemClicked(folderId: folderId),
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ShowUrlPage(
+                        folderId: folderId,
+                        folderName: item.folder.folderName,
+                      ),
+                    ),
                   );
                 },
               );

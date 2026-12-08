@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:keep_links/features/dashboard/bloc/dashboard_state.dart';
+import 'package:keep_links/common/models/link_view_mode.dart';
 
 sealed class DashboardEvent extends Equatable {
   const DashboardEvent();
@@ -13,21 +13,17 @@ final class OnInitEvent extends DashboardEvent {
   const OnInitEvent();
 }
 
-/// Triggered when the search text changes.
+/// Triggered when the search text changes. The text is read from
+/// `DashboardBloc.searchController`.
 final class OnSearchQueryChanged extends DashboardEvent {
-  const OnSearchQueryChanged(this.query);
-
-  final String query;
-
-  @override
-  List<Object?> get props => [query];
+  const OnSearchQueryChanged();
 }
 
 /// Triggered when a view toggle icon is tapped, with the view it switches to.
 final class OnViewModeChanged extends DashboardEvent {
   const OnViewModeChanged(this.viewMode);
 
-  final DashboardViewMode viewMode;
+  final LinkViewMode viewMode;
 
   @override
   List<Object?> get props => [viewMode];

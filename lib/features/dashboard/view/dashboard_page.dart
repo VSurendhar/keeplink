@@ -8,10 +8,10 @@ import 'package:keep_links/features/link_form/view/link_form_page.dart';
 import 'package:keep_links/features/dashboard/bloc/dashboard_bloc.dart';
 import 'package:keep_links/features/dashboard/bloc/dashboard_event.dart';
 import 'package:keep_links/features/dashboard/bloc/dashboard_state.dart';
-import 'package:keep_links/features/dashboard/view/widgets/link_list_card.dart';
-import 'package:keep_links/features/dashboard/view/widgets/link_thumbnail_card.dart';
-import 'package:keep_links/features/dashboard/view/widgets/tag_filter_chips.dart';
-import 'package:keep_links/features/dashboard/view/widgets/view_mode_toggle.dart';
+import 'package:keep_links/common/widgets/url_cards_sliver.dart';
+import 'package:keep_links/common/widgets/url_search_bar.dart';
+import 'package:keep_links/common/widgets/tag_filter_chips.dart';
+import 'package:keep_links/common/widgets/view_mode_toggle.dart';
 import 'package:keep_links/features/home/constants/constants.dart';
 import 'package:keep_links/features/theme/colors.dart';
 import 'package:keep_links/features/theme/theme.dart';
@@ -43,8 +43,6 @@ class DashboardView extends StatelessWidget {
   static const double _fabSize = 56;
 
   static const double _spacing = 16;
-
-  static const Color _mutedColor = Color(0xFF857B74);
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +168,7 @@ class DashboardView extends StatelessWidget {
         if (state.urls.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
-            child: _buildEmptyMessage(state),
+            child: _buildEmptyMessage(context),
           )
         else
           SliverPadding(
@@ -180,10 +178,12 @@ class DashboardView extends StatelessWidget {
               _spacing,
               paddingForBottomNavBar + _fabSize + kFloatingActionButtonMargin,
             ),
-            sliver: switch (state.viewMode) {
-              DashboardViewMode.thumbnail => _buildGrid(context, state.urls),
-              DashboardViewMode.list => _buildList(context, state.urls),
-            },
+            sliver: UrlCardsSliver(
+              urls: state.urls,
+              viewMode: state.viewMode,
+              imagePathOf: (url) => _imagePathOf(context, url),
+              onTap: (url) => _openLinkForm(context, link: url),
+            ),
           ),
       ],
     );
@@ -197,7 +197,10 @@ class DashboardView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 8),
-        _buildSearchBar(context),
+        UrlSearchBar(
+          controller: bloc.searchController,
+          onChanged: (_) => bloc.add(const OnSearchQueryChanged()),
+        ),
         const SizedBox(height: _spacing),
         Row(
           children: [
@@ -219,106 +222,12 @@ class DashboardView extends StatelessWidget {
     );
   }
 
-  Widget _buildSearchBar(BuildContext context) {
-    final bloc = context.read<DashboardBloc>();
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2D2926).withValues(alpha: 0.04),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.search_rounded, size: 24, color: _mutedColor),
-          const SizedBox(width: 12),
-          Expanded(
-            child: TextField(
-              controller: bloc.searchController,
-              textInputAction: TextInputAction.search,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: KeepLinksColors.headerTitleColor,
-              ),
-              onChanged: (query) => bloc.add(OnSearchQueryChanged(query)),
-              decoration: const InputDecoration(
-                hintText: 'Search saved links and titles...',
-                hintStyle: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w400,
-                  color: _mutedColor,
-                ),
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(vertical: 12),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Two cards per row. The card height follows the width, so every image
-  /// keeps the preview image shape.
-  Widget _buildGrid(BuildContext context, List<Url> urls) {
-    return SliverLayoutBuilder(
-      builder: (context, constraints) {
-        final cardWidth = (constraints.crossAxisExtent - _spacing) / 2;
-
-        return SliverGrid.builder(
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: _spacing,
-            crossAxisSpacing: _spacing,
-            mainAxisExtent: LinkThumbnailCard.heightOf(context, cardWidth),
-          ),
-          itemCount: urls.length,
-          itemBuilder: (context, index) {
-            final url = urls[index];
-            return LinkThumbnailCard(
-              url: url,
-              imagePath: _imagePathOf(context, url),
-              onTap: () => _openLinkForm(context, link: url),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildList(BuildContext context, List<Url> urls) {
-    final cardHeight = LinkListCard.heightOf(context);
-
-    return SliverList.separated(
-      itemCount: urls.length,
-      separatorBuilder: (context, index) => const SizedBox(height: _spacing),
-      itemBuilder: (context, index) {
-        final url = urls[index];
-        return SizedBox(
-          height: cardHeight,
-          child: LinkListCard(
-            url: url,
-            imagePath: _imagePathOf(context, url),
-            onTap: () => _openLinkForm(context, link: url),
-          ),
-        );
-      },
-    );
-  }
-
   /// No saved links at all, or none matching the search. A tag chip only
   /// exists while a saved link has the tag, so a tag alone can't empty the
   /// list: an empty list with no search means nothing is saved yet.
-  Widget _buildEmptyMessage(DashboardSuccessState state) {
-    final hasSearch = state.searchQuery.trim().isNotEmpty;
+  Widget _buildEmptyMessage(BuildContext context) {
+    final searchText = context.read<DashboardBloc>().searchController.text;
+    final hasSearch = searchText.trim().isNotEmpty;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: paddingForBottomNavBar),

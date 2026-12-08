@@ -17,16 +17,6 @@ final class OnRefreshClicked extends FolderEvent {
   const OnRefreshClicked();
 }
 
-/// Triggered when the folder [folderId] is tapped in the list.
-final class OnFolderItemClicked extends FolderEvent {
-  const OnFolderItemClicked({required this.folderId});
-
-  final int folderId;
-
-  @override
-  List<Object?> get props => [folderId];
-}
-
 /// Triggered when the floating button is tapped, to create a folder.
 final class OnCreateFolderClicked extends FolderEvent {
   const OnCreateFolderClicked();

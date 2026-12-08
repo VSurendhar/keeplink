@@ -4,20 +4,16 @@ Status: what is still missing from Version 1, compared with [roadmap.md](../road
 
 ## Not started
 
-1. **Show the links inside a folder.**
-   - Tapping a folder does nothing. `_onFolderItemClicked` in `folder_bloc.dart` is empty.
-   - The `NavigateToFolderUrlsScreen` action exists, but nothing sends it.
-   - There is no folder links screen.
-2. **Receive links shared from other apps.**
+1. **Receive links shared from other apps.**
    - There is no sharing package in `pubspec.yaml`.
    - There is no share (`SEND`) intent filter in `AndroidManifest.xml`.
-3. **Crash analytics.**
+2. **Crash analytics.**
    - There is no crash reporting package.
    - `firebase_analytics.dart` has only empty methods.
 
 ## Partly done
 
-4. **Mixpanel analytics.**
+3. **Mixpanel analytics.**
    - Mixpanel is set up and starts with the app.
    - No events are tracked in any screen. Only the test button in Developer Options sends one.
    - Add a `trackXxxEvent()` method in `AppAnalytics` for each event. Don't call `trackEvent` with raw event names from the screens.
@@ -32,11 +28,7 @@ Status: what is still missing from Version 1, compared with [roadmap.md](../road
 - Opening a saved link in the link form (`LinkFormPage`, titled "Link Details") to update it or move it to the trash. Checked on a device with the mock store, with Home task 6.1: a trashed link leaves Home and comes back when restored.
 - Duplicate checks for URLs, titles, folder names and tag names.
 - The Home screen. See [home.md](home.md).
-- The folder list.
+- The folder list, and tapping a folder to see its links (`ShowUrlPage`): search, tag chips, thumbnail and list views, and opening a link in Link Details. Checked on a device.
 - The trash page. See [trash.md](trash.md).
 - Settings: only **Erase All Data**. The Theme, Language and Data backup cards are removed from the page.
 - Developer Options and logging.
-
-## Suggested order
-
-1. Show the links inside a folder (item 1).
