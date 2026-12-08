@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter/widgets.dart';
@@ -11,23 +13,38 @@ import 'package:keep_links/features/dashboard/bloc/dashboard_state.dart';
 import 'package:keep_links/features/logger/logger.dart';
 
 class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
-  DashboardBloc({required this.urlStore, required this.previewImageStorage})
-    : super(const DashboardLoadingState()) {
-    // restartable: a new OnInitEvent (Retry) cancels the previous _onInit
-    // first, which stops its stream listeners, so they never run twice.
+  DashboardBloc({
+    required UrlStore Function() urlStoreProvider,
+    required Stream<void> storeChanges,
+    required this.previewImageStorage,
+  }) : _urlStoreProvider = urlStoreProvider,
+       super(const DashboardLoadingState()) {
+    // restartable: a new OnInitEvent (Retry, or a store switch) cancels the
+    // previous _onInit first, which stops its stream listeners, so they never
+    // run twice.
     on<OnInitEvent>(_onInit, transformer: restartable());
     // restartable: each keystroke cancels the previous handler while it is
     // still waiting, so only the last one filters (a debounce).
     on<OnSearchQueryChanged>(_onSearchQueryChanged, transformer: restartable());
     on<OnTagClicked>(_onTagClicked);
     on<OnViewModeChanged>(_onViewModeChanged);
+
+    // This BLoC outlives a mock/real switch in Developer Options (the home
+    // tabs stay alive in an IndexedStack), so it loads again from the new
+    // store, the same way Retry does.
+    _storeChangesSubscription = storeChanges.listen(
+      (_) => add(const OnInitEvent()),
+    );
   }
 
   /// How long the search waits after the last keystroke before filtering.
   static const _searchDebounce = Duration(milliseconds: 300);
 
-  final UrlStore urlStore;
+  /// Gives the current store; it is read on each load, because the store can
+  /// be replaced while this BLoC is alive.
+  final UrlStore Function() _urlStoreProvider;
   final PreviewImageStorage previewImageStorage;
+  late final StreamSubscription<void> _storeChangesSubscription;
 
   /// The search bar's text. The BLoC owns it so it can clear the text after a
   /// link is saved, and on Retry.
@@ -63,6 +80,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       logError('Failed to resolve the preview image folder', e, stackTrace: st);
     }
 
+    final urlStore = _urlStoreProvider();
     await Future.wait([
       emit.forEach<List<Url>>(
         urlStore.findAllUrl(),
@@ -162,7 +180,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   }
 
   @override
-  Future<void> close() {
+  Future<void> close() async {
+    await _storeChangesSubscription.cancel();
     searchController.dispose();
     return super.close();
   }

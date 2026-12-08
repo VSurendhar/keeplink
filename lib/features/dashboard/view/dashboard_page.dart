@@ -26,7 +26,8 @@ class DashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => DashboardBloc(
-        urlStore: GetIt.instance.get<UrlStore>(),
+        urlStoreProvider: GetIt.instance.get<UrlStore>,
+        storeChanges: UrlStoreSwitcher.storeChanges,
         previewImageStorage: GetIt.instance.get<PreviewImageStorage>(),
       )..add(const OnInitEvent()),
       child: const DashboardView(),
