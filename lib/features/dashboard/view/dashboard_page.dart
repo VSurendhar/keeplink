@@ -105,25 +105,25 @@ class DashboardView extends StatelessWidget {
     );
   }
 
-  /// Opens Add New Link. A saved link shows up by itself through the links
-  /// stream, which also selects "All Items" and clears the search.
+  /// Opens the link form to add a link. A saved link shows up by itself
+  /// through the links stream, which also selects "All Items" and clears the
+  /// search.
   Widget _buildFab(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: paddingForBottomNavBar),
       child: SizedBox.square(
         dimension: _fabSize,
         child: FloatingActionButton(
+          // No hero: the home tabs share one route (IndexedStack), so their
+          // FABs would share the default hero tag and crash on navigation.
+          heroTag: null,
           tooltip: 'Add link',
           backgroundColor: KeepLinksColors.appBarTitleColor,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const LinkFormPage()),
-            );
-          },
+          onPressed: () => _openLinkForm(context),
           child: const Icon(Icons.add_rounded, size: 32),
         ),
       ),
@@ -285,7 +285,7 @@ class DashboardView extends StatelessWidget {
             return LinkThumbnailCard(
               url: url,
               imagePath: _imagePathOf(context, url),
-              onTap: _onLinkTapped,
+              onTap: () => _openLinkForm(context, link: url),
             );
           },
         );
@@ -306,7 +306,7 @@ class DashboardView extends StatelessWidget {
           child: LinkListCard(
             url: url,
             imagePath: _imagePathOf(context, url),
-            onTap: _onLinkTapped,
+            onTap: () => _openLinkForm(context, link: url),
           ),
         );
       },
@@ -342,7 +342,9 @@ class DashboardView extends StatelessWidget {
     );
   }
 
-  void _onLinkTapped() {
-    // TODO: Wire it when the link preview page is available.
+  void _openLinkForm(BuildContext context, {Url? link}) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => LinkFormPage(url: link)));
   }
 }

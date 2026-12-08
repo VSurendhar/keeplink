@@ -58,11 +58,7 @@ class _$UrlDatabaseBuilder implements $UrlDatabaseBuilderContract {
         ? await sqfliteDatabaseFactory.getDatabasePath(name!)
         : ':memory:';
     final database = _$UrlDatabase();
-    database.database = await database.open(
-      path,
-      _migrations,
-      _callback,
-    );
+    database.database = await database.open(path, _migrations, _callback);
     return database;
   }
 }
@@ -90,27 +86,39 @@ class _$UrlDatabase extends UrlDatabase {
       },
       onUpgrade: (database, startVersion, endVersion) async {
         await MigrationAdapter.runMigrations(
-            database, startVersion, endVersion, migrations);
+          database,
+          startVersion,
+          endVersion,
+          migrations,
+        );
 
         await callback?.onUpgrade?.call(database, startVersion, endVersion);
       },
       onCreate: (database, version) async {
         await database.execute(
-            'CREATE TABLE IF NOT EXISTS `url` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `url` TEXT NOT NULL, `title` TEXT NOT NULL, `meta_image_url` TEXT NOT NULL, `meta_description` TEXT NOT NULL, `folder_id` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `is_favorite` INTEGER NOT NULL, `preview_image_name` TEXT, `trash` INTEGER NOT NULL, FOREIGN KEY (`folder_id`) REFERENCES `folder` (`id`) ON UPDATE NO ACTION ON DELETE RESTRICT)');
+          'CREATE TABLE IF NOT EXISTS `url` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `url` TEXT NOT NULL, `title` TEXT NOT NULL, `meta_image_url` TEXT NOT NULL, `meta_description` TEXT NOT NULL, `folder_id` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `is_favorite` INTEGER NOT NULL, `preview_image_name` TEXT, `trash` INTEGER NOT NULL, FOREIGN KEY (`folder_id`) REFERENCES `folder` (`id`) ON UPDATE NO ACTION ON DELETE RESTRICT)',
+        );
         await database.execute(
-            'CREATE TABLE IF NOT EXISTS `url_tag` (`url_id` INTEGER NOT NULL, `tag_id` INTEGER NOT NULL, FOREIGN KEY (`url_id`) REFERENCES `url` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE, FOREIGN KEY (`tag_id`) REFERENCES `tag` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE, PRIMARY KEY (`url_id`, `tag_id`))');
+          'CREATE TABLE IF NOT EXISTS `url_tag` (`url_id` INTEGER NOT NULL, `tag_id` INTEGER NOT NULL, FOREIGN KEY (`url_id`) REFERENCES `url` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE, FOREIGN KEY (`tag_id`) REFERENCES `tag` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE, PRIMARY KEY (`url_id`, `tag_id`))',
+        );
         await database.execute(
-            'CREATE TABLE IF NOT EXISTS `folder` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `folder_name` TEXT NOT NULL, `trash` INTEGER NOT NULL)');
+          'CREATE TABLE IF NOT EXISTS `folder` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `folder_name` TEXT NOT NULL, `trash` INTEGER NOT NULL)',
+        );
         await database.execute(
-            'CREATE TABLE IF NOT EXISTS `tag` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `tag_name` TEXT NOT NULL, `trash` INTEGER NOT NULL)');
+          'CREATE TABLE IF NOT EXISTS `tag` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `tag_name` TEXT NOT NULL, `trash` INTEGER NOT NULL)',
+        );
         await database.execute(
-            'CREATE INDEX `index_url_folder_id` ON `url` (`folder_id`)');
+          'CREATE INDEX `index_url_folder_id` ON `url` (`folder_id`)',
+        );
         await database.execute(
-            'CREATE INDEX `index_url_tag_tag_id` ON `url_tag` (`tag_id`)');
+          'CREATE INDEX `index_url_tag_tag_id` ON `url_tag` (`tag_id`)',
+        );
         await database.execute(
-            'CREATE UNIQUE INDEX `index_folder_folder_name` ON `folder` (`folder_name`)');
+          'CREATE UNIQUE INDEX `index_folder_folder_name` ON `folder` (`folder_name`)',
+        );
         await database.execute(
-            'CREATE UNIQUE INDEX `index_tag_tag_name` ON `tag` (`tag_name`)');
+          'CREATE UNIQUE INDEX `index_tag_tag_name` ON `tag` (`tag_name`)',
+        );
 
         await callback?.onCreate?.call(database, version);
       },
@@ -125,116 +133,128 @@ class _$UrlDatabase extends UrlDatabase {
 }
 
 class _$UrlDao extends UrlDao {
-  _$UrlDao(
-    this.database,
-    this.changeListener,
-  )   : _queryAdapter = QueryAdapter(database, changeListener),
-        _urlInsertionAdapter = InsertionAdapter(
-            database,
-            'url',
-            (Url item) => <String, Object?>{
-                  'id': item.id,
-                  'url': item.url,
-                  'title': item.title,
-                  'meta_image_url': item.metaImageUrl,
-                  'meta_description': item.metaDescription,
-                  'folder_id': item.folderId,
-                  'created_at': item.createdAt,
-                  'updated_at': item.updatedAt,
-                  'is_favorite': item.isFavorite ? 1 : 0,
-                  'preview_image_name': item.previewImageName,
-                  'trash': item.trash ? 1 : 0
-                },
-            changeListener),
-        _folderInsertionAdapter = InsertionAdapter(
-            database,
-            'folder',
-            (Folder item) => <String, Object?>{
-                  'id': item.id,
-                  'folder_name': item.folderName,
-                  'trash': item.trash ? 1 : 0
-                },
-            changeListener),
-        _tagInsertionAdapter = InsertionAdapter(
-            database,
-            'tag',
-            (Tag item) => <String, Object?>{
-                  'id': item.id,
-                  'tag_name': item.tagName,
-                  'trash': item.trash ? 1 : 0
-                },
-            changeListener),
-        _urlTagInsertionAdapter = InsertionAdapter(
-            database,
-            'url_tag',
-            (UrlTag item) =>
-                <String, Object?>{'url_id': item.urlId, 'tag_id': item.tagId},
-            changeListener),
-        _urlUpdateAdapter = UpdateAdapter(
-            database,
-            'url',
-            ['id'],
-            (Url item) => <String, Object?>{
-                  'id': item.id,
-                  'url': item.url,
-                  'title': item.title,
-                  'meta_image_url': item.metaImageUrl,
-                  'meta_description': item.metaDescription,
-                  'folder_id': item.folderId,
-                  'created_at': item.createdAt,
-                  'updated_at': item.updatedAt,
-                  'is_favorite': item.isFavorite ? 1 : 0,
-                  'preview_image_name': item.previewImageName,
-                  'trash': item.trash ? 1 : 0
-                },
-            changeListener),
-        _folderUpdateAdapter = UpdateAdapter(
-            database,
-            'folder',
-            ['id'],
-            (Folder item) => <String, Object?>{
-                  'id': item.id,
-                  'folder_name': item.folderName,
-                  'trash': item.trash ? 1 : 0
-                },
-            changeListener),
-        _tagUpdateAdapter = UpdateAdapter(
-            database,
-            'tag',
-            ['id'],
-            (Tag item) => <String, Object?>{
-                  'id': item.id,
-                  'tag_name': item.tagName,
-                  'trash': item.trash ? 1 : 0
-                },
-            changeListener),
-        _folderDeletionAdapter = DeletionAdapter(
-            database,
-            'folder',
-            ['id'],
-            (Folder item) => <String, Object?>{
-                  'id': item.id,
-                  'folder_name': item.folderName,
-                  'trash': item.trash ? 1 : 0
-                },
-            changeListener),
-        _urlTagDeletionAdapter = DeletionAdapter(
-            database,
-            'url_tag',
-            ['url_id', 'tag_id'],
-            (UrlTag item) =>
-                <String, Object?>{'url_id': item.urlId, 'tag_id': item.tagId},
-            changeListener),
-        _tagDeletionAdapter = DeletionAdapter(
-            database,
-            'tag',
-            ['id'],
-            (Tag item) => <String, Object?>{
-                  'id': item.id,
-                  'tag_name': item.tagName,
-                  'trash': item.trash ? 1 : 0
-                },
-            changeListener);
+  _$UrlDao(this.database, this.changeListener)
+    : _queryAdapter = QueryAdapter(database, changeListener),
+      _urlInsertionAdapter = InsertionAdapter(
+        database,
+        'url',
+        (Url item) => <String, Object?>{
+          'id': item.id,
+          'url': item.url,
+          'title': item.title,
+          'meta_image_url': item.metaImageUrl,
+          'meta_description': item.metaDescription,
+          'folder_id': item.folderId,
+          'created_at': item.createdAt,
+          'updated_at': item.updatedAt,
+          'is_favorite': item.isFavorite ? 1 : 0,
+          'preview_image_name': item.previewImageName,
+          'trash': item.trash ? 1 : 0,
+        },
+        changeListener,
+      ),
+      _folderInsertionAdapter = InsertionAdapter(
+        database,
+        'folder',
+        (Folder item) => <String, Object?>{
+          'id': item.id,
+          'folder_name': item.folderName,
+          'trash': item.trash ? 1 : 0,
+        },
+        changeListener,
+      ),
+      _tagInsertionAdapter = InsertionAdapter(
+        database,
+        'tag',
+        (Tag item) => <String, Object?>{
+          'id': item.id,
+          'tag_name': item.tagName,
+          'trash': item.trash ? 1 : 0,
+        },
+        changeListener,
+      ),
+      _urlTagInsertionAdapter = InsertionAdapter(
+        database,
+        'url_tag',
+        (UrlTag item) => <String, Object?>{
+          'url_id': item.urlId,
+          'tag_id': item.tagId,
+        },
+        changeListener,
+      ),
+      _urlUpdateAdapter = UpdateAdapter(
+        database,
+        'url',
+        ['id'],
+        (Url item) => <String, Object?>{
+          'id': item.id,
+          'url': item.url,
+          'title': item.title,
+          'meta_image_url': item.metaImageUrl,
+          'meta_description': item.metaDescription,
+          'folder_id': item.folderId,
+          'created_at': item.createdAt,
+          'updated_at': item.updatedAt,
+          'is_favorite': item.isFavorite ? 1 : 0,
+          'preview_image_name': item.previewImageName,
+          'trash': item.trash ? 1 : 0,
+        },
+        changeListener,
+      ),
+      _folderUpdateAdapter = UpdateAdapter(
+        database,
+        'folder',
+        ['id'],
+        (Folder item) => <String, Object?>{
+          'id': item.id,
+          'folder_name': item.folderName,
+          'trash': item.trash ? 1 : 0,
+        },
+        changeListener,
+      ),
+      _tagUpdateAdapter = UpdateAdapter(
+        database,
+        'tag',
+        ['id'],
+        (Tag item) => <String, Object?>{
+          'id': item.id,
+          'tag_name': item.tagName,
+          'trash': item.trash ? 1 : 0,
+        },
+        changeListener,
+      ),
+      _folderDeletionAdapter = DeletionAdapter(
+        database,
+        'folder',
+        ['id'],
+        (Folder item) => <String, Object?>{
+          'id': item.id,
+          'folder_name': item.folderName,
+          'trash': item.trash ? 1 : 0,
+        },
+        changeListener,
+      ),
+      _urlTagDeletionAdapter = DeletionAdapter(
+        database,
+        'url_tag',
+        ['url_id', 'tag_id'],
+        (UrlTag item) => <String, Object?>{
+          'url_id': item.urlId,
+          'tag_id': item.tagId,
+        },
+        changeListener,
+      ),
+      _tagDeletionAdapter = DeletionAdapter(
+        database,
+        'tag',
+        ['id'],
+        (Tag item) => <String, Object?>{
+          'id': item.id,
+          'tag_name': item.tagName,
+          'trash': item.trash ? 1 : 0,
+        },
+        changeListener,
+      );
 
   final sqflite.DatabaseExecutor database;
 
@@ -265,163 +285,210 @@ class _$UrlDao extends UrlDao {
   @override
   Stream<List<Url>> findAllUrl() {
     return _queryAdapter.queryListStream(
-        'SELECT * FROM url WHERE trash = 0 ORDER BY updated_at DESC, id DESC',
-        mapper: (Map<String, Object?> row) => Url(
-            id: row['id'] as int?,
-            url: row['url'] as String,
-            title: row['title'] as String,
-            metaImageUrl: row['meta_image_url'] as String,
-            metaDescription: row['meta_description'] as String,
-            folderId: row['folder_id'] as int,
-            createdAt: row['created_at'] as int,
-            updatedAt: row['updated_at'] as int,
-            isFavorite: (row['is_favorite'] as int) != 0,
-            previewImageName: row['preview_image_name'] as String?,
-            trash: (row['trash'] as int) != 0),
-        queryableName: 'url',
-        isView: false);
+      'SELECT * FROM url WHERE trash = 0 ORDER BY updated_at DESC, id DESC',
+      mapper: (Map<String, Object?> row) => Url(
+        id: row['id'] as int?,
+        url: row['url'] as String,
+        title: row['title'] as String,
+        metaImageUrl: row['meta_image_url'] as String,
+        metaDescription: row['meta_description'] as String,
+        folderId: row['folder_id'] as int,
+        createdAt: row['created_at'] as int,
+        updatedAt: row['updated_at'] as int,
+        isFavorite: (row['is_favorite'] as int) != 0,
+        previewImageName: row['preview_image_name'] as String?,
+        trash: (row['trash'] as int) != 0,
+      ),
+      queryableName: 'url',
+      isView: false,
+    );
   }
 
   @override
   Stream<List<Url>> findTrashedUrls() {
     return _queryAdapter.queryListStream(
-        'SELECT * FROM url WHERE trash = 1 ORDER BY updated_at DESC, id DESC',
-        mapper: (Map<String, Object?> row) => Url(
-            id: row['id'] as int?,
-            url: row['url'] as String,
-            title: row['title'] as String,
-            metaImageUrl: row['meta_image_url'] as String,
-            metaDescription: row['meta_description'] as String,
-            folderId: row['folder_id'] as int,
-            createdAt: row['created_at'] as int,
-            updatedAt: row['updated_at'] as int,
-            isFavorite: (row['is_favorite'] as int) != 0,
-            previewImageName: row['preview_image_name'] as String?,
-            trash: (row['trash'] as int) != 0),
-        queryableName: 'url',
-        isView: false);
+      'SELECT * FROM url WHERE trash = 1 ORDER BY updated_at DESC, id DESC',
+      mapper: (Map<String, Object?> row) => Url(
+        id: row['id'] as int?,
+        url: row['url'] as String,
+        title: row['title'] as String,
+        metaImageUrl: row['meta_image_url'] as String,
+        metaDescription: row['meta_description'] as String,
+        folderId: row['folder_id'] as int,
+        createdAt: row['created_at'] as int,
+        updatedAt: row['updated_at'] as int,
+        isFavorite: (row['is_favorite'] as int) != 0,
+        previewImageName: row['preview_image_name'] as String?,
+        trash: (row['trash'] as int) != 0,
+      ),
+      queryableName: 'url',
+      isView: false,
+    );
   }
 
   @override
   Future<List<Folder>> findFoldersOfTrashedUrls() async {
     return _queryAdapter.queryList(
-        'SELECT * FROM folder WHERE id IN (SELECT folder_id FROM url WHERE trash = 1)',
-        mapper: (Map<String, Object?> row) => Folder(
-            id: row['id'] as int?,
-            folderName: row['folder_name'] as String,
-            trash: (row['trash'] as int) != 0));
+      'SELECT * FROM folder WHERE id IN (SELECT folder_id FROM url WHERE trash = 1)',
+      mapper: (Map<String, Object?> row) => Folder(
+        id: row['id'] as int?,
+        folderName: row['folder_name'] as String,
+        trash: (row['trash'] as int) != 0,
+      ),
+    );
   }
 
   @override
   Future<List<Tag>> findTagsOfTrashedUrls() async {
     return _queryAdapter.queryList(
-        'SELECT * FROM tag WHERE id IN (SELECT tag_id FROM url_tag WHERE url_id IN (SELECT id FROM url WHERE trash = 1))',
-        mapper: (Map<String, Object?> row) => Tag(
-            id: row['id'] as int?,
-            tagName: row['tag_name'] as String,
-            trash: (row['trash'] as int) != 0));
+      'SELECT * FROM tag WHERE id IN (SELECT tag_id FROM url_tag WHERE url_id IN (SELECT id FROM url WHERE trash = 1))',
+      mapper: (Map<String, Object?> row) => Tag(
+        id: row['id'] as int?,
+        tagName: row['tag_name'] as String,
+        trash: (row['trash'] as int) != 0,
+      ),
+    );
   }
 
   @override
   Future<List<UrlTag>> findUrlTagsOfTrashedUrls() async {
     return _queryAdapter.queryList(
-        'SELECT * FROM url_tag WHERE url_id IN (SELECT id FROM url WHERE trash = 1)',
-        mapper: (Map<String, Object?> row) =>
-            UrlTag(urlId: row['url_id'] as int, tagId: row['tag_id'] as int));
+      'SELECT * FROM url_tag WHERE url_id IN (SELECT id FROM url WHERE trash = 1)',
+      mapper: (Map<String, Object?> row) =>
+          UrlTag(urlId: row['url_id'] as int, tagId: row['tag_id'] as int),
+    );
   }
 
   @override
   Future<Folder?> findFolderForUrlId(int id) async {
     return _queryAdapter.query(
-        'SELECT * FROM folder f where f.id = (SELECT folder_id FROM url u WHERE u.id = ?1)',
-        mapper: (Map<String, Object?> row) => Folder(id: row['id'] as int?, folderName: row['folder_name'] as String, trash: (row['trash'] as int) != 0),
-        arguments: [id]);
+      'SELECT * FROM folder f where f.id = (SELECT folder_id FROM url u WHERE u.id = ?1)',
+      mapper: (Map<String, Object?> row) => Folder(
+        id: row['id'] as int?,
+        folderName: row['folder_name'] as String,
+        trash: (row['trash'] as int) != 0,
+      ),
+      arguments: [id],
+    );
   }
 
   @override
   Stream<List<UrlTag>> findAllUrlTags() {
-    return _queryAdapter.queryListStream('SELECT * FROM url_tag',
-        mapper: (Map<String, Object?> row) =>
-            UrlTag(urlId: row['url_id'] as int, tagId: row['tag_id'] as int),
-        queryableName: 'url_tag',
-        isView: false);
+    return _queryAdapter.queryListStream(
+      'SELECT * FROM url_tag',
+      mapper: (Map<String, Object?> row) =>
+          UrlTag(urlId: row['url_id'] as int, tagId: row['tag_id'] as int),
+      queryableName: 'url_tag',
+      isView: false,
+    );
   }
 
   @override
   Stream<List<Tag>> findAllTags() {
-    return _queryAdapter.queryListStream('SELECT * FROM tag WHERE trash = 0',
-        mapper: (Map<String, Object?> row) => Tag(
-            id: row['id'] as int?,
-            tagName: row['tag_name'] as String,
-            trash: (row['trash'] as int) != 0),
-        queryableName: 'tag',
-        isView: false);
+    return _queryAdapter.queryListStream(
+      'SELECT * FROM tag WHERE trash = 0',
+      mapper: (Map<String, Object?> row) => Tag(
+        id: row['id'] as int?,
+        tagName: row['tag_name'] as String,
+        trash: (row['trash'] as int) != 0,
+      ),
+      queryableName: 'tag',
+      isView: false,
+    );
   }
 
   @override
   Stream<List<Folder>> findAllFolders() {
-    return _queryAdapter.queryListStream('SELECT * FROM folder WHERE trash = 0',
-        mapper: (Map<String, Object?> row) => Folder(
-            id: row['id'] as int?,
-            folderName: row['folder_name'] as String,
-            trash: (row['trash'] as int) != 0),
-        queryableName: 'folder',
-        isView: false);
+    return _queryAdapter.queryListStream(
+      'SELECT * FROM folder WHERE trash = 0',
+      mapper: (Map<String, Object?> row) => Folder(
+        id: row['id'] as int?,
+        folderName: row['folder_name'] as String,
+        trash: (row['trash'] as int) != 0,
+      ),
+      queryableName: 'folder',
+      isView: false,
+    );
   }
 
   @override
   Future<List<int>> findAllUrlFolderIds() async {
-    return _queryAdapter.queryList('SELECT folder_id FROM url WHERE trash = 0',
-        mapper: (Map<String, Object?> row) => row.values.first as int);
+    return _queryAdapter.queryList(
+      'SELECT folder_id FROM url WHERE trash = 0',
+      mapper: (Map<String, Object?> row) => row.values.first as int,
+    );
   }
 
   @override
   Future<List<int>> findAllUrlTagIds() async {
     return _queryAdapter.queryList(
-        'SELECT tag_id FROM url_tag WHERE url_id IN (SELECT id FROM url WHERE trash = 0)',
-        mapper: (Map<String, Object?> row) => row.values.first as int);
+      'SELECT tag_id FROM url_tag WHERE url_id IN (SELECT id FROM url WHERE trash = 0)',
+      mapper: (Map<String, Object?> row) => row.values.first as int,
+    );
   }
 
   @override
   Future<List<Url>> findUrlsByFolderId(int folderId) async {
-    return _queryAdapter.queryList('SELECT * FROM url WHERE folder_id = ?1',
-        mapper: (Map<String, Object?> row) => Url(
-            id: row['id'] as int?,
-            url: row['url'] as String,
-            title: row['title'] as String,
-            metaImageUrl: row['meta_image_url'] as String,
-            metaDescription: row['meta_description'] as String,
-            folderId: row['folder_id'] as int,
-            createdAt: row['created_at'] as int,
-            updatedAt: row['updated_at'] as int,
-            isFavorite: (row['is_favorite'] as int) != 0,
-            previewImageName: row['preview_image_name'] as String?,
-            trash: (row['trash'] as int) != 0),
-        arguments: [folderId]);
+    return _queryAdapter.queryList(
+      'SELECT * FROM url WHERE folder_id = ?1',
+      mapper: (Map<String, Object?> row) => Url(
+        id: row['id'] as int?,
+        url: row['url'] as String,
+        title: row['title'] as String,
+        metaImageUrl: row['meta_image_url'] as String,
+        metaDescription: row['meta_description'] as String,
+        folderId: row['folder_id'] as int,
+        createdAt: row['created_at'] as int,
+        updatedAt: row['updated_at'] as int,
+        isFavorite: (row['is_favorite'] as int) != 0,
+        previewImageName: row['preview_image_name'] as String?,
+        trash: (row['trash'] as int) != 0,
+      ),
+      arguments: [folderId],
+    );
   }
 
   @override
   Future<List<UrlTag>> findUrlTagsByTagId(int tagId) async {
-    return _queryAdapter.queryList('SELECT * FROM url_tag WHERE tag_id = ?1',
-        mapper: (Map<String, Object?> row) =>
-            UrlTag(urlId: row['url_id'] as int, tagId: row['tag_id'] as int),
-        arguments: [tagId]);
+    return _queryAdapter.queryList(
+      'SELECT * FROM url_tag WHERE tag_id = ?1',
+      mapper: (Map<String, Object?> row) =>
+          UrlTag(urlId: row['url_id'] as int, tagId: row['tag_id'] as int),
+      arguments: [tagId],
+    );
   }
 
   @override
   Future<List<UrlTag>> findUrlTagsByUrlId(int urlId) async {
-    return _queryAdapter.queryList('SELECT * FROM url_tag WHERE url_id = ?1',
-        mapper: (Map<String, Object?> row) =>
-            UrlTag(urlId: row['url_id'] as int, tagId: row['tag_id'] as int),
-        arguments: [urlId]);
+    return _queryAdapter.queryList(
+      'SELECT * FROM url_tag WHERE url_id = ?1',
+      mapper: (Map<String, Object?> row) =>
+          UrlTag(urlId: row['url_id'] as int, tagId: row['tag_id'] as int),
+      arguments: [urlId],
+    );
+  }
+
+  @override
+  Future<List<Tag>> findTagsForUrlId(int urlId) async {
+    return _queryAdapter.queryList(
+      'SELECT * FROM tag WHERE id IN (SELECT tag_id FROM url_tag WHERE url_id = ?1)',
+      mapper: (Map<String, Object?> row) => Tag(
+        id: row['id'] as int?,
+        tagName: row['tag_name'] as String,
+        trash: (row['trash'] as int) != 0,
+      ),
+      arguments: [urlId],
+    );
   }
 
   @override
   Future<List<UrlTag>> findSavedUrlTagsByTagId(int tagId) async {
     return _queryAdapter.queryList(
-        'SELECT * FROM url_tag WHERE tag_id = ?1 AND url_id IN (SELECT id FROM url WHERE trash = 0)',
-        mapper: (Map<String, Object?> row) => UrlTag(urlId: row['url_id'] as int, tagId: row['tag_id'] as int),
-        arguments: [tagId]);
+      'SELECT * FROM url_tag WHERE tag_id = ?1 AND url_id IN (SELECT id FROM url WHERE trash = 0)',
+      mapper: (Map<String, Object?> row) =>
+          UrlTag(urlId: row['url_id'] as int, tagId: row['tag_id'] as int),
+      arguments: [tagId],
+    );
   }
 
   @override
@@ -447,19 +514,24 @@ class _$UrlDao extends UrlDao {
   @override
   Future<void> deleteUrlTagsOfTrashedUrls() async {
     await _queryAdapter.queryNoReturn(
-        'DELETE FROM url_tag WHERE url_id IN (SELECT id FROM url WHERE trash = 1)');
+      'DELETE FROM url_tag WHERE url_id IN (SELECT id FROM url WHERE trash = 1)',
+    );
   }
 
   @override
   Future<void> deleteUrlTagsByUrlId(int urlId) async {
-    await _queryAdapter.queryNoReturn('DELETE FROM url_tag WHERE url_id = ?1',
-        arguments: [urlId]);
+    await _queryAdapter.queryNoReturn(
+      'DELETE FROM url_tag WHERE url_id = ?1',
+      arguments: [urlId],
+    );
   }
 
   @override
   Future<void> deleteUrlById(int urlId) async {
-    await _queryAdapter
-        .queryNoReturn('DELETE FROM url WHERE id = ?1', arguments: [urlId]);
+    await _queryAdapter.queryNoReturn(
+      'DELETE FROM url WHERE id = ?1',
+      arguments: [urlId],
+    );
   }
 
   @override
@@ -470,162 +542,190 @@ class _$UrlDao extends UrlDao {
   @override
   Future<void> deleteUnusedTrashedFolders() async {
     await _queryAdapter.queryNoReturn(
-        'DELETE FROM folder WHERE trash = 1 AND id NOT IN (SELECT folder_id FROM url)');
+      'DELETE FROM folder WHERE trash = 1 AND id NOT IN (SELECT folder_id FROM url)',
+    );
   }
 
   @override
   Future<void> deleteUnusedTrashedTags() async {
     await _queryAdapter.queryNoReturn(
-        'DELETE FROM tag WHERE trash = 1 AND id NOT IN (SELECT tag_id FROM url_tag)');
+      'DELETE FROM tag WHERE trash = 1 AND id NOT IN (SELECT tag_id FROM url_tag)',
+    );
   }
 
   @override
   Future<Folder?> findFolderById(int id) async {
-    return _queryAdapter.query('SELECT * FROM folder WHERE id = ?1',
-        mapper: (Map<String, Object?> row) => Folder(
-            id: row['id'] as int?,
-            folderName: row['folder_name'] as String,
-            trash: (row['trash'] as int) != 0),
-        arguments: [id]);
+    return _queryAdapter.query(
+      'SELECT * FROM folder WHERE id = ?1',
+      mapper: (Map<String, Object?> row) => Folder(
+        id: row['id'] as int?,
+        folderName: row['folder_name'] as String,
+        trash: (row['trash'] as int) != 0,
+      ),
+      arguments: [id],
+    );
   }
 
   @override
   Future<Folder?> findFolderByName(String folderName) async {
     return _queryAdapter.query(
-        'SELECT * FROM folder WHERE folder_name = ?1 AND trash = 0',
-        mapper: (Map<String, Object?> row) => Folder(
-            id: row['id'] as int?,
-            folderName: row['folder_name'] as String,
-            trash: (row['trash'] as int) != 0),
-        arguments: [folderName]);
+      'SELECT * FROM folder WHERE folder_name = ?1 AND trash = 0',
+      mapper: (Map<String, Object?> row) => Folder(
+        id: row['id'] as int?,
+        folderName: row['folder_name'] as String,
+        trash: (row['trash'] as int) != 0,
+      ),
+      arguments: [folderName],
+    );
   }
 
   @override
   Future<Folder?> findTrashedFolderByName(String folderName) async {
     return _queryAdapter.query(
-        'SELECT * FROM folder WHERE folder_name = ?1 AND trash = 1',
-        mapper: (Map<String, Object?> row) => Folder(
-            id: row['id'] as int?,
-            folderName: row['folder_name'] as String,
-            trash: (row['trash'] as int) != 0),
-        arguments: [folderName]);
+      'SELECT * FROM folder WHERE folder_name = ?1 AND trash = 1',
+      mapper: (Map<String, Object?> row) => Folder(
+        id: row['id'] as int?,
+        folderName: row['folder_name'] as String,
+        trash: (row['trash'] as int) != 0,
+      ),
+      arguments: [folderName],
+    );
   }
 
   @override
   Future<Url?> findUrlById(int id) async {
-    return _queryAdapter.query('SELECT * FROM url WHERE id = ?1',
-        mapper: (Map<String, Object?> row) => Url(
-            id: row['id'] as int?,
-            url: row['url'] as String,
-            title: row['title'] as String,
-            metaImageUrl: row['meta_image_url'] as String,
-            metaDescription: row['meta_description'] as String,
-            folderId: row['folder_id'] as int,
-            createdAt: row['created_at'] as int,
-            updatedAt: row['updated_at'] as int,
-            isFavorite: (row['is_favorite'] as int) != 0,
-            previewImageName: row['preview_image_name'] as String?,
-            trash: (row['trash'] as int) != 0),
-        arguments: [id]);
+    return _queryAdapter.query(
+      'SELECT * FROM url WHERE id = ?1',
+      mapper: (Map<String, Object?> row) => Url(
+        id: row['id'] as int?,
+        url: row['url'] as String,
+        title: row['title'] as String,
+        metaImageUrl: row['meta_image_url'] as String,
+        metaDescription: row['meta_description'] as String,
+        folderId: row['folder_id'] as int,
+        createdAt: row['created_at'] as int,
+        updatedAt: row['updated_at'] as int,
+        isFavorite: (row['is_favorite'] as int) != 0,
+        previewImageName: row['preview_image_name'] as String?,
+        trash: (row['trash'] as int) != 0,
+      ),
+      arguments: [id],
+    );
   }
 
   @override
   Future<Url?> findUrlByUrlString(String url) async {
-    return _queryAdapter.query('SELECT * FROM url WHERE url = ?1 AND trash = 0',
-        mapper: (Map<String, Object?> row) => Url(
-            id: row['id'] as int?,
-            url: row['url'] as String,
-            title: row['title'] as String,
-            metaImageUrl: row['meta_image_url'] as String,
-            metaDescription: row['meta_description'] as String,
-            folderId: row['folder_id'] as int,
-            createdAt: row['created_at'] as int,
-            updatedAt: row['updated_at'] as int,
-            isFavorite: (row['is_favorite'] as int) != 0,
-            previewImageName: row['preview_image_name'] as String?,
-            trash: (row['trash'] as int) != 0),
-        arguments: [url]);
+    return _queryAdapter.query(
+      'SELECT * FROM url WHERE url = ?1 AND trash = 0',
+      mapper: (Map<String, Object?> row) => Url(
+        id: row['id'] as int?,
+        url: row['url'] as String,
+        title: row['title'] as String,
+        metaImageUrl: row['meta_image_url'] as String,
+        metaDescription: row['meta_description'] as String,
+        folderId: row['folder_id'] as int,
+        createdAt: row['created_at'] as int,
+        updatedAt: row['updated_at'] as int,
+        isFavorite: (row['is_favorite'] as int) != 0,
+        previewImageName: row['preview_image_name'] as String?,
+        trash: (row['trash'] as int) != 0,
+      ),
+      arguments: [url],
+    );
   }
 
   @override
   Future<Url?> findUrlByTitle(String title) async {
     return _queryAdapter.query(
-        'SELECT * FROM url WHERE title = ?1 AND trash = 0',
-        mapper: (Map<String, Object?> row) => Url(
-            id: row['id'] as int?,
-            url: row['url'] as String,
-            title: row['title'] as String,
-            metaImageUrl: row['meta_image_url'] as String,
-            metaDescription: row['meta_description'] as String,
-            folderId: row['folder_id'] as int,
-            createdAt: row['created_at'] as int,
-            updatedAt: row['updated_at'] as int,
-            isFavorite: (row['is_favorite'] as int) != 0,
-            previewImageName: row['preview_image_name'] as String?,
-            trash: (row['trash'] as int) != 0),
-        arguments: [title]);
+      'SELECT * FROM url WHERE title = ?1 AND trash = 0',
+      mapper: (Map<String, Object?> row) => Url(
+        id: row['id'] as int?,
+        url: row['url'] as String,
+        title: row['title'] as String,
+        metaImageUrl: row['meta_image_url'] as String,
+        metaDescription: row['meta_description'] as String,
+        folderId: row['folder_id'] as int,
+        createdAt: row['created_at'] as int,
+        updatedAt: row['updated_at'] as int,
+        isFavorite: (row['is_favorite'] as int) != 0,
+        previewImageName: row['preview_image_name'] as String?,
+        trash: (row['trash'] as int) != 0,
+      ),
+      arguments: [title],
+    );
   }
 
   @override
   Future<Tag?> findTagById(int id) async {
-    return _queryAdapter.query('SELECT * FROM tag WHERE id = ?1',
-        mapper: (Map<String, Object?> row) => Tag(
-            id: row['id'] as int?,
-            tagName: row['tag_name'] as String,
-            trash: (row['trash'] as int) != 0),
-        arguments: [id]);
+    return _queryAdapter.query(
+      'SELECT * FROM tag WHERE id = ?1',
+      mapper: (Map<String, Object?> row) => Tag(
+        id: row['id'] as int?,
+        tagName: row['tag_name'] as String,
+        trash: (row['trash'] as int) != 0,
+      ),
+      arguments: [id],
+    );
   }
 
   @override
   Future<Tag?> findTagByName(String tagName) async {
     return _queryAdapter.query(
-        'SELECT * FROM tag WHERE tag_name = ?1 AND trash = 0',
-        mapper: (Map<String, Object?> row) => Tag(
-            id: row['id'] as int?,
-            tagName: row['tag_name'] as String,
-            trash: (row['trash'] as int) != 0),
-        arguments: [tagName]);
+      'SELECT * FROM tag WHERE tag_name = ?1 AND trash = 0',
+      mapper: (Map<String, Object?> row) => Tag(
+        id: row['id'] as int?,
+        tagName: row['tag_name'] as String,
+        trash: (row['trash'] as int) != 0,
+      ),
+      arguments: [tagName],
+    );
   }
 
   @override
   Future<Tag?> findTrashedTagByName(String tagName) async {
     return _queryAdapter.query(
-        'SELECT * FROM tag WHERE tag_name = ?1 AND trash = 1',
-        mapper: (Map<String, Object?> row) => Tag(
-            id: row['id'] as int?,
-            tagName: row['tag_name'] as String,
-            trash: (row['trash'] as int) != 0),
-        arguments: [tagName]);
+      'SELECT * FROM tag WHERE tag_name = ?1 AND trash = 1',
+      mapper: (Map<String, Object?> row) => Tag(
+        id: row['id'] as int?,
+        tagName: row['tag_name'] as String,
+        trash: (row['trash'] as int) != 0,
+      ),
+      arguments: [tagName],
+    );
   }
 
   @override
-  Future<UrlTag?> findUrlTag(
-    int urlId,
-    int tagId,
-  ) async {
+  Future<UrlTag?> findUrlTag(int urlId, int tagId) async {
     return _queryAdapter.query(
-        'SELECT * FROM url_tag WHERE url_id = ?1 AND tag_id = ?2',
-        mapper: (Map<String, Object?> row) =>
-            UrlTag(urlId: row['url_id'] as int, tagId: row['tag_id'] as int),
-        arguments: [urlId, tagId]);
+      'SELECT * FROM url_tag WHERE url_id = ?1 AND tag_id = ?2',
+      mapper: (Map<String, Object?> row) =>
+          UrlTag(urlId: row['url_id'] as int, tagId: row['tag_id'] as int),
+      arguments: [urlId, tagId],
+    );
   }
 
   @override
   Future<int> insertUrl(Url url) {
     return _urlInsertionAdapter.insertAndReturnId(
-        url, OnConflictStrategy.abort);
+      url,
+      OnConflictStrategy.abort,
+    );
   }
 
   @override
   Future<int> insertFolder(Folder folder) {
     return _folderInsertionAdapter.insertAndReturnId(
-        folder, OnConflictStrategy.abort);
+      folder,
+      OnConflictStrategy.abort,
+    );
   }
 
   @override
   Future<int> insertTag(Tag tag) {
     return _tagInsertionAdapter.insertAndReturnId(
-        tag, OnConflictStrategy.abort);
+      tag,
+      OnConflictStrategy.abort,
+    );
   }
 
   @override
@@ -668,8 +768,9 @@ class _$UrlDao extends UrlDao {
     if (database is sqflite.Transaction) {
       await super.clearAll();
     } else {
-      await (database as sqflite.Database)
-          .transaction<void>((transaction) async {
+      await (database as sqflite.Database).transaction<void>((
+        transaction,
+      ) async {
         final transactionDatabase = _$UrlDatabase(changeListener)
           ..database = transaction;
         await transactionDatabase.urlDao.clearAll();
@@ -682,8 +783,9 @@ class _$UrlDao extends UrlDao {
     if (database is sqflite.Transaction) {
       return super.createFolder(folder);
     } else {
-      return (database as sqflite.Database)
-          .transaction<int>((transaction) async {
+      return (database as sqflite.Database).transaction<int>((
+        transaction,
+      ) async {
         final transactionDatabase = _$UrlDatabase(changeListener)
           ..database = transaction;
         return transactionDatabase.urlDao.createFolder(folder);
@@ -696,8 +798,9 @@ class _$UrlDao extends UrlDao {
     if (database is sqflite.Transaction) {
       return super.createTag(tag);
     } else {
-      return (database as sqflite.Database)
-          .transaction<int>((transaction) async {
+      return (database as sqflite.Database).transaction<int>((
+        transaction,
+      ) async {
         final transactionDatabase = _$UrlDatabase(changeListener)
           ..database = transaction;
         return transactionDatabase.urlDao.createTag(tag);
@@ -706,18 +809,31 @@ class _$UrlDao extends UrlDao {
   }
 
   @override
-  Future<int> createUrl(
-    Url url,
-    List<int> tagIds,
-  ) async {
+  Future<int> createUrl(Url url, List<int> tagIds) async {
     if (database is sqflite.Transaction) {
       return super.createUrl(url, tagIds);
     } else {
-      return (database as sqflite.Database)
-          .transaction<int>((transaction) async {
+      return (database as sqflite.Database).transaction<int>((
+        transaction,
+      ) async {
         final transactionDatabase = _$UrlDatabase(changeListener)
           ..database = transaction;
         return transactionDatabase.urlDao.createUrl(url, tagIds);
+      });
+    }
+  }
+
+  @override
+  Future<void> updateUrl(Url url, List<int> tagIds) async {
+    if (database is sqflite.Transaction) {
+      await super.updateUrl(url, tagIds);
+    } else {
+      await (database as sqflite.Database).transaction<void>((
+        transaction,
+      ) async {
+        final transactionDatabase = _$UrlDatabase(changeListener)
+          ..database = transaction;
+        await transactionDatabase.urlDao.updateUrl(url, tagIds);
       });
     }
   }
@@ -727,8 +843,9 @@ class _$UrlDao extends UrlDao {
     if (database is sqflite.Transaction) {
       await super.moveUrlToTrash(urlId);
     } else {
-      await (database as sqflite.Database)
-          .transaction<void>((transaction) async {
+      await (database as sqflite.Database).transaction<void>((
+        transaction,
+      ) async {
         final transactionDatabase = _$UrlDatabase(changeListener)
           ..database = transaction;
         await transactionDatabase.urlDao.moveUrlToTrash(urlId);
@@ -741,8 +858,9 @@ class _$UrlDao extends UrlDao {
     if (database is sqflite.Transaction) {
       await super.restoreUrl(urlId);
     } else {
-      await (database as sqflite.Database)
-          .transaction<void>((transaction) async {
+      await (database as sqflite.Database).transaction<void>((
+        transaction,
+      ) async {
         final transactionDatabase = _$UrlDatabase(changeListener)
           ..database = transaction;
         await transactionDatabase.urlDao.restoreUrl(urlId);
@@ -755,8 +873,9 @@ class _$UrlDao extends UrlDao {
     if (database is sqflite.Transaction) {
       await super.deleteTrashedUrl(urlId);
     } else {
-      await (database as sqflite.Database)
-          .transaction<void>((transaction) async {
+      await (database as sqflite.Database).transaction<void>((
+        transaction,
+      ) async {
         final transactionDatabase = _$UrlDatabase(changeListener)
           ..database = transaction;
         await transactionDatabase.urlDao.deleteTrashedUrl(urlId);
@@ -769,8 +888,9 @@ class _$UrlDao extends UrlDao {
     if (database is sqflite.Transaction) {
       await super.emptyTrash();
     } else {
-      await (database as sqflite.Database)
-          .transaction<void>((transaction) async {
+      await (database as sqflite.Database).transaction<void>((
+        transaction,
+      ) async {
         final transactionDatabase = _$UrlDatabase(changeListener)
           ..database = transaction;
         await transactionDatabase.urlDao.emptyTrash();
@@ -786,12 +906,15 @@ class _$UrlDao extends UrlDao {
     if (database is sqflite.Transaction) {
       await super.deleteFolderAndMoveUrls(sourceFolderId, targetFolderId);
     } else {
-      await (database as sqflite.Database)
-          .transaction<void>((transaction) async {
+      await (database as sqflite.Database).transaction<void>((
+        transaction,
+      ) async {
         final transactionDatabase = _$UrlDatabase(changeListener)
           ..database = transaction;
-        await transactionDatabase.urlDao
-            .deleteFolderAndMoveUrls(sourceFolderId, targetFolderId);
+        await transactionDatabase.urlDao.deleteFolderAndMoveUrls(
+          sourceFolderId,
+          targetFolderId,
+        );
       });
     }
   }
@@ -801,8 +924,9 @@ class _$UrlDao extends UrlDao {
     if (database is sqflite.Transaction) {
       await super.deleteTagAndUrlTags(tagId);
     } else {
-      await (database as sqflite.Database)
-          .transaction<void>((transaction) async {
+      await (database as sqflite.Database).transaction<void>((
+        transaction,
+      ) async {
         final transactionDatabase = _$UrlDatabase(changeListener)
           ..database = transaction;
         await transactionDatabase.urlDao.deleteTagAndUrlTags(tagId);

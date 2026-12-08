@@ -9,16 +9,21 @@ import 'package:keep_links/core/data/database/exception/duplicate_title_exceptio
 import 'package:keep_links/core/data/database/exception/duplicate_url_exception.dart';
 import 'package:keep_links/core/data/database/exception/folder_not_found_exception.dart';
 import 'package:keep_links/core/data/database/exception/tag_not_found_exception.dart';
+import 'package:keep_links/core/data/database/exception/url_not_found_exception.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
 import 'package:keep_links/features/link_form/bloc/link_form_event.dart';
 import 'package:keep_links/features/link_form/bloc/link_form_state.dart';
 import 'package:keep_links/features/logger/logger.dart';
 
 class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
-  LinkFormBloc({required this.urlStore, required this.previewImageStorage})
-    : super(LinkFormState.initial()) {
+  /// Adds a new link, or edits the saved [savedUrl] when it is given.
+  LinkFormBloc({
+    required this.urlStore,
+    required this.previewImageStorage,
+    this.savedUrl,
+  }) : super(const LinkFormLoadingState()) {
     nameController = TextEditingController();
-    urlController = TextEditingController(text: state.url);
+    urlController = TextEditingController();
     urlFocusNode = FocusNode();
 
     on<OnInitEvent>(_onInit);
@@ -34,14 +39,22 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
     );
     on<OnPickPreviewImageRequested>(_onPickPreviewImageRequested);
     on<OnSaveClicked>(_onSaveClicked);
+    on<OnMoveToTrashClicked>(_onMoveToTrashClicked);
     on<OnActionHandled>(_onActionHandled);
   }
 
   final UrlStore urlStore;
   final PreviewImageStorage previewImageStorage;
+
+  /// The saved link to edit, or `null` to add a new one.
+  final Url? savedUrl;
   late final TextEditingController nameController;
   late final TextEditingController urlController;
   late final FocusNode urlFocusNode;
+
+  /// Whether the page edits a saved link; known before the form is loaded,
+  /// for the page title.
+  bool get isEditing => savedUrl != null;
 
   @override
   Future<void> close() {
@@ -51,33 +64,59 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
     return super.close();
   }
 
-  /// Swaps the initial `AppDefaults` folder, which has no id, for its
-  /// database copy, so a link saved without opening the folder sheet still
-  /// has a folder id for `UrlStore.createUrl`.
+  /// Loads what the form needs: the default folder when adding, or the edited
+  /// link's folder and tags when editing. Also sent by the Retry button.
   Future<void> _onInit(OnInitEvent event, Emitter<LinkFormState> emit) async {
-    final defaultFolderName = state.selectedFolder.folderName;
+    emit(const LinkFormLoadingState());
+    final url = savedUrl;
     try {
-      final defaultFolder = await urlStore.findFolderByName(defaultFolderName);
-      if (defaultFolder == null) {
-        logError(
-          'Default folder "$defaultFolderName" not found',
-          null,
-          isShowToastInDebug: true,
-        );
-        return;
-      }
-      // Keep a folder the user picked while the lookup was running.
-      if (state.selectedFolder.id == null) {
-        emit(state.copyWith(selectedFolder: defaultFolder));
-      }
+      final successState = url == null
+          ? await _loadNewLinkForm()
+          : await _loadSavedLinkForm(url);
+      nameController.text = successState.urlName;
+      urlController.text = successState.urlString;
+      emit(successState);
     } catch (e, st) {
-      logError(
-        'Failed to load default folder',
-        e,
-        stackTrace: st,
-        isShowToastInDebug: true,
-      );
+      logError('Failed to load the url form', e, stackTrace: st);
+      emit(const LinkFormErrorState());
     }
+  }
+
+  /// An empty form, with the default folder from the database, so a link
+  /// saved without opening the folder sheet has a folder id.
+  Future<LinkFormSuccessState> _loadNewLinkForm() async {
+    final folderName = AppDefaults.defaultFolders.first.folderName;
+    final folder = await urlStore.findFolderByName(folderName);
+    if (folder == null) {
+      throw StateError('Default folder "$folderName" not found');
+    }
+    return LinkFormSuccessState.forNewLink(folder);
+  }
+
+  /// A form filled with [url], with its folder and tags, which the link has
+  /// only as ids.
+  Future<LinkFormSuccessState> _loadSavedLinkForm(Url url) async {
+    final urlId = url.id;
+    if (urlId == null) {
+      throw ArgumentError('A saved link always has an id', 'link');
+    }
+    final folder = await urlStore.findFolderById(url.folderId);
+    if (folder == null) {
+      throw FolderNotFoundException(url.folderId);
+    }
+    final tags = await urlStore.findTagsForUrlId(urlId);
+    return LinkFormSuccessState.forSavedLink(url, folder: folder, tags: tags);
+  }
+
+  /// Emits [update] applied to the form. Does nothing unless the form is
+  /// shown.
+  void _updateSuccessState(
+    Emitter<LinkFormState> emit,
+    LinkFormSuccessState Function(LinkFormSuccessState state) update,
+  ) {
+    final state = this.state;
+    if (state is! LinkFormSuccessState) return;
+    emit(update(state));
   }
 
   void _onNameChanged(OnNameChanged event, Emitter<LinkFormState> emit) {
@@ -91,59 +130,73 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
         selection: TextSelection.collapsed(offset: name.length),
       );
     }
-    emit(state.copyWith(urlName: name));
+    _updateSuccessState(emit, (state) => state.copyWith(urlName: name));
   }
 
   void _onUrlChanged(OnUrlChanged event, Emitter<LinkFormState> emit) {
     if (urlController.text != event.url) {
       urlController.text = event.url;
     }
-    emit(state.copyWith(url: event.url));
+    _updateSuccessState(emit, (state) => state.copyWith(urlString: event.url));
   }
 
   void _onShowFolderSheetRequested(
     OnShowFolderSheetRequested event,
     Emitter<LinkFormState> emit,
   ) {
-    emit(state.copyWith(action: const ShowFolderSelectionSheetAction()));
+    _updateSuccessState(
+      emit,
+      (state) => state.copyWith(action: const ShowFolderSelectionSheetAction()),
+    );
   }
 
   void _onShowTagSheetRequested(
     OnShowTagSheetRequested event,
     Emitter<LinkFormState> emit,
   ) {
-    emit(state.copyWith(action: const ShowTagSelectionSheetAction()));
+    _updateSuccessState(
+      emit,
+      (state) => state.copyWith(action: const ShowTagSelectionSheetAction()),
+    );
   }
 
   void _onFolderSelected(OnFolderSelected event, Emitter<LinkFormState> emit) {
-    emit(state.copyWith(selectedFolder: event.folder));
+    _updateSuccessState(emit, (state) => state.copyWith(selectedFolder: event.folder));
   }
 
   void _onTagsSelected(OnTagsSelected event, Emitter<LinkFormState> emit) {
-    emit(state.copyWith(selectedTags: event.tags));
+    _updateSuccessState(emit, (state) => state.copyWith(selectedTags: event.tags));
   }
 
   void _onTagRemoved(OnTagRemoved event, Emitter<LinkFormState> emit) {
-    final updatedTags = List<Tag>.from(state.selectedTags)..remove(event.tag);
-    emit(state.copyWith(selectedTags: updatedTags));
+    _updateSuccessState(
+      emit,
+      (state) => state.copyWith(
+        selectedTags: List<Tag>.from(state.selectedTags)..remove(event.tag),
+      ),
+    );
   }
 
   void _onShowPreviewImageSourceSheetRequested(
     OnShowPreviewImageSourceSheetRequested event,
     Emitter<LinkFormState> emit,
   ) {
-    if (state.isSavingPreviewImage) return;
+    final state = this.state;
+    if (state is! LinkFormSuccessState || state.isSavingPreviewImage) return;
     emit(state.copyWith(action: const ShowPreviewImageSourceSheetAction()));
   }
 
   /// Pick → crop → store. Cancelling the picker or cropper changes nothing.
-  /// A replaced image picked earlier on this screen is deleted once the new
-  /// one is stored.
+  ///
+  /// A replaced image isn't deleted here, even one picked earlier on this
+  /// screen: preview images are deleted only by the startup sweep, once no
+  /// link uses them.
   Future<void> _onPickPreviewImageRequested(
     OnPickPreviewImageRequested event,
     Emitter<LinkFormState> emit,
   ) async {
-    if (state.isSavingPreviewImage) return;
+    final state = this.state;
+    if (state is! LinkFormSuccessState || state.isSavingPreviewImage) return;
 
     final CroppedFile? croppedFile;
     try {
@@ -151,41 +204,33 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
     } catch (e, st) {
       // e.g. camera or photo access denied.
       logError('Failed to pick or crop preview image', e, stackTrace: st);
-      emit(state.copyWith(action: const ShowToast('Could not open the image')));
+      _updateSuccessState(
+        emit,
+        (state) =>
+            state.copyWith(action: const ShowToast('Could not open the image')),
+      );
       return;
     }
     if (croppedFile == null) return;
-    emit(state.copyWith(isSavingPreviewImage: true));
-    final String fileName;
+    _updateSuccessState(emit, (state) => state.copyWith(isSavingPreviewImage: true));
     try {
-      fileName = await previewImageStorage.store(croppedFile);
+      final fileName = await previewImageStorage.store(croppedFile);
+      _updateSuccessState(
+        emit,
+        (state) => state.copyWith(
+          previewImageName: fileName,
+          isSavingPreviewImage: false,
+        ),
+      );
     } catch (e, st) {
       logError('Failed to store preview image', e, stackTrace: st);
-      emit(
-        state.copyWith(
+      _updateSuccessState(
+        emit,
+        (state) => state.copyWith(
           isSavingPreviewImage: false,
           action: const ShowToast('Error While Saving Image'),
         ),
       );
-      return;
-    }
-
-    final previousFileName = state.previewImageName;
-    emit(
-      state.copyWith(previewImageName: fileName, isSavingPreviewImage: false),
-    );
-    if (previousFileName != null) {
-      await _deletePreviewImage(previousFileName);
-    }
-  }
-
-  /// Deletes a replaced preview image. A failure only leaves an unused file
-  /// behind, so it is logged without telling the user.
-  Future<void> _deletePreviewImage(String fileName) async {
-    try {
-      await previewImageStorage.delete(fileName);
-    } catch (e, st) {
-      logError('Failed to delete preview image $fileName', e, stackTrace: st);
     }
   }
 
@@ -193,44 +238,59 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
     OnSaveClicked event,
     Emitter<LinkFormState> emit,
   ) async {
+    final state = this.state;
+    if (state is! LinkFormSuccessState) return;
     if (state.isSaving || !state.isSaveEnabled) return;
 
-    // Null only if the default folder lookup in _onInit failed.
+    // The folder comes from the database, so it always has an id.
     final folderId = state.selectedFolder.id;
-    if (folderId == null) {
-      emit(
-        state.copyWith(
-          action: const ShowToast('Folder is not loaded yet, try again'),
-        ),
-      );
-      return;
-    }
+    if (folderId == null) return;
     // Selected tags always come from the database, so they all have an id.
     final tagIds = state.selectedTags.map((tag) => tag.id).nonNulls.toList();
-    final now = DateTime.now().millisecondsSinceEpoch;
+    final link = state.savedUrl;
 
     emit(state.copyWith(isSaving: true));
     try {
-      await urlStore.createUrl(
-        url: Url(
-          url: state.url.trim(),
-          title: state.urlName.trim(),
-          metaImageUrl: state.imageUrl,
-          metaDescription: '',
-          folderId: folderId,
-          createdAt: now,
-          updatedAt: now,
-          isFavorite: false,
-          previewImageName: state.previewImageName,
-        ),
-        tagIds: tagIds,
-      );
-      emit(
-        state.copyWith(
+      if (link == null) {
+        final now = DateTime.now().millisecondsSinceEpoch;
+        await urlStore.createUrl(
+          url: Url(
+            url: state.urlString.trim(),
+            title: state.urlName.trim(),
+            metaImageUrl: state.imageUrl,
+            metaDescription: '',
+            folderId: folderId,
+            createdAt: now,
+            updatedAt: now,
+            isFavorite: false,
+            previewImageName: state.previewImageName,
+          ),
+          tagIds: tagIds,
+        );
+      } else {
+        // The store sets updatedAt and keeps createdAt, isFavorite and trash.
+        await urlStore.updateUrl(
+          url: link.copyWith(
+            url: state.urlString.trim(),
+            title: state.urlName.trim(),
+            folderId: folderId,
+            previewImageName: state.previewImageName,
+          ),
+          tagIds: tagIds,
+        );
+      }
+      _updateSuccessState(
+        emit,
+        (successState) => successState.copyWith(
           isSaving: false,
-          action: const CloseWithMessage('Link Saved'),
+          action: CloseWithMessage(
+            link == null ? 'Link Saved' : 'Link Updated',
+          ),
         ),
       );
+    } on UrlNotFoundException catch (e, st) {
+      // The link was moved to the trash or deleted elsewhere.
+      _onSaveFailed(emit, 'Link no longer exists', e, st);
     } on DuplicateUrlException catch (e, st) {
       _onSaveFailed(emit, 'Link already exists', e, st);
     } on DuplicateTitleException catch (e, st) {
@@ -255,10 +315,55 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
     StackTrace stackTrace,
   ) {
     logError('Failed to save link', error, stackTrace: stackTrace);
-    emit(state.copyWith(isSaving: false, action: ShowToast(message)));
+    _updateSuccessState(
+      emit,
+      (state) => state.copyWith(isSaving: false, action: ShowToast(message)),
+    );
+  }
+
+  /// Moves the edited link to the trash right away, without asking: it can be
+  /// restored from the trash page.
+  Future<void> _onMoveToTrashClicked(
+    OnMoveToTrashClicked event,
+    Emitter<LinkFormState> emit,
+  ) async {
+    final state = this.state;
+    if (state is! LinkFormSuccessState) return;
+    final linkId = state.savedUrl?.id;
+    if (linkId == null || !state.isMoveToTrashEnabled) return;
+
+    emit(state.copyWith(isMovingToTrash: true));
+    try {
+      await urlStore.moveUrlToTrash(linkId);
+      _updateSuccessState(
+        emit,
+        (successState) => successState.copyWith(
+          isMovingToTrash: false,
+          action: const CloseWithMessage('Link Moved to Trash'),
+        ),
+      );
+    } on UrlNotFoundException catch (e, st) {
+      _onMoveToTrashFailed(emit, 'Link no longer exists', e, st);
+    } catch (e, st) {
+      _onMoveToTrashFailed(emit, 'Error While Moving Link to Trash', e, st);
+    }
+  }
+
+  void _onMoveToTrashFailed(
+    Emitter<LinkFormState> emit,
+    String message,
+    Object error,
+    StackTrace stackTrace,
+  ) {
+    logError('Failed to move link to trash', error, stackTrace: stackTrace);
+    _updateSuccessState(
+      emit,
+      (state) =>
+          state.copyWith(isMovingToTrash: false, action: ShowToast(message)),
+    );
   }
 
   void _onActionHandled(OnActionHandled event, Emitter<LinkFormState> emit) {
-    emit(state.copyWith(clearAction: true));
+    _updateSuccessState(emit, (state) => state.copyWith(clearAction: true));
   }
 }

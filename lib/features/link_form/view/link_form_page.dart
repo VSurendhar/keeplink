@@ -6,6 +6,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
 import 'package:keep_links/core/data/database/entity/folder.dart';
 import 'package:keep_links/core/data/database/entity/tag.dart';
+import 'package:keep_links/core/data/database/entity/url.dart';
 import 'package:keep_links/common/widgets/save_button.dart';
 import 'package:keep_links/core/utils/app_defaults.dart';
 import 'package:keep_links/features/link_form/bloc/link_form_bloc.dart';
@@ -22,8 +23,11 @@ import 'package:keep_links/features/theme/colors.dart';
 import 'package:keep_links/features/theme/theme.dart';
 import 'package:keep_links/utils/utils.dart';
 
+/// Adds a new link, or edits the saved [url] when it is given.
 class LinkFormPage extends StatelessWidget {
-  const LinkFormPage({super.key});
+  const LinkFormPage({super.key, this.url});
+
+  final Url? url;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +35,7 @@ class LinkFormPage extends StatelessWidget {
       create: (context) => LinkFormBloc(
         urlStore: GetIt.instance.get<UrlStore>(),
         previewImageStorage: GetIt.instance.get<PreviewImageStorage>(),
+        savedUrl: url,
       )..add(const OnInitEvent()),
       child: const LinkFormView(),
     );
@@ -44,8 +49,12 @@ class LinkFormView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<LinkFormBloc, LinkFormState>(
       listenWhen: (previous, current) =>
-          current.action != null && previous.action != current.action,
+          current is LinkFormSuccessState &&
+          current.action != null &&
+          (previous is! LinkFormSuccessState ||
+              previous.action != current.action),
       listener: (context, state) {
+        if (state is! LinkFormSuccessState) return;
         final action = state.action;
         if (action == null) return;
 
@@ -71,86 +80,148 @@ class LinkFormView extends StatelessWidget {
       builder: (context, state) {
         return Scaffold(
           backgroundColor: KeepLinksTheme.secondaryLight,
-          appBar: AppBar(
-            backgroundColor: KeepLinksTheme.secondaryLight,
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            centerTitle: true,
-            leading: IconButton(
+          appBar: _buildAppBar(context, state),
+          body: SafeArea(
+            child: switch (state) {
+              LinkFormLoadingState() => Center(
+                child: CircularProgressIndicator(
+                  color: KeepLinksColors.appBarTitleColor,
+                ),
+              ),
+              LinkFormErrorState() => _buildErrorUi(context),
+              LinkFormSuccessState() => _buildSuccessUi(context, state),
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  /// The trash icon and Save are shown only with the form, so nothing can be
+  /// saved or trashed while loading or after an error.
+  PreferredSizeWidget _buildAppBar(BuildContext context, LinkFormState state) {
+    return AppBar(
+      backgroundColor: KeepLinksTheme.secondaryLight,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: true,
+      leading: IconButton(
+        icon: Icon(
+          Icons.arrow_back,
+          color: KeepLinksColors.headerTitleColor,
+          size: 24,
+        ),
+        onPressed: () => Navigator.pop(context),
+      ),
+      title: Text(
+        context.read<LinkFormBloc>().isEditing ? 'Link Details' : 'Add Link',
+        style: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: KeepLinksColors.headerTitleColor,
+        ),
+      ),
+      actions: [
+        if (state is LinkFormSuccessState) ...[
+          if (state.isEditing)
+            IconButton(
+              tooltip: 'Move to Trash',
               icon: Icon(
-                Icons.arrow_back,
+                Icons.delete_outline_rounded,
                 color: KeepLinksColors.headerTitleColor,
                 size: 24,
               ),
-              onPressed: () => Navigator.pop(context),
+              onPressed: state.isMoveToTrashEnabled
+                  ? () => context.read<LinkFormBloc>().add(
+                      const OnMoveToTrashClicked(),
+                    )
+                  : null,
             ),
-            title: Text(
-              'Add Link',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: KeepLinksColors.headerTitleColor,
-              ),
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: SaveButton(
+              isEnabled: state.isSaveEnabled,
+              isLoading: state.isSaving,
+              onPressed: () {
+                context.read<LinkFormBloc>().add(const OnSaveClicked());
+              },
             ),
-            actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: 16),
-                child: SaveButton(
-                  isEnabled: state.isSaveEnabled,
-                  isLoading: state.isSaving,
-                  onPressed: () {
-                    context.read<LinkFormBloc>().add(const OnSaveClicked());
-                  },
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildErrorUi(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Error While Loading Link',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              color: KeepLinksColors.headerSubTitleColor,
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: KeepLinksColors.appBarTitleColor,
+            ),
+            onPressed: () {
+              context.read<LinkFormBloc>().add(const OnInitEvent());
+            },
+            child: const Text('Retry'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSuccessUi(BuildContext context, LinkFormSuccessState state) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _buildSectionHeader('Name', isRequired: true),
+              const Spacer(),
+              Text(
+                '${state.urlName.characters.length}/${AppDefaults.linkNameMaxLength}',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
+                  color: Color(0xFF857B74),
                 ),
               ),
             ],
           ),
-          body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      _buildSectionHeader('Name', isRequired: true),
-                      const Spacer(),
-                      Text(
-                        '${state.urlName.characters.length}/${AppDefaults.linkNameMaxLength}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          color: Color(0xFF857B74),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  _buildNameInputCard(context),
-                  const SizedBox(height: 16),
-                  _buildSectionHeader('URL', isRequired: true),
-                  const SizedBox(height: 12),
-                  _buildUrlInputCard(context),
-                  const SizedBox(height: 16),
-                  _buildPreviewImageBox(
-                    context,
-                    previewImageName: state.previewImageName,
-                    isSaving: state.isSavingPreviewImage,
-                  ),
-                  const SizedBox(height: 16),
-                  _buildSaveToFolderCard(
-                    context,
-                    folderName: state.selectedFolder.folderName,
-                  ),
-                  const SizedBox(height: 16),
-                  _buildTagSection(context, tags: state.selectedTags),
-                  const SizedBox(height: paddingForBottomNavBar),
-                ],
-              ),
-            ),
+          const SizedBox(height: 12),
+          _buildNameInputCard(context),
+          const SizedBox(height: 16),
+          _buildSectionHeader('URL', isRequired: true),
+          const SizedBox(height: 12),
+          _buildUrlInputCard(context),
+          const SizedBox(height: 16),
+          _buildPreviewImageBox(
+            context,
+            previewImageName: state.previewImageName,
+            isSaving: state.isSavingPreviewImage,
           ),
-        );
-      },
+          const SizedBox(height: 16),
+          _buildSaveToFolderCard(
+            context,
+            folderName: state.selectedFolder.folderName,
+          ),
+          const SizedBox(height: 16),
+          _buildTagSection(context, tags: state.selectedTags),
+          const SizedBox(height: paddingForBottomNavBar),
+        ],
+      ),
     );
   }
 

@@ -17,22 +17,20 @@ import '../data/database/url_store.dart' as _i994;
 import '../data/files/preview_image_storage.dart' as _i939;
 
 extension GetItInjectableX on _i174.GetIt {
-// initializes the registration of main-scope dependencies inside of GetIt
+  // initializes the registration of main-scope dependencies inside of GetIt
   _i174.GetIt init({
     String? environment,
     _i526.EnvironmentFilter? environmentFilter,
   }) {
-    final gh = _i526.GetItHelper(
-      this,
-      environment,
-      environmentFilter,
-    );
+    final gh = _i526.GetItHelper(this, environment, environmentFilter);
     gh.lazySingleton<_i1033.AppAnalytics>(() => _i1033.AppAnalytics());
     gh.lazySingleton<_i994.UrlStore>(() => _i994.UrlStore());
     gh.lazySingleton<_i939.PreviewImageStorage>(
-        () => _i939.PreviewImageStorage());
+      () => _i939.PreviewImageStorage(),
+    );
     gh.lazySingleton<_i732.AppSettingsService>(
-        () => _i732.AppSettingsService());
+      () => _i732.AppSettingsService(),
+    );
     return this;
   }
 }

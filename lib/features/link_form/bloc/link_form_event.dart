@@ -10,7 +10,9 @@ sealed class LinkFormEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Triggered when the page opens, to load the default folder with its id.
+/// Triggered when the page opens: loads the default folder with its id when
+/// adding, or the edited link's folder and tags when editing. Also sent by
+/// the Retry button.
 final class OnInitEvent extends LinkFormEvent {
   const OnInitEvent();
 }
@@ -92,7 +94,7 @@ final class OnPickPreviewImageRequested extends LinkFormEvent {
   List<Object?> get props => [source];
 }
 
-/// Triggered when the "Save Link" button is clicked.
+/// Triggered when the Save button is clicked.
 final class OnSaveClicked extends LinkFormEvent {
   const OnSaveClicked();
 }
@@ -100,4 +102,9 @@ final class OnSaveClicked extends LinkFormEvent {
 /// Triggered when a one-shot UI action has been consumed by the view.
 final class OnActionHandled extends LinkFormEvent {
   const OnActionHandled();
+}
+
+/// Triggered when the trash icon is clicked while editing a saved link.
+final class OnMoveToTrashClicked extends LinkFormEvent {
+  const OnMoveToTrashClicked();
 }

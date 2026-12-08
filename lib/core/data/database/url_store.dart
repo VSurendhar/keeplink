@@ -120,6 +120,9 @@ abstract class UrlStore {
   /// linked.
   Future<UrlTag?> findUrlTag(int urlId, int tagId);
 
+  /// Returns the tags of the URL [urlId], or an empty list if it has none.
+  Future<List<Tag>> findTagsForUrlId(int urlId);
+
   /// Number of saved URLs in each folder, keyed by folder id. Trashed URLs
   /// aren't counted.
   ///
@@ -166,6 +169,32 @@ abstract class UrlStore {
   ///   [tagIds] that has no tag, or whose tag is trashed.
   /// - **Repeated tag id**: an id listed twice in [tagIds] is linked once.
   Future<int> createUrl({required Url url, List<int> tagIds = const []});
+
+  /// Saves the changes to the saved URL `url.id`: its address, title, meta
+  /// fields, folder and preview image come from [url], and its tags are
+  /// replaced by [tagIds]. Returns nothing.
+  ///
+  /// `updatedAt` is set to the current time. `createdAt`, `isFavorite` and
+  /// `trash` are kept from the saved URL. Like [createUrl], it never creates
+  /// folders or tags, and everything is checked before anything changes; the
+  /// database store also runs it in one transaction. URL and URL-tag streams
+  /// are notified.
+  ///
+  /// The old preview image isn't deleted when [url] has a new one; the startup
+  /// sweep removes it.
+  ///
+  /// Special cases:
+  /// - **Missing URL**: throws `UrlNotFoundException` if `url.id` is `null`,
+  ///   or no saved URL has it.
+  /// - **Duplicate URL**: throws `DuplicateUrlException` if another saved URL
+  ///   has the same address. The URL itself doesn't count.
+  /// - **Duplicate title**: throws `DuplicateTitleException` if another saved
+  ///   URL has the same title.
+  /// - **Missing folder or tag**: throws `FolderNotFoundException` or
+  ///   `TagNotFoundException` if the folder or a tag doesn't exist or is
+  ///   trashed.
+  /// - **Repeated tag id**: an id listed twice in [tagIds] is linked once.
+  Future<void> updateUrl({required Url url, List<int> tagIds = const []});
 
   /// Moves the saved URL [urlId] to the trash. Returns nothing.
   ///
