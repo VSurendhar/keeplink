@@ -7,21 +7,6 @@ sealed class AppSettingsEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Triggered when the user changes the auto-delete trash retention period.
-final class TrashRetentionChanged extends AppSettingsEvent {
-  const TrashRetentionChanged(this.retentionPeriod);
-
-  final int retentionPeriod;
-
-  @override
-  List<Object?> get props => [retentionPeriod];
-}
-
-/// Triggered when the user taps Save to persist the draft settings.
-final class SaveSettingsRequested extends AppSettingsEvent {
-  const SaveSettingsRequested();
-}
-
 /// Triggered when the user requests to open erase confirmation dialog.
 final class ShowEraseDialogRequested extends AppSettingsEvent {
   const ShowEraseDialogRequested();
