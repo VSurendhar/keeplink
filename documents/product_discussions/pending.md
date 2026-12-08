@@ -21,9 +21,6 @@ Status: what is still missing from Version 1, compared with [roadmap.md](../road
    - Mixpanel is set up and starts with the app.
    - No events are tracked in any screen. Only the test button in Developer Options sends one.
    - Add a `trackXxxEvent()` method in `AppAnalytics` for each event. Don't call `trackEvent` with raw event names from the screens.
-5. **Settings.**
-   - Version 1 has only **Erase All Data**.
-   - The page also shows the **Theme**, **Language** and **Data backup** (export and import) cards. Hide them, the same way the trash retention card is hidden with `_showTrashRetentionCard = false`.
 
 ## Checks
 
@@ -37,10 +34,9 @@ Status: what is still missing from Version 1, compared with [roadmap.md](../road
 - The Home screen. See [home.md](home.md).
 - The folder list.
 - The trash page. See [trash.md](trash.md).
-- Erase All Data.
+- Settings: only **Erase All Data**. The Theme, Language and Data backup cards are removed from the page.
 - Developer Options and logging.
 
 ## Suggested order
 
 1. Show the links inside a folder (item 1).
-2. Hide the unused Settings cards (item 5).

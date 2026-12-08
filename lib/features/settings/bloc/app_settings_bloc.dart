@@ -14,17 +14,10 @@ class AppSettingsBloc extends Bloc<AppSettingsEvent, AppSettingsState> {
   }) : _urlStoreProvider = urlStoreProvider,
        _appSettingsService = appSettingsService,
        super(_initialState(appSettingsService)) {
-    on<ThemeChanged>(_onThemeChanged);
-    on<LanguageChanged>(_onLocalizationChanged);
     on<TrashRetentionChanged>(_onTrashRetentionChanged);
     on<SaveSettingsRequested>(_onSaveSettingsRequested);
-    on<ShowLanguageSheetRequested>(_onShowLanguageSheetRequested);
     on<ShowEraseDialogRequested>(_onShowEraseDialogRequested);
     on<EraseAllRequested>(_onEraseAllRequested);
-    on<ExportUrlsRequested>(_onExportUrlsRequested);
-    on<ImportUrlsRequested>(_onImportUrlsRequested);
-    on<ExportUrlsConfirmed>(_onExportUrlsConfirmed);
-    on<ImportUrlsConfirmed>(_onImportUrlsConfirmed);
     on<ActionHandled>(_onActionHandled);
   }
 
@@ -43,20 +36,6 @@ class AppSettingsBloc extends Bloc<AppSettingsEvent, AppSettingsState> {
     return AppSettingsState(
       currentAppSettings: persisted,
       newAppSettings: persisted,
-    );
-  }
-
-  void _onThemeChanged(ThemeChanged event, Emitter<AppSettingsState> emit) {
-    _updateDraft(emit, state.newAppSettings.copyWith(appTheme: event.theme));
-  }
-
-  void _onLocalizationChanged(
-    LanguageChanged event,
-    Emitter<AppSettingsState> emit,
-  ) {
-    _updateDraft(
-      emit,
-      state.newAppSettings.copyWith(appLanguage: event.language),
     );
   }
 
@@ -104,13 +83,6 @@ class AppSettingsBloc extends Bloc<AppSettingsEvent, AppSettingsState> {
     }
   }
 
-  void _onShowLanguageSheetRequested(
-    ShowLanguageSheetRequested event,
-    Emitter<AppSettingsState> emit,
-  ) {
-    emit(state.copyWith(action: const ShowLanguageSheet()));
-  }
-
   void _onShowEraseDialogRequested(
     ShowEraseDialogRequested event,
     Emitter<AppSettingsState> emit,
@@ -132,42 +104,6 @@ class AppSettingsBloc extends Bloc<AppSettingsEvent, AppSettingsState> {
       logError('Failed to erase all data', e, stackTrace: st);
       emit(state.copyWith(action: const ShowToast('Error While Erasing Data')));
     }
-  }
-
-  Future<void> _onExportUrlsRequested(
-    ExportUrlsRequested event,
-    Emitter<AppSettingsState> emit,
-  ) async {
-    try {
-      final urls = await _urlStoreProvider().findAllUrl().first;
-      emit(state.copyWith(action: ShowExportSheet(count: urls.length)));
-    } catch (e, st) {
-      logError('Failed to load URLs for export', e, stackTrace: st);
-      emit(
-        state.copyWith(action: const ShowToast('Error While Exporting URLs')),
-      );
-    }
-  }
-
-  Future<void> _onImportUrlsRequested(
-    ImportUrlsRequested event,
-    Emitter<AppSettingsState> emit,
-  ) async {
-    emit(state.copyWith(action: const ShowImportSheet()));
-  }
-
-  void _onExportUrlsConfirmed(
-    ExportUrlsConfirmed event,
-    Emitter<AppSettingsState> emit,
-  ) {
-    emit(state.copyWith(action: const ShowToast('Exported Links')));
-  }
-
-  void _onImportUrlsConfirmed(
-    ImportUrlsConfirmed event,
-    Emitter<AppSettingsState> emit,
-  ) {
-    emit(state.copyWith(action: const ShowToast('Imported Link')));
   }
 
   void _onActionHandled(ActionHandled event, Emitter<AppSettingsState> emit) {
