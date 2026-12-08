@@ -133,6 +133,10 @@ class DatabaseUrlStore implements UrlStore {
       (await _dao).findUrlTag(urlId, tagId);
 
   @override
+  Future<List<Tag>> findTagsForUrlId(int urlId) async =>
+      (await _dao).findTagsForUrlId(urlId);
+
+  @override
   Future<void> clearAll() async => (await _dao).clearAll();
 
   @override
@@ -140,6 +144,12 @@ class DatabaseUrlStore implements UrlStore {
     required Url url,
     List<int> tagIds = const [],
   }) async => (await _dao).createUrl(url, tagIds);
+
+  @override
+  Future<void> updateUrl({
+    required Url url,
+    List<int> tagIds = const [],
+  }) async => (await _dao).updateUrl(url, tagIds);
 
   @override
   Future<void> moveUrlToTrash(int urlId) async =>

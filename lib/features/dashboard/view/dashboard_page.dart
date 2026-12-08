@@ -4,7 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:keep_links/core/data/database/entity/url.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
 import 'package:keep_links/core/data/files/preview_image_storage.dart';
-import 'package:keep_links/features/add_new_link/view/add_new_link_page.dart';
+import 'package:keep_links/features/link_form/view/link_form_page.dart';
 import 'package:keep_links/features/dashboard/bloc/dashboard_bloc.dart';
 import 'package:keep_links/features/dashboard/bloc/dashboard_event.dart';
 import 'package:keep_links/features/dashboard/bloc/dashboard_state.dart';
@@ -26,7 +26,8 @@ class DashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => DashboardBloc(
-        urlStore: GetIt.instance.get<UrlStore>(),
+        urlStoreProvider: GetIt.instance.get<UrlStore>,
+        storeChanges: UrlStoreSwitcher.storeChanges,
         previewImageStorage: GetIt.instance.get<PreviewImageStorage>(),
       )..add(const OnInitEvent()),
       child: const DashboardView(),
@@ -105,25 +106,25 @@ class DashboardView extends StatelessWidget {
     );
   }
 
-  /// Opens Add New Link. A saved link shows up by itself through the links
-  /// stream, which also selects "All Items" and clears the search.
+  /// Opens the link form to add a link. A saved link shows up by itself
+  /// through the links stream, which also selects "All Items" and clears the
+  /// search.
   Widget _buildFab(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: paddingForBottomNavBar),
       child: SizedBox.square(
         dimension: _fabSize,
         child: FloatingActionButton(
+          // No hero: the home tabs share one route (IndexedStack), so their
+          // FABs would share the default hero tag and crash on navigation.
+          heroTag: null,
           tooltip: 'Add link',
           backgroundColor: KeepLinksColors.appBarTitleColor,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const AddNewLinkPage()),
-            );
-          },
+          onPressed: () => _openLinkForm(context),
           child: const Icon(Icons.add_rounded, size: 32),
         ),
       ),
@@ -285,7 +286,7 @@ class DashboardView extends StatelessWidget {
             return LinkThumbnailCard(
               url: url,
               imagePath: _imagePathOf(context, url),
-              onTap: _onLinkTapped,
+              onTap: () => _openLinkForm(context, link: url),
             );
           },
         );
@@ -306,7 +307,7 @@ class DashboardView extends StatelessWidget {
           child: LinkListCard(
             url: url,
             imagePath: _imagePathOf(context, url),
-            onTap: _onLinkTapped,
+            onTap: () => _openLinkForm(context, link: url),
           ),
         );
       },
@@ -342,7 +343,9 @@ class DashboardView extends StatelessWidget {
     );
   }
 
-  void _onLinkTapped() {
-    // TODO: Wire it when the link preview page is available.
+  void _openLinkForm(BuildContext context, {Url? link}) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => LinkFormPage(url: link)));
   }
 }

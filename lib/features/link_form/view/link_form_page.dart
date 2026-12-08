@@ -6,46 +6,55 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
 import 'package:keep_links/core/data/database/entity/folder.dart';
 import 'package:keep_links/core/data/database/entity/tag.dart';
+import 'package:keep_links/core/data/database/entity/url.dart';
 import 'package:keep_links/common/widgets/save_button.dart';
 import 'package:keep_links/core/utils/app_defaults.dart';
-import 'package:keep_links/features/add_new_link/bloc/add_new_link_bloc.dart';
-import 'package:keep_links/features/add_new_link/bloc/add_new_link_event.dart';
-import 'package:keep_links/features/add_new_link/bloc/add_new_link_state.dart';
-import 'package:keep_links/features/add_new_link/bottom_sheets/folder_selection_sheet/view/show_folder_selection_sheet.dart';
-import 'package:keep_links/features/add_new_link/bottom_sheets/tag_selection_sheet/view/show_tag_selection_sheet.dart';
+import 'package:keep_links/features/link_form/bloc/link_form_bloc.dart';
+import 'package:keep_links/features/link_form/bloc/link_form_event.dart';
+import 'package:keep_links/features/link_form/bloc/link_form_state.dart';
+import 'package:keep_links/features/link_form/bottom_sheets/folder_selection_sheet/view/show_folder_selection_sheet.dart';
+import 'package:keep_links/features/link_form/bottom_sheets/tag_selection_sheet/view/show_tag_selection_sheet.dart';
 import 'package:keep_links/core/data/files/preview_image_storage.dart';
-import 'package:keep_links/features/add_new_link/bottom_sheets/preview_image_source_sheet/view/show_preview_image_source_sheet.dart';
-import 'package:keep_links/features/add_new_link/view/widgets/preview_image_box.dart';
-import 'package:keep_links/features/add_new_link/view/widgets/tag_selection_widget.dart';
+import 'package:keep_links/features/link_form/bottom_sheets/preview_image_source_sheet/view/show_preview_image_source_sheet.dart';
+import 'package:keep_links/features/link_form/view/widgets/preview_image_box.dart';
+import 'package:keep_links/features/link_form/view/widgets/tag_selection_widget.dart';
 import 'package:keep_links/features/home/constants/constants.dart';
 import 'package:keep_links/features/theme/colors.dart';
 import 'package:keep_links/features/theme/theme.dart';
 import 'package:keep_links/utils/utils.dart';
 
-class AddNewLinkPage extends StatelessWidget {
-  const AddNewLinkPage({super.key});
+/// Adds a new link, or edits the saved [url] when it is given.
+class LinkFormPage extends StatelessWidget {
+  const LinkFormPage({super.key, this.url});
+
+  final Url? url;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => AddNewLinkBloc(
+      create: (context) => LinkFormBloc(
         urlStore: GetIt.instance.get<UrlStore>(),
         previewImageStorage: GetIt.instance.get<PreviewImageStorage>(),
+        savedUrl: url,
       )..add(const OnInitEvent()),
-      child: const AddNewLinkView(),
+      child: const LinkFormView(),
     );
   }
 }
 
-class AddNewLinkView extends StatelessWidget {
-  const AddNewLinkView({super.key});
+class LinkFormView extends StatelessWidget {
+  const LinkFormView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<AddNewLinkBloc, AddNewLinkState>(
+    return BlocConsumer<LinkFormBloc, LinkFormState>(
       listenWhen: (previous, current) =>
-          current.action != null && previous.action != current.action,
+          current is LinkFormSuccessState &&
+          current.action != null &&
+          (previous is! LinkFormSuccessState ||
+              previous.action != current.action),
       listener: (context, state) {
+        if (state is! LinkFormSuccessState) return;
         final action = state.action;
         if (action == null) return;
 
@@ -66,91 +75,153 @@ class AddNewLinkView extends StatelessWidget {
           return;
         }
 
-        context.read<AddNewLinkBloc>().add(const OnActionHandled());
+        context.read<LinkFormBloc>().add(const OnActionHandled());
       },
       builder: (context, state) {
         return Scaffold(
           backgroundColor: KeepLinksTheme.secondaryLight,
-          appBar: AppBar(
-            backgroundColor: KeepLinksTheme.secondaryLight,
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            centerTitle: true,
-            leading: IconButton(
+          appBar: _buildAppBar(context, state),
+          body: SafeArea(
+            child: switch (state) {
+              LinkFormLoadingState() => Center(
+                child: CircularProgressIndicator(
+                  color: KeepLinksColors.appBarTitleColor,
+                ),
+              ),
+              LinkFormErrorState() => _buildErrorUi(context),
+              LinkFormSuccessState() => _buildSuccessUi(context, state),
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  /// The trash icon and Save are shown only with the form, so nothing can be
+  /// saved or trashed while loading or after an error.
+  PreferredSizeWidget _buildAppBar(BuildContext context, LinkFormState state) {
+    return AppBar(
+      backgroundColor: KeepLinksTheme.secondaryLight,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: true,
+      leading: IconButton(
+        icon: Icon(
+          Icons.arrow_back,
+          color: KeepLinksColors.headerTitleColor,
+          size: 24,
+        ),
+        onPressed: () => Navigator.pop(context),
+      ),
+      title: Text(
+        context.read<LinkFormBloc>().isEditing ? 'Link Details' : 'Add Link',
+        style: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: KeepLinksColors.headerTitleColor,
+        ),
+      ),
+      actions: [
+        if (state is LinkFormSuccessState) ...[
+          if (state.isEditing)
+            IconButton(
+              tooltip: 'Move to Trash',
               icon: Icon(
-                Icons.arrow_back,
+                Icons.delete_outline_rounded,
                 color: KeepLinksColors.headerTitleColor,
                 size: 24,
               ),
-              onPressed: () => Navigator.pop(context),
+              onPressed: state.isMoveToTrashEnabled
+                  ? () => context.read<LinkFormBloc>().add(
+                      const OnMoveToTrashClicked(),
+                    )
+                  : null,
             ),
-            title: Text(
-              'Add Link',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: KeepLinksColors.headerTitleColor,
-              ),
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: SaveButton(
+              isEnabled: state.isSaveEnabled,
+              isLoading: state.isSaving,
+              onPressed: () {
+                context.read<LinkFormBloc>().add(const OnSaveClicked());
+              },
             ),
-            actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: 16),
-                child: SaveButton(
-                  isEnabled: state.isSaveEnabled,
-                  isLoading: state.isSaving,
-                  onPressed: () {
-                    context.read<AddNewLinkBloc>().add(const OnSaveClicked());
-                  },
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildErrorUi(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Error While Loading Link',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              color: KeepLinksColors.headerSubTitleColor,
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: KeepLinksColors.appBarTitleColor,
+            ),
+            onPressed: () {
+              context.read<LinkFormBloc>().add(const OnInitEvent());
+            },
+            child: const Text('Retry'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSuccessUi(BuildContext context, LinkFormSuccessState state) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _buildSectionHeader('Name', isRequired: true),
+              const Spacer(),
+              Text(
+                '${state.urlName.characters.length}/${AppDefaults.linkNameMaxLength}',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
+                  color: Color(0xFF857B74),
                 ),
               ),
             ],
           ),
-          body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      _buildSectionHeader('Name', isRequired: true),
-                      const Spacer(),
-                      Text(
-                        '${state.urlName.characters.length}/${AppDefaults.linkNameMaxLength}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          color: Color(0xFF857B74),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  _buildNameInputCard(context),
-                  const SizedBox(height: 16),
-                  _buildSectionHeader('URL', isRequired: true),
-                  const SizedBox(height: 12),
-                  _buildUrlInputCard(context),
-                  const SizedBox(height: 16),
-                  _buildPreviewImageBox(
-                    context,
-                    previewImageName: state.previewImageName,
-                    isSaving: state.isSavingPreviewImage,
-                  ),
-                  const SizedBox(height: 16),
-                  _buildSaveToFolderCard(
-                    context,
-                    folderName: state.selectedFolder.folderName,
-                  ),
-                  const SizedBox(height: 16),
-                  _buildTagSection(context, tags: state.selectedTags),
-                  const SizedBox(height: paddingForBottomNavBar),
-                ],
-              ),
-            ),
+          const SizedBox(height: 12),
+          _buildNameInputCard(context),
+          const SizedBox(height: 16),
+          _buildSectionHeader('URL', isRequired: true),
+          const SizedBox(height: 12),
+          _buildUrlInputCard(context),
+          const SizedBox(height: 16),
+          _buildPreviewImageBox(
+            context,
+            previewImageName: state.previewImageName,
+            isSaving: state.isSavingPreviewImage,
           ),
-        );
-      },
+          const SizedBox(height: 16),
+          _buildSaveToFolderCard(
+            context,
+            folderName: state.selectedFolder.folderName,
+          ),
+          const SizedBox(height: 16),
+          _buildTagSection(context, tags: state.selectedTags),
+          const SizedBox(height: paddingForBottomNavBar),
+        ],
+      ),
     );
   }
 
@@ -191,14 +262,14 @@ class AddNewLinkView extends StatelessWidget {
         ],
       ),
       child: TextField(
-        controller: context.read<AddNewLinkBloc>().nameController,
+        controller: context.read<LinkFormBloc>().nameController,
         inputFormatters: [
           LengthLimitingTextInputFormatter(AppDefaults.linkNameMaxLength),
         ],
         keyboardType: TextInputType.text,
         textInputAction: TextInputAction.next,
         onSubmitted: (_) {
-          context.read<AddNewLinkBloc>().urlFocusNode.requestFocus();
+          context.read<LinkFormBloc>().urlFocusNode.requestFocus();
         },
         style: TextStyle(
           fontSize: 16,
@@ -206,7 +277,7 @@ class AddNewLinkView extends StatelessWidget {
           color: KeepLinksColors.headerTitleColor,
         ),
         onChanged: (value) {
-          context.read<AddNewLinkBloc>().add(OnNameChanged(value));
+          context.read<LinkFormBloc>().add(OnNameChanged(value));
         },
         decoration: const InputDecoration(
           hintText: 'Enter the Name',
@@ -243,14 +314,14 @@ class AddNewLinkView extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: TextField(
-              controller: context.read<AddNewLinkBloc>().urlController,
-              focusNode: context.read<AddNewLinkBloc>().urlFocusNode,
+              controller: context.read<LinkFormBloc>().urlController,
+              focusNode: context.read<LinkFormBloc>().urlFocusNode,
               keyboardType: TextInputType.url,
               textInputAction: TextInputAction.done,
               autocorrect: false,
               enableSuggestions: false,
               onSubmitted: (_) {
-                context.read<AddNewLinkBloc>().urlFocusNode.unfocus();
+                context.read<LinkFormBloc>().urlFocusNode.unfocus();
               },
               style: TextStyle(
                 fontSize: 14,
@@ -258,7 +329,7 @@ class AddNewLinkView extends StatelessWidget {
                 color: Color(0xFF1E1B18),
               ),
               onChanged: (value) {
-                context.read<AddNewLinkBloc>().add(OnUrlChanged(value));
+                context.read<LinkFormBloc>().add(OnUrlChanged(value));
               },
               decoration: const InputDecoration(
                 hintText: 'Enter link URL',
@@ -273,7 +344,7 @@ class AddNewLinkView extends StatelessWidget {
             ),
           ),
           ValueListenableBuilder<TextEditingValue>(
-            valueListenable: context.read<AddNewLinkBloc>().urlController,
+            valueListenable: context.read<LinkFormBloc>().urlController,
             builder: (context, value, child) {
               if (value.text.isEmpty) {
                 return const SizedBox.shrink();
@@ -284,11 +355,9 @@ class AddNewLinkView extends StatelessWidget {
                   const SizedBox(width: 8),
                   GestureDetector(
                     onTap: () {
-                      context.read<AddNewLinkBloc>().urlController.clear();
-                      context.read<AddNewLinkBloc>().urlFocusNode.unfocus();
-                      context.read<AddNewLinkBloc>().add(
-                        const OnUrlChanged(''),
-                      );
+                      context.read<LinkFormBloc>().urlController.clear();
+                      context.read<LinkFormBloc>().urlFocusNode.unfocus();
+                      context.read<LinkFormBloc>().add(const OnUrlChanged(''));
                     },
                     behavior: HitTestBehavior.opaque,
                     child: Container(
@@ -321,7 +390,7 @@ class AddNewLinkView extends StatelessWidget {
     required String? previewImageName,
     required bool isSaving,
   }) {
-    final bloc = context.read<AddNewLinkBloc>();
+    final bloc = context.read<LinkFormBloc>();
     final imagePath = previewImageName == null
         ? null
         : bloc.previewImageStorage.filePathFor(previewImageName);
@@ -346,7 +415,7 @@ class AddNewLinkView extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           child: InkWell(
             onTap: () {
-              context.read<AddNewLinkBloc>().add(
+              context.read<LinkFormBloc>().add(
                 const OnShowFolderSheetRequested(),
               );
             },
@@ -416,10 +485,10 @@ class AddNewLinkView extends StatelessWidget {
         TagSelectionWidget(
           tags: tags,
           onRemoveTag: (tag) {
-            context.read<AddNewLinkBloc>().add(OnTagRemoved(tag));
+            context.read<LinkFormBloc>().add(OnTagRemoved(tag));
           },
           onAddTagTap: () {
-            context.read<AddNewLinkBloc>().add(const OnShowTagSheetRequested());
+            context.read<LinkFormBloc>().add(const OnShowTagSheetRequested());
           },
         ),
       ],
@@ -435,7 +504,7 @@ class AddNewLinkView extends StatelessWidget {
       selectedFolder: selectedFolder,
     );
     if (folder != null && context.mounted) {
-      context.read<AddNewLinkBloc>().add(OnFolderSelected(folder: folder));
+      context.read<LinkFormBloc>().add(OnFolderSelected(folder: folder));
     }
   }
 
@@ -448,14 +517,14 @@ class AddNewLinkView extends StatelessWidget {
       selectedTags: selectedTags,
     );
     if (tags != null && context.mounted) {
-      context.read<AddNewLinkBloc>().add(OnTagsSelected(tags));
+      context.read<LinkFormBloc>().add(OnTagsSelected(tags));
     }
   }
 
   Future<void> _showPreviewImageSourceSheet(BuildContext context) async {
     final source = await showPreviewImageSourceSheet(context);
     if (source != null && context.mounted) {
-      context.read<AddNewLinkBloc>().add(OnPickPreviewImageRequested(source));
+      context.read<LinkFormBloc>().add(OnPickPreviewImageRequested(source));
     }
   }
 }

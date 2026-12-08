@@ -285,6 +285,15 @@ class MockUrlStore implements UrlStore {
   }
 
   @override
+  Future<List<Tag>> findTagsForUrlId(int urlId) async {
+    final tagIds = _urlTags
+        .where((urlTag) => urlTag.urlId == urlId)
+        .map((urlTag) => urlTag.tagId)
+        .toSet();
+    return _tags.where((tag) => tagIds.contains(tag.id)).toList();
+  }
+
+  @override
   Future<void> clearAll() async {
     _folders.clear();
     _urls.clear();
@@ -314,6 +323,44 @@ class MockUrlStore implements UrlStore {
     // After the tags are linked, so listeners see the URL with its tags.
     _notifyUrls();
     return urlId;
+  }
+
+  @override
+  Future<void> updateUrl({
+    required Url url,
+    List<int> tagIds = const [],
+  }) async {
+    // Validate everything before updating, so nothing changes on failure.
+    final urlId = url.id;
+    final savedUrl = urlId == null ? null : await findUrlById(urlId);
+    if (urlId == null || savedUrl == null || savedUrl.trash) {
+      throw UrlNotFoundException(urlId ?? -1);
+    }
+    await _checkIfSavedUrlExists(url);
+    await _checkIfFolderExists(url.folderId);
+    // A Set links a tag listed twice only once.
+    final newTagIds = tagIds.toSet();
+    await _checkIfTagsExist(newTagIds);
+
+    _urls[_urls.indexOf(savedUrl)] = url.copyWith(
+      createdAt: savedUrl.createdAt,
+      isFavorite: savedUrl.isFavorite,
+      trash: false,
+      updatedAt: DateTime.now().millisecondsSinceEpoch,
+    );
+    _urlTags.removeWhere(
+      (urlTag) => urlTag.urlId == urlId && !newTagIds.contains(urlTag.tagId),
+    );
+    final savedTagIds = _urlTags
+        .where((urlTag) => urlTag.urlId == urlId)
+        .map((urlTag) => urlTag.tagId)
+        .toSet();
+    for (final tagId in newTagIds.difference(savedTagIds)) {
+      _urlTags.add(UrlTag(urlId: urlId, tagId: tagId));
+    }
+    _notifyUrlTags();
+    // After the tags are linked, so listeners see the URL with its tags.
+    _notifyUrls();
   }
 
   @override
@@ -476,13 +523,19 @@ class MockUrlStore implements UrlStore {
     await _checkIfSavedUrlExists(url);
   }
 
-  /// Throws [DuplicateUrlException] if a saved URL has the same address as
-  /// [url], or [DuplicateTitleException] if a saved URL has the same title.
+  /// Throws [DuplicateUrlException] if another saved URL has the same address
+  /// as [url], or [DuplicateTitleException] if another saved URL has the same
+  /// title.
+  ///
+  /// A saved URL with [url]'s own id isn't a duplicate, so an edited URL can
+  /// keep its address and title.
   Future<void> _checkIfSavedUrlExists(Url url) async {
-    if (await findUrlByUrlString(url.url) != null) {
+    final sameAddress = await findUrlByUrlString(url.url);
+    if (sameAddress != null && sameAddress.id != url.id) {
       throw DuplicateUrlException(url.url);
     }
-    if (await findUrlByTitle(url.title) != null) {
+    final sameTitle = await findUrlByTitle(url.title);
+    if (sameTitle != null && sameTitle.id != url.id) {
       throw DuplicateTitleException(url.title);
     }
   }

@@ -5,8 +5,8 @@ import 'package:keep_links/core/utils/app_defaults.dart';
 import 'package:keep_links/core/utils/folder_name_validator.dart';
 import 'package:keep_links/core/data/database/entity/folder.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
-import 'package:keep_links/features/add_new_link/bottom_sheets/folder_selection_sheet/bloc/folder_selection_event.dart';
-import 'package:keep_links/features/add_new_link/bottom_sheets/folder_selection_sheet/bloc/folder_selection_state.dart';
+import 'package:keep_links/features/link_form/bottom_sheets/folder_selection_sheet/bloc/folder_selection_event.dart';
+import 'package:keep_links/features/link_form/bottom_sheets/folder_selection_sheet/bloc/folder_selection_state.dart';
 import 'package:keep_links/features/logger/logger.dart';
 
 class FolderSelectionBloc

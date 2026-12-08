@@ -3,20 +3,22 @@ import 'package:image_picker/image_picker.dart';
 import 'package:keep_links/core/data/database/entity/folder.dart';
 import 'package:keep_links/core/data/database/entity/tag.dart';
 
-sealed class AddNewLinkEvent extends Equatable {
-  const AddNewLinkEvent();
+sealed class LinkFormEvent extends Equatable {
+  const LinkFormEvent();
 
   @override
   List<Object?> get props => [];
 }
 
-/// Triggered when the page opens, to load the default folder with its id.
-final class OnInitEvent extends AddNewLinkEvent {
+/// Triggered when the page opens: loads the default folder with its id when
+/// adding, or the edited link's folder and tags when editing. Also sent by
+/// the Retry button.
+final class OnInitEvent extends LinkFormEvent {
   const OnInitEvent();
 }
 
 /// Triggered when the link name input changes.
-final class OnNameChanged extends AddNewLinkEvent {
+final class OnNameChanged extends LinkFormEvent {
   const OnNameChanged(this.name);
 
   final String name;
@@ -26,7 +28,7 @@ final class OnNameChanged extends AddNewLinkEvent {
 }
 
 /// Triggered when the URL input is entered or changed.
-final class OnUrlChanged extends AddNewLinkEvent {
+final class OnUrlChanged extends LinkFormEvent {
   const OnUrlChanged(this.url);
 
   final String url;
@@ -36,17 +38,17 @@ final class OnUrlChanged extends AddNewLinkEvent {
 }
 
 /// Triggered when the user requests to open the folder selection bottom sheet.
-final class OnShowFolderSheetRequested extends AddNewLinkEvent {
+final class OnShowFolderSheetRequested extends LinkFormEvent {
   const OnShowFolderSheetRequested();
 }
 
 /// Triggered when the user requests to open the tag selection bottom sheet.
-final class OnShowTagSheetRequested extends AddNewLinkEvent {
+final class OnShowTagSheetRequested extends LinkFormEvent {
   const OnShowTagSheetRequested();
 }
 
 /// Triggered when a folder is selected from the folder bottom sheet.
-final class OnFolderSelected extends AddNewLinkEvent {
+final class OnFolderSelected extends LinkFormEvent {
   const OnFolderSelected({required this.folder});
 
   final Folder folder;
@@ -56,7 +58,7 @@ final class OnFolderSelected extends AddNewLinkEvent {
 }
 
 /// Triggered when tags are selected from the tag selection bottom sheet.
-final class OnTagsSelected extends AddNewLinkEvent {
+final class OnTagsSelected extends LinkFormEvent {
   const OnTagsSelected(this.tags);
 
   final List<Tag> tags;
@@ -66,7 +68,7 @@ final class OnTagsSelected extends AddNewLinkEvent {
 }
 
 /// Triggered when a tag chip is removed from the screen.
-final class OnTagRemoved extends AddNewLinkEvent {
+final class OnTagRemoved extends LinkFormEvent {
   const OnTagRemoved(this.tag);
 
   final Tag tag;
@@ -77,13 +79,13 @@ final class OnTagRemoved extends AddNewLinkEvent {
 
 /// Triggered when the preview image box is tapped, to open the image source
 /// bottom sheet.
-final class OnShowPreviewImageSourceSheetRequested extends AddNewLinkEvent {
+final class OnShowPreviewImageSourceSheetRequested extends LinkFormEvent {
   const OnShowPreviewImageSourceSheetRequested();
 }
 
 /// Triggered when an image [source] (gallery or camera) is chosen for the
 /// preview image.
-final class OnPickPreviewImageRequested extends AddNewLinkEvent {
+final class OnPickPreviewImageRequested extends LinkFormEvent {
   const OnPickPreviewImageRequested(this.source);
 
   final ImageSource source;
@@ -92,12 +94,17 @@ final class OnPickPreviewImageRequested extends AddNewLinkEvent {
   List<Object?> get props => [source];
 }
 
-/// Triggered when the "Save Link" button is clicked.
-final class OnSaveClicked extends AddNewLinkEvent {
+/// Triggered when the Save button is clicked.
+final class OnSaveClicked extends LinkFormEvent {
   const OnSaveClicked();
 }
 
 /// Triggered when a one-shot UI action has been consumed by the view.
-final class OnActionHandled extends AddNewLinkEvent {
+final class OnActionHandled extends LinkFormEvent {
   const OnActionHandled();
+}
+
+/// Triggered when the trash icon is clicked while editing a saved link.
+final class OnMoveToTrashClicked extends LinkFormEvent {
+  const OnMoveToTrashClicked();
 }

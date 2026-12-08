@@ -120,9 +120,9 @@ class DeveloperOptionsCubit extends Cubit<DeveloperOptionsState> {
         final createdAt = now + index;
         await urlStore.createUrl(
           url: Url(
-            url: link.url,
+            url: link.urlString,
             title: link.title,
-            metaImageUrl: '${link.url}/og.png',
+            metaImageUrl: '${link.urlString}/og.png',
             metaDescription: 'Description of ${link.title}',
             folderId: folderId,
             createdAt: createdAt,

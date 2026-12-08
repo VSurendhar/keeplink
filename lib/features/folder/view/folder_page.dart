@@ -130,6 +130,9 @@ class FolderView extends StatelessWidget {
       child: SizedBox.square(
         dimension: _fabSize,
         child: FloatingActionButton(
+          // No hero: the home tabs share one route (IndexedStack), so their
+          // FABs would share the default hero tag and crash on navigation.
+          heroTag: null,
           backgroundColor: KeepLinksColors.appBarTitleColor,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
