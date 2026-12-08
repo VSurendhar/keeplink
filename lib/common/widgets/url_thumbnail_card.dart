@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:keep_links/core/data/database/entity/url.dart';
 import 'package:keep_links/core/utils/constants.dart';
-import 'package:keep_links/common/widgets/link_card_frame.dart';
-import 'package:keep_links/common/widgets/link_card_texts.dart';
+import 'package:keep_links/common/widgets/url_card_frame.dart';
+import 'package:keep_links/common/widgets/url_card_texts.dart';
 import 'package:keep_links/common/widgets/link_preview_image.dart';
 
 /// A link in the thumbnail view's grid: the preview image across the top at
@@ -29,12 +29,12 @@ class LinkThumbnailCard extends StatelessWidget {
   static double heightOf(BuildContext context, double width) {
     return width / kPreviewImageAspectRatio +
         _padding * 2 +
-        LinkCardFrame.textHeightOf(context);
+        UrlCardFrame.textHeightOf(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    return LinkCardFrame(
+    return UrlCardFrame(
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

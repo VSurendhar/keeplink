@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:keep_links/common/widgets/link_card_frame.dart';
+import 'package:keep_links/common/widgets/url_card_frame.dart';
 
 /// A link's title, at most two lines, above its URL, one line. Both end with
 /// an ellipsis when they don't fit.
@@ -23,15 +23,15 @@ class LinkCardTexts extends StatelessWidget {
             title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: LinkCardFrame.titleStyle,
+            style: UrlCardFrame.titleStyle,
           ),
         ),
-        const SizedBox(height: LinkCardFrame.textGap),
+        const SizedBox(height: UrlCardFrame.textGap),
         Text(
           url,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: LinkCardFrame.urlStyle,
+          style: UrlCardFrame.urlStyle,
         ),
       ],
     );
