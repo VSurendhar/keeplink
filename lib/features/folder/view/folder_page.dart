@@ -210,9 +210,14 @@ class FolderView extends StatelessWidget {
               return FolderCard(
                 item: item,
                 onTap: () {
+                  final folderId = item.folder.id;
+                  if (folderId == null) return;
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => ShowUrlPage(folder: item.folder),
+                      builder: (_) => ShowUrlPage(
+                        folderId: folderId,
+                        folderName: item.folder.folderName,
+                      ),
                     ),
                   );
                 },
