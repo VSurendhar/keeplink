@@ -36,7 +36,9 @@ abstract final class LinkFilters {
         .toList();
 
     // Show a chip only for a tag that a link on this screen has.
-    final eligibleTagsIds = eligibleUrlTags.map((urlTag) => urlTag.tagId).toSet();
+    final eligibleTagsIds = eligibleUrlTags
+        .map((urlTag) => urlTag.tagId)
+        .toSet();
     final eligibleTags = tags
         .where((tag) => eligibleTagsIds.contains(tag.id))
         .toList();
