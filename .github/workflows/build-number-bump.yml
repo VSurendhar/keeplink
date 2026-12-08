@@ -34,7 +34,7 @@ jobs:
         run: |
           CURRENT_BUILD=$(grep "^version:" pubspec.yaml | sed 's/.*+//')
           NEW_BUILD=$((CURRENT_BUILD + 1))
-          sed -i "s/+${CURRENT_BUILD}$/+${NEW_BUILD}/" pubspec.yaml
+          sed -i "/^version:/s/+${CURRENT_BUILD}$/+${NEW_BUILD}/" pubspec.yaml
           cat pubspec.yaml
 
       # Commit and push using GitHub App identity
