@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:keep_links/core/data/database/entity/url.dart';
 import 'package:keep_links/core/utils/constants.dart';
-import 'package:keep_links/features/dashboard/view/widgets/link_card_frame.dart';
-import 'package:keep_links/features/dashboard/view/widgets/link_card_texts.dart';
-import 'package:keep_links/features/dashboard/view/widgets/link_preview_image.dart';
+import 'package:keep_links/common/widgets/url_card_frame.dart';
+import 'package:keep_links/common/widgets/url_card_texts.dart';
+import 'package:keep_links/common/widgets/link_preview_image.dart';
 
 /// A link in the list view: a square preview image, then the title and URL.
 /// Every card has the height [heightOf] returns.
@@ -26,14 +26,14 @@ class LinkListCard extends StatelessWidget {
   final VoidCallback onTap;
 
   static double heightOf(BuildContext context) {
-    final textHeight = LinkCardFrame.textHeightOf(context);
+    final textHeight = UrlCardFrame.textHeightOf(context);
     final contentHeight = textHeight > _imageSize ? textHeight : _imageSize;
     return contentHeight + _padding * 2;
   }
 
   @override
   Widget build(BuildContext context) {
-    return LinkCardFrame(
+    return UrlCardFrame(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.all(_padding),

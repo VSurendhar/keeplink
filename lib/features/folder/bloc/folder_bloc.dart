@@ -19,7 +19,6 @@ class FolderBloc extends Bloc<FolderEvent, FolderState> {
        super(const FolderLoadingState()) {
     on<OnInitEvent>(_onInit);
     on<OnRefreshClicked>(_onRefreshClicked);
-    on<OnFolderItemClicked>(_onFolderItemClicked);
     on<OnCreateFolderClicked>(_onCreateFolderClicked);
     on<OnActionHandled>(_onActionHandled);
   }
@@ -151,11 +150,6 @@ class FolderBloc extends Bloc<FolderEvent, FolderState> {
       totalAvailableUrl: urls.length,
     );
   }
-
-  void _onFolderItemClicked(
-    OnFolderItemClicked event,
-    Emitter<FolderState> emit,
-  ) {}
 
   void _onCreateFolderClicked(
     OnCreateFolderClicked event,

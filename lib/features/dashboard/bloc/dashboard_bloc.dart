@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter/widgets.dart';
+import 'package:keep_links/common/utils/link_filters.dart';
 import 'package:keep_links/core/data/database/entity/tag.dart';
 import 'package:keep_links/core/data/database/entity/url.dart';
 import 'package:keep_links/core/data/database/entity/url_tag.dart';
@@ -46,8 +47,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   final PreviewImageStorage previewImageStorage;
   late final StreamSubscription<void> _storeChangesSubscription;
 
-  /// The search bar's text. The BLoC owns it so it can clear the text after a
-  /// link is saved, and on Retry.
+  /// The search bar's text, and the only copy of it: the links are filtered
+  /// by its text. The BLoC owns it so it can clear the text after a link is
+  /// saved, and on Retry.
   final searchController = TextEditingController();
 
   /// Everything the database streams last sent, unfiltered, or `null` until
@@ -66,8 +68,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   /// A new [OnInitEvent], e.g. from Retry on the error state, stops the
   /// listeners of the previous one first, so they never run twice. It also
   /// starts again with no search and "All Items": the search box is cleared
-  /// here, and the success state after loading starts with an empty search
-  /// and no selected tag.
+  /// here, and the success state after loading starts with no selected tag.
   Future<void> _onInit(OnInitEvent event, Emitter<DashboardState> emit) async {
     _urls = null;
     _tags = null;
@@ -116,8 +117,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     ]);
   }
 
-  /// Saves the new search text in the state right away, then filters the
-  /// links again after [_searchDebounce], from the lists already held in the
+  /// Filters the links again after [_searchDebounce], with the text in
+  /// [searchController] at that time, from the lists already held in the
   /// BLoC, without querying the database.
   ///
   /// Ignored while loading or on error, where the search bar isn't shown.
@@ -125,9 +126,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     OnSearchQueryChanged event,
     Emitter<DashboardState> emit,
   ) async {
-    final current = state;
-    if (current is! DashboardSuccessState) return;
-    emit(current.copyWith(searchQuery: event.query));
+    if (state is! DashboardSuccessState) return;
     await Future<void>.delayed(_searchDebounce);
     emit(_resolveState());
   }
@@ -169,13 +168,13 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     return urls.any((url) => !previous.contains(url));
   }
 
-  /// Clears the search box and the search in the state, and selects
-  /// "All Items". The links are filtered again by the caller.
+  /// Clears the search box and selects "All Items". The links are filtered
+  /// again by the caller.
   void _clearFilters(Emitter<DashboardState> emit) {
     searchController.clear();
     final current = state;
     if (current is DashboardSuccessState) {
-      emit(current.copyWith(searchQuery: '', clearSelectedTag: true));
+      emit(current.copyWith(clearSelectedTag: true));
     }
   }
 
@@ -213,69 +212,25 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     final urlTags = _urlTags;
     if (urls == null || tags == null || urlTags == null) return state;
 
-    final savedUrlTags = _savedUrlTags(urls, urlTags);
-    final tagsWithSavedUrls = _tagsWithSavedUrls(tags, savedUrlTags);
-
     final current = _successState;
-    final selectedTagId = current.selectedTagId;
-    final isSelectedTagVisible = tagsWithSavedUrls.any(
-      (tag) => tag.id == selectedTagId,
+    final filtered = LinkFilters.filterByTagAndSearch(
+      urls: urls,
+      tags: tags,
+      urlTags: urlTags,
+      selectedTagId: current.selectedTagId,
+      searchQuery: searchController.text,
     );
-    final tagId = isSelectedTagVisible ? selectedTagId : null;
 
     return current.copyWith(
-      urls: _filterUrls(
-        urls,
-        savedUrlTags,
-        tagId: tagId,
-        searchQuery: current.searchQuery,
-      ),
-      tags: tagsWithSavedUrls,
-      selectedTagId: tagId,
-      clearSelectedTag: tagId == null,
+      urls: filtered.visibleUrls,
+      tags: filtered.chipTags,
+      selectedTagId: filtered.selectedTagId,
+      clearSelectedTag: filtered.selectedTagId == null,
     );
-  }
-
-  /// The rows of [urlTags] that belong to a saved link in [urls].
-  List<UrlTag> _savedUrlTags(List<Url> urls, List<UrlTag> urlTags) {
-    final savedUrlIds = urls.map((url) => url.id).nonNulls.toSet();
-    return urlTags
-        .where((urlTag) => savedUrlIds.contains(urlTag.urlId))
-        .toList();
-  }
-
-  /// The tags in [tags] that at least one saved link uses.
-  List<Tag> _tagsWithSavedUrls(List<Tag> tags, List<UrlTag> savedUrlTags) {
-    final usedTagIds = savedUrlTags.map((urlTag) => urlTag.tagId).toSet();
-    return tags.where((tag) => usedTagIds.contains(tag.id)).toList();
-  }
-
-  /// The links in [urls] that have the tag [tagId] (any tag when `null`) and
-  /// whose title or URL contains [searchQuery], ignoring case.
-  List<Url> _filterUrls(
-    List<Url> urls,
-    List<UrlTag> savedUrlTags, {
-    required int? tagId,
-    required String searchQuery,
-  }) {
-    final taggedUrlIds = tagId == null
-        ? null
-        : savedUrlTags
-              .where((urlTag) => urlTag.tagId == tagId)
-              .map((urlTag) => urlTag.urlId)
-              .toSet();
-    final query = searchQuery.trim().toLowerCase();
-
-    return urls.where((url) {
-      if (taggedUrlIds != null && !taggedUrlIds.contains(url.id)) return false;
-      if (query.isEmpty) return true;
-      return url.title.toLowerCase().contains(query) ||
-          url.url.toLowerCase().contains(query);
-    }).toList();
   }
 
   /// The current state if it is a success state, otherwise a new one, so
-  /// `copyWith` keeps the search, tag and view mode set so far.
+  /// `copyWith` keeps the tag and view mode set so far.
   DashboardSuccessState get _successState {
     final current = state;
     return current is DashboardSuccessState
