@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:keep_links/core/data/database/entity/url.dart';
 import 'package:keep_links/core/utils/constants.dart';
-import 'package:keep_links/features/dashboard/view/widgets/link_card_frame.dart';
-import 'package:keep_links/features/dashboard/view/widgets/link_card_texts.dart';
-import 'package:keep_links/features/dashboard/view/widgets/link_preview_image.dart';
+import 'package:keep_links/common/widgets/link_card_frame.dart';
+import 'package:keep_links/common/widgets/link_card_texts.dart';
+import 'package:keep_links/common/widgets/link_preview_image.dart';
 
 /// A link in the thumbnail view's grid: the preview image across the top at
 /// [kPreviewImageAspectRatio], then the title and URL. Every card has the
