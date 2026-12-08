@@ -1,51 +1,10 @@
 import 'package:equatable/equatable.dart';
-import 'package:keep_links/core/data/hive/models/app_settings.dart';
 
 sealed class AppSettingsEvent extends Equatable {
   const AppSettingsEvent();
 
   @override
   List<Object?> get props => [];
-}
-
-/// Triggered when the user changes the app theme (Light / Dark).
-final class ThemeChanged extends AppSettingsEvent {
-  const ThemeChanged(this.theme);
-
-  final AppTheme theme;
-
-  @override
-  List<Object?> get props => [theme];
-}
-
-/// Triggered when the user changes the app localization / language.
-final class LanguageChanged extends AppSettingsEvent {
-  const LanguageChanged(this.language);
-
-  final AppLanguage language;
-
-  @override
-  List<Object?> get props => [language];
-}
-
-/// Triggered when the user changes the auto-delete trash retention period.
-final class TrashRetentionChanged extends AppSettingsEvent {
-  const TrashRetentionChanged(this.retentionPeriod);
-
-  final int retentionPeriod;
-
-  @override
-  List<Object?> get props => [retentionPeriod];
-}
-
-/// Triggered when the user taps Save to persist the draft settings.
-final class SaveSettingsRequested extends AppSettingsEvent {
-  const SaveSettingsRequested();
-}
-
-/// Triggered when the user requests to open language selection sheet.
-final class ShowLanguageSheetRequested extends AppSettingsEvent {
-  const ShowLanguageSheetRequested();
 }
 
 /// Triggered when the user requests to open erase confirmation dialog.
@@ -56,26 +15,6 @@ final class ShowEraseDialogRequested extends AppSettingsEvent {
 /// Triggered when the user requests to erase all data.
 final class EraseAllRequested extends AppSettingsEvent {
   const EraseAllRequested();
-}
-
-/// Triggered when the user requests to export URLs.
-final class ExportUrlsRequested extends AppSettingsEvent {
-  const ExportUrlsRequested();
-}
-
-/// Triggered when the user confirms the export in the export sheet.
-final class ExportUrlsConfirmed extends AppSettingsEvent {
-  const ExportUrlsConfirmed();
-}
-
-/// Triggered when the user requests to import URLs.
-final class ImportUrlsRequested extends AppSettingsEvent {
-  const ImportUrlsRequested();
-}
-
-/// Triggered when the user confirms the import in the import sheet.
-final class ImportUrlsConfirmed extends AppSettingsEvent {
-  const ImportUrlsConfirmed();
 }
 
 /// Triggered when a one-shot UI action has been consumed/handled by the view.
