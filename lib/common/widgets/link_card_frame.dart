@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:keep_links/features/theme/colors.dart';
 
 /// The white, rounded, tappable frame shared by the thumbnail and list cards
-/// on Home, with the text sizes and styles both use.
+/// on the links screens, with the text sizes and styles both use.
 class LinkCardFrame extends StatelessWidget {
   const LinkCardFrame({super.key, required this.onTap, required this.child});
 

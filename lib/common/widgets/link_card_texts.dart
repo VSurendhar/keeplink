@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:keep_links/features/dashboard/view/widgets/link_card_frame.dart';
+import 'package:keep_links/common/widgets/link_card_frame.dart';
 
 /// A link's title, at most two lines, above its URL, one line. Both end with
 /// an ellipsis when they don't fit.
