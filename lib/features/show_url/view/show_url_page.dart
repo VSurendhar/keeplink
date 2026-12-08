@@ -5,7 +5,6 @@ import 'package:keep_links/common/widgets/url_cards_sliver.dart';
 import 'package:keep_links/common/widgets/url_search_bar.dart';
 import 'package:keep_links/common/widgets/tag_filter_chips.dart';
 import 'package:keep_links/common/widgets/view_mode_toggle.dart';
-import 'package:keep_links/core/data/database/entity/folder.dart';
 import 'package:keep_links/core/data/database/entity/url.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
 import 'package:keep_links/core/data/files/preview_image_storage.dart';
@@ -16,22 +15,29 @@ import 'package:keep_links/features/show_url/bloc/show_url_state.dart';
 import 'package:keep_links/features/theme/colors.dart';
 import 'package:keep_links/features/theme/theme.dart';
 
-/// The links of [folder], filtered by one tag and a search, in a thumbnail
+/// The links of one folder, filtered by one tag and a search, in a thumbnail
 /// grid or a list. Opened by tapping a folder.
 class ShowUrlPage extends StatelessWidget {
-  const ShowUrlPage({super.key, required this.folder});
+  const ShowUrlPage({
+    super.key,
+    required this.folderId,
+    required this.folderName,
+  });
 
-  final Folder folder;
+  final int folderId;
+
+  /// Shown as the title.
+  final String folderName;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => ShowUrlBloc(
-        folderId: folder.id,
+        folderId: folderId,
         urlStore: GetIt.instance.get<UrlStore>(),
         previewImageStorage: GetIt.instance.get<PreviewImageStorage>(),
       )..add(const OnInitEvent()),
-      child: ShowUrlView(folderName: folder.folderName),
+      child: ShowUrlView(folderName: folderName),
     );
   }
 }
