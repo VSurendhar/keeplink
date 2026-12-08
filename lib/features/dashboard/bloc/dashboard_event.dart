@@ -13,14 +13,10 @@ final class OnInitEvent extends DashboardEvent {
   const OnInitEvent();
 }
 
-/// Triggered when the search text changes.
+/// Triggered when the search text changes. The text is read from
+/// `DashboardBloc.searchController`.
 final class OnSearchQueryChanged extends DashboardEvent {
-  const OnSearchQueryChanged(this.query);
-
-  final String query;
-
-  @override
-  List<Object?> get props => [query];
+  const OnSearchQueryChanged();
 }
 
 /// Triggered when a view toggle icon is tapped, with the view it switches to.

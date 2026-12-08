@@ -46,8 +46,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   final PreviewImageStorage previewImageStorage;
   late final StreamSubscription<void> _storeChangesSubscription;
 
-  /// The search bar's text. The BLoC owns it so it can clear the text after a
-  /// link is saved, and on Retry.
+  /// The search bar's text, and the only copy of it: the links are filtered
+  /// by its text. The BLoC owns it so it can clear the text after a link is
+  /// saved, and on Retry.
   final searchController = TextEditingController();
 
   /// Everything the database streams last sent, unfiltered, or `null` until
@@ -66,8 +67,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   /// A new [OnInitEvent], e.g. from Retry on the error state, stops the
   /// listeners of the previous one first, so they never run twice. It also
   /// starts again with no search and "All Items": the search box is cleared
-  /// here, and the success state after loading starts with an empty search
-  /// and no selected tag.
+  /// here, and the success state after loading starts with no selected tag.
   Future<void> _onInit(OnInitEvent event, Emitter<DashboardState> emit) async {
     _urls = null;
     _tags = null;
@@ -116,8 +116,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     ]);
   }
 
-  /// Saves the new search text in the state right away, then filters the
-  /// links again after [_searchDebounce], from the lists already held in the
+  /// Filters the links again after [_searchDebounce], with the text in
+  /// [searchController] at that time, from the lists already held in the
   /// BLoC, without querying the database.
   ///
   /// Ignored while loading or on error, where the search bar isn't shown.
@@ -125,9 +125,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     OnSearchQueryChanged event,
     Emitter<DashboardState> emit,
   ) async {
-    final current = state;
-    if (current is! DashboardSuccessState) return;
-    emit(current.copyWith(searchQuery: event.query));
+    if (state is! DashboardSuccessState) return;
     await Future<void>.delayed(_searchDebounce);
     emit(_resolveState());
   }
@@ -169,13 +167,13 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     return urls.any((url) => !previous.contains(url));
   }
 
-  /// Clears the search box and the search in the state, and selects
-  /// "All Items". The links are filtered again by the caller.
+  /// Clears the search box and selects "All Items". The links are filtered
+  /// again by the caller.
   void _clearFilters(Emitter<DashboardState> emit) {
     searchController.clear();
     final current = state;
     if (current is DashboardSuccessState) {
-      emit(current.copyWith(searchQuery: '', clearSelectedTag: true));
+      emit(current.copyWith(clearSelectedTag: true));
     }
   }
 
@@ -228,7 +226,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         urls,
         savedUrlTags,
         tagId: tagId,
-        searchQuery: current.searchQuery,
+        searchQuery: searchController.text,
       ),
       tags: tagsWithSavedUrls,
       selectedTagId: tagId,
@@ -275,7 +273,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   }
 
   /// The current state if it is a success state, otherwise a new one, so
-  /// `copyWith` keeps the search, tag and view mode set so far.
+  /// `copyWith` keeps the tag and view mode set so far.
   DashboardSuccessState get _successState {
     final current = state;
     return current is DashboardSuccessState

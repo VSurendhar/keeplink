@@ -25,15 +25,11 @@ final class DashboardErrorState extends DashboardState {
 /// The links and tags are loaded and shown.
 final class DashboardSuccessState extends DashboardState {
   const DashboardSuccessState({
-    this.searchQuery = '',
     this.selectedTagId,
     this.viewMode = DashboardViewMode.thumbnail,
     this.urls = const [],
     this.tags = const [],
   });
-
-  /// The search text, matched against each link's title and URL.
-  final String searchQuery;
 
   /// The selected tag chip, or `null` when "All Items" is selected.
   final int? selectedTagId;
@@ -48,10 +44,9 @@ final class DashboardSuccessState extends DashboardState {
   final List<Tag> tags;
 
   @override
-  List<Object?> get props => [searchQuery, selectedTagId, viewMode, urls, tags];
+  List<Object?> get props => [selectedTagId, viewMode, urls, tags];
 
   DashboardSuccessState copyWith({
-    String? searchQuery,
     int? selectedTagId,
     bool clearSelectedTag = false,
     DashboardViewMode? viewMode,
@@ -59,7 +54,6 @@ final class DashboardSuccessState extends DashboardState {
     List<Tag>? tags,
   }) {
     return DashboardSuccessState(
-      searchQuery: searchQuery ?? this.searchQuery,
       selectedTagId: clearSelectedTag
           ? null
           : (selectedTagId ?? this.selectedTagId),
@@ -71,6 +65,6 @@ final class DashboardSuccessState extends DashboardState {
 
   @override
   String toString() {
-    return 'DashboardSuccessState{searchQuery: $searchQuery, selectedTagId: $selectedTagId, viewMode: $viewMode, urls: $urls, tags: $tags}';
+    return 'DashboardSuccessState{selectedTagId: $selectedTagId, viewMode: $viewMode, urls: $urls, tags: $tags}';
   }
 }

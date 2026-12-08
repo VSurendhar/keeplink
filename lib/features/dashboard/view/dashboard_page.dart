@@ -170,7 +170,7 @@ class DashboardView extends StatelessWidget {
         if (state.urls.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
-            child: _buildEmptyMessage(state),
+            child: _buildEmptyMessage(context),
           )
         else
           SliverPadding(
@@ -248,7 +248,7 @@ class DashboardView extends StatelessWidget {
                 fontWeight: FontWeight.w500,
                 color: KeepLinksColors.headerTitleColor,
               ),
-              onChanged: (query) => bloc.add(OnSearchQueryChanged(query)),
+              onChanged: (_) => bloc.add(const OnSearchQueryChanged()),
               decoration: const InputDecoration(
                 hintText: 'Search saved links and titles...',
                 hintStyle: TextStyle(
@@ -317,8 +317,9 @@ class DashboardView extends StatelessWidget {
   /// No saved links at all, or none matching the search. A tag chip only
   /// exists while a saved link has the tag, so a tag alone can't empty the
   /// list: an empty list with no search means nothing is saved yet.
-  Widget _buildEmptyMessage(DashboardSuccessState state) {
-    final hasSearch = state.searchQuery.trim().isNotEmpty;
+  Widget _buildEmptyMessage(BuildContext context) {
+    final searchText = context.read<DashboardBloc>().searchController.text;
+    final hasSearch = searchText.trim().isNotEmpty;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: paddingForBottomNavBar),
