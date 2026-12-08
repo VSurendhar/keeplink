@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter/widgets.dart';
+import 'package:keep_links/common/utils/link_filters.dart';
 import 'package:keep_links/core/data/database/entity/tag.dart';
 import 'package:keep_links/core/data/database/entity/url.dart';
 import 'package:keep_links/core/data/database/entity/url_tag.dart';
@@ -211,65 +212,21 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     final urlTags = _urlTags;
     if (urls == null || tags == null || urlTags == null) return state;
 
-    final savedUrlTags = _savedUrlTags(urls, urlTags);
-    final tagsWithSavedUrls = _tagsWithSavedUrls(tags, savedUrlTags);
-
     final current = _successState;
-    final selectedTagId = current.selectedTagId;
-    final isSelectedTagVisible = tagsWithSavedUrls.any(
-      (tag) => tag.id == selectedTagId,
+    final filtered = LinkFilters.filterByTagAndSearch(
+      urls: urls,
+      tags: tags,
+      urlTags: urlTags,
+      selectedTagId: current.selectedTagId,
+      searchQuery: searchController.text,
     );
-    final tagId = isSelectedTagVisible ? selectedTagId : null;
 
     return current.copyWith(
-      urls: _filterUrls(
-        urls,
-        savedUrlTags,
-        tagId: tagId,
-        searchQuery: searchController.text,
-      ),
-      tags: tagsWithSavedUrls,
-      selectedTagId: tagId,
-      clearSelectedTag: tagId == null,
+      urls: filtered.visibleUrls,
+      tags: filtered.chipTags,
+      selectedTagId: filtered.selectedTagId,
+      clearSelectedTag: filtered.selectedTagId == null,
     );
-  }
-
-  /// The rows of [urlTags] that belong to a saved link in [urls].
-  List<UrlTag> _savedUrlTags(List<Url> urls, List<UrlTag> urlTags) {
-    final savedUrlIds = urls.map((url) => url.id).nonNulls.toSet();
-    return urlTags
-        .where((urlTag) => savedUrlIds.contains(urlTag.urlId))
-        .toList();
-  }
-
-  /// The tags in [tags] that at least one saved link uses.
-  List<Tag> _tagsWithSavedUrls(List<Tag> tags, List<UrlTag> savedUrlTags) {
-    final usedTagIds = savedUrlTags.map((urlTag) => urlTag.tagId).toSet();
-    return tags.where((tag) => usedTagIds.contains(tag.id)).toList();
-  }
-
-  /// The links in [urls] that have the tag [tagId] (any tag when `null`) and
-  /// whose title or URL contains [searchQuery], ignoring case.
-  List<Url> _filterUrls(
-    List<Url> urls,
-    List<UrlTag> savedUrlTags, {
-    required int? tagId,
-    required String searchQuery,
-  }) {
-    final taggedUrlIds = tagId == null
-        ? null
-        : savedUrlTags
-              .where((urlTag) => urlTag.tagId == tagId)
-              .map((urlTag) => urlTag.urlId)
-              .toSet();
-    final query = searchQuery.trim().toLowerCase();
-
-    return urls.where((url) {
-      if (taggedUrlIds != null && !taggedUrlIds.contains(url.id)) return false;
-      if (query.isEmpty) return true;
-      return url.title.toLowerCase().contains(query) ||
-          url.url.toLowerCase().contains(query);
-    }).toList();
   }
 
   /// The current state if it is a success state, otherwise a new one, so

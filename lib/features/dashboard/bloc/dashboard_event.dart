@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:keep_links/features/dashboard/bloc/dashboard_state.dart';
+import 'package:keep_links/common/models/link_view_mode.dart';
 
 sealed class DashboardEvent extends Equatable {
   const DashboardEvent();
@@ -23,7 +23,7 @@ final class OnSearchQueryChanged extends DashboardEvent {
 final class OnViewModeChanged extends DashboardEvent {
   const OnViewModeChanged(this.viewMode);
 
-  final DashboardViewMode viewMode;
+  final LinkViewMode viewMode;
 
   @override
   List<Object?> get props => [viewMode];

@@ -1,9 +1,7 @@
 import 'package:equatable/equatable.dart';
+import 'package:keep_links/common/models/link_view_mode.dart';
 import 'package:keep_links/core/data/database/entity/tag.dart';
 import 'package:keep_links/core/data/database/entity/url.dart';
-
-/// How Home lays out the links.
-enum DashboardViewMode { thumbnail, list }
 
 sealed class DashboardState extends Equatable {
   const DashboardState();
@@ -26,7 +24,7 @@ final class DashboardErrorState extends DashboardState {
 final class DashboardSuccessState extends DashboardState {
   const DashboardSuccessState({
     this.selectedTagId,
-    this.viewMode = DashboardViewMode.thumbnail,
+    this.viewMode = LinkViewMode.thumbnail,
     this.urls = const [],
     this.tags = const [],
   });
@@ -35,7 +33,7 @@ final class DashboardSuccessState extends DashboardState {
   final int? selectedTagId;
 
   /// The selected view. Every app start opens in the thumbnail view.
-  final DashboardViewMode viewMode;
+  final LinkViewMode viewMode;
 
   /// The links to show.
   final List<Url> urls;
@@ -49,7 +47,7 @@ final class DashboardSuccessState extends DashboardState {
   DashboardSuccessState copyWith({
     int? selectedTagId,
     bool clearSelectedTag = false,
-    DashboardViewMode? viewMode,
+    LinkViewMode? viewMode,
     List<Url>? urls,
     List<Tag>? tags,
   }) {
