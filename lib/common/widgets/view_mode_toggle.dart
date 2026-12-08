@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:keep_links/features/dashboard/bloc/dashboard_state.dart';
+import 'package:keep_links/common/models/link_view_mode.dart';
 import 'package:keep_links/features/theme/colors.dart';
 import 'package:keep_links/features/theme/theme.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -13,8 +13,8 @@ class ViewModeToggle extends StatelessWidget {
     required this.onChanged,
   });
 
-  final DashboardViewMode viewMode;
-  final ValueChanged<DashboardViewMode> onChanged;
+  final LinkViewMode viewMode;
+  final ValueChanged<LinkViewMode> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -29,13 +29,13 @@ class ViewModeToggle extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             _buildOption(
-              mode: DashboardViewMode.thumbnail,
+              mode: LinkViewMode.thumbnail,
               icon: Symbols.tile_small,
               tooltip: 'Thumbnail view',
             ),
             const SizedBox(width: 4),
             _buildOption(
-              mode: DashboardViewMode.list,
+              mode: LinkViewMode.list,
               icon: Icons.view_list,
               tooltip: 'List view',
             ),
@@ -46,7 +46,7 @@ class ViewModeToggle extends StatelessWidget {
   }
 
   Widget _buildOption({
-    required DashboardViewMode mode,
+    required LinkViewMode mode,
     required IconData icon,
     required String tooltip,
   }) {
