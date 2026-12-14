@@ -1,7 +1,7 @@
 # Bugs in Keep Links
 
 - [x] Unwanted Tags Showing in the Home Screen and Show Links Page after the Search is completed.
-- [ ] `'updated_at'` shoubl updated on folder change and tag change due to deletion
+- [ ] `'updated_at'` should be updated on folder change due to deletion
 - [ ] Removal of Unwanted Description and the `#` icon in the tags
 - [ ] Distinguishing the Delete Icon in all Screens.
 - [ ] Search in Trash

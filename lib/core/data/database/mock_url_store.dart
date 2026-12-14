@@ -462,10 +462,11 @@ class MockUrlStore implements UrlStore {
       throw ArgumentError('Cannot delete the default folder');
     }
 
+    final updatedAt = DateTime.now().millisecondsSinceEpoch;
     for (var i = 0; i < _urls.length; i++) {
       final url = _urls[i];
       if (url.folderId == sourceFolderId && !url.trash) {
-        _urls[i] = url.copyWith(folderId: targetFolderId);
+        _urls[i] = url.copyWith(folderId: targetFolderId, updatedAt: updatedAt);
       }
     }
     // Trashed URLs stay in the folder, so it's kept for restoring them.

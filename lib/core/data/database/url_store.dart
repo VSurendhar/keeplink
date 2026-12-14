@@ -253,9 +253,9 @@ abstract class UrlStore {
   /// Deletes the folder [sourceFolderId] and moves its saved URLs into the
   /// folder [targetFolderId]. Returns nothing.
   ///
-  /// Trashed URLs aren't touched. If the folder has any, it is marked as
-  /// trashed (`Folder.trash`) instead of deleted, so they can be restored into
-  /// it.
+  /// Moved URLs have their `updatedAt` set to the current time. Trashed URLs
+  /// aren't touched. If the folder has any, it is marked as trashed
+  /// (`Folder.trash`) instead of deleted, so they can be restored into it.
   ///
   /// Checks run before anything changes, and the database store runs it in
   /// one transaction, so on failure nothing is moved or deleted. Folder and
