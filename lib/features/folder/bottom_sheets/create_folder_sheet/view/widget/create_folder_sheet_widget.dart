@@ -63,33 +63,13 @@ class CreateFolderSheetWidget extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context) {
-    return Row(
-      children: [
-        const Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Create New Folder',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF1E1B18),
-                ),
-              ),
-              SizedBox(height: 4),
-              Text(
-                'Organize links into a bespoke space',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
-                  color: Color(0xFF857B74),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+    return const Text(
+      'Create New Folder',
+      style: TextStyle(
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        color: Color(0xFF1E1B18),
+      ),
     );
   }
 

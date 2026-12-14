@@ -148,7 +148,7 @@ class TrashCard extends StatelessWidget {
           ),
           for (final tag in trashedUrl.tags) ...[
             const SizedBox(width: 4),
-            _buildChip(label: '#${tag.tagName}'),
+            _buildChip(label: tag.tagName),
           ],
         ],
       ),
