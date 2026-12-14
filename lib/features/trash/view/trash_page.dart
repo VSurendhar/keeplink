@@ -87,9 +87,6 @@ class TrashView extends StatelessWidget {
         padding: const EdgeInsets.only(left: 8),
         child: IconButton(
           tooltip: 'Back',
-          style: IconButton.styleFrom(
-            backgroundColor: KeepLinksTheme.secondary,
-          ),
           icon: Icon(
             Icons.arrow_back_rounded,
             size: 24,
