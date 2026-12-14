@@ -64,16 +64,19 @@ abstract final class LinkFilters {
     );
   }
 
+  /// Whether [url] matches [searchQuery] by title or URL, ignoring case.
+  static bool matchesSearch(Url url, String searchQuery) {
+    final searchText = searchQuery.trim().toLowerCase();
+    if (searchText.isEmpty) return true;
+    return url.title.toLowerCase().contains(searchText) ||
+        url.url.toLowerCase().contains(searchText);
+  }
+
   /// Returns the links in [urls] that match [searchQuery] by title or URL,
   /// ignoring case.
   static List<Url> _filterBySearch(List<Url> urls, String searchQuery) {
-    final searchText = searchQuery.trim().toLowerCase();
-    if (searchText.isEmpty) return urls;
-
-    return urls.where((url) {
-      return url.title.toLowerCase().contains(searchText) ||
-          url.url.toLowerCase().contains(searchText);
-    }).toList();
+    if (searchQuery.trim().isEmpty) return urls;
+    return urls.where((url) => matchesSearch(url, searchQuery)).toList();
   }
 
   /// Returns the links in [urls] that have [tagId], or all of [urls] when

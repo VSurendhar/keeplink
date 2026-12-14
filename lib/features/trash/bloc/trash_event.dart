@@ -12,6 +12,12 @@ final class OnInitEvent extends TrashEvent {
   const OnInitEvent();
 }
 
+/// Triggered when the search text changes. The text is read from
+/// `TrashBloc.searchController`.
+final class OnSearchQueryChanged extends TrashEvent {
+  const OnSearchQueryChanged();
+}
+
 /// Triggered when the restore icon of the trashed URL [urlId] is tapped.
 final class OnRestoreClicked extends TrashEvent {
   const OnRestoreClicked({required this.urlId});

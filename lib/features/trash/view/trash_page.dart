@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:keep_links/common/widgets/url_search_bar.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
 import 'package:keep_links/core/data/files/preview_image_storage.dart';
 import 'package:keep_links/features/theme/colors.dart';
@@ -31,6 +32,8 @@ class TrashPage extends StatelessWidget {
 
 class TrashView extends StatelessWidget {
   const TrashView({super.key});
+
+  static const double _spacing = 16;
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +79,7 @@ class TrashView extends StatelessWidget {
 
   PreferredSizeWidget _buildAppBar(BuildContext context, TrashState state) {
     final hasTrashedUrls =
-        state is TrashSuccessState && state.trashedUrls.isNotEmpty;
+        state is TrashSuccessState && state.hasAnyTrashedUrls;
 
     return AppBar(
       backgroundColor: KeepLinksTheme.secondaryLight,
@@ -151,49 +154,84 @@ class TrashView extends StatelessWidget {
 
   Widget _buildTrash(BuildContext context, TrashSuccessState state) {
     final trashedUrls = state.trashedUrls;
-    if (trashedUrls.isEmpty) {
-      return Center(
-        child: Text(
-          'Trash is empty',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w400,
-            color: KeepLinksColors.headerSubTitleColor,
-          ),
-        ),
-      );
-    }
-
     final previewImageStorage = context.read<TrashBloc>().previewImageStorage;
     final cardHeight = TrashCard.heightOf(context);
 
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      itemCount: trashedUrls.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 8),
-      itemBuilder: (context, index) {
-        final trashedUrl = trashedUrls[index];
-        final urlId = trashedUrl.url.id;
-        final previewImageName = trashedUrl.url.previewImageName;
+    return CustomScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(_spacing, 8, _spacing, _spacing),
+          sliver: SliverToBoxAdapter(child: _buildSearchBar(context)),
+        ),
+        if (trashedUrls.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: _buildEmptyMessage(context),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(_spacing, 0, _spacing, _spacing),
+            sliver: SliverList.separated(
+              itemCount: trashedUrls.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
+                final trashedUrl = trashedUrls[index];
+                final urlId = trashedUrl.url.id;
+                final previewImageName = trashedUrl.url.previewImageName;
 
-        return SizedBox(
-          height: cardHeight,
-          child: TrashCard(
-            trashedUrl: trashedUrl,
-            imagePath: previewImageName == null
-                ? null
-                : previewImageStorage.filePathFor(previewImageName),
-            onRestore: () {
-              if (urlId == null) return;
-              context.read<TrashBloc>().add(OnRestoreClicked(urlId: urlId));
-            },
-            onDelete: () {
-              if (urlId == null) return;
-              _showDeleteConfirmation(context, urlId);
-            },
+                return SizedBox(
+                  height: cardHeight,
+                  child: TrashCard(
+                    trashedUrl: trashedUrl,
+                    imagePath: previewImageName == null
+                        ? null
+                        : previewImageStorage.filePathFor(previewImageName),
+                    onRestore: () {
+                      if (urlId == null) return;
+                      context.read<TrashBloc>().add(
+                        OnRestoreClicked(urlId: urlId),
+                      );
+                    },
+                    onDelete: () {
+                      if (urlId == null) return;
+                      _showDeleteConfirmation(context, urlId);
+                    },
+                  ),
+                );
+              },
+            ),
           ),
-        );
-      },
+      ],
+    );
+  }
+
+  Widget _buildSearchBar(BuildContext context) {
+    final bloc = context.read<TrashBloc>();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: UrlSearchBar(
+        controller: bloc.searchController,
+        hintText: 'Search trashed links and titles...',
+        onChanged: (_) => bloc.add(const OnSearchQueryChanged()),
+      ),
+    );
+  }
+
+  Widget _buildEmptyMessage(BuildContext context) {
+    final searchText = context.read<TrashBloc>().searchController.text;
+    final hasSearch = searchText.trim().isNotEmpty;
+
+    return Center(
+      child: Text(
+        hasSearch ? 'No links found' : 'Trash is empty',
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w400,
+          color: KeepLinksColors.headerSubTitleColor,
+        ),
+      ),
     );
   }
 

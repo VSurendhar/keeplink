@@ -25,12 +25,16 @@ final class TrashErrorState extends TrashState {
 final class TrashSuccessState extends TrashState {
   const TrashSuccessState({
     this.trashedUrls = const [],
+    this.hasAnyTrashedUrls = false,
     this.isProcessing = false,
     this.action,
   });
 
-  /// The trashed URLs, most recently trashed first.
+  /// The trashed URLs matching the search, most recently trashed first.
   final List<TrashedUrl> trashedUrls;
+
+  /// Whether there is at least one URL in the trash, regardless of search.
+  final bool hasAnyTrashedUrls;
 
   /// Whether a restore, delete or empty is running. Other operations are
   /// ignored meanwhile, so one can't be started twice.
@@ -40,16 +44,23 @@ final class TrashSuccessState extends TrashState {
   final TrashAction? action;
 
   @override
-  List<Object?> get props => [trashedUrls, isProcessing, action];
+  List<Object?> get props => [
+    trashedUrls,
+    hasAnyTrashedUrls,
+    isProcessing,
+    action,
+  ];
 
   TrashSuccessState copyWith({
     List<TrashedUrl>? trashedUrls,
+    bool? hasAnyTrashedUrls,
     bool? isProcessing,
     TrashAction? action,
     bool clearAction = false,
   }) {
     return TrashSuccessState(
       trashedUrls: trashedUrls ?? this.trashedUrls,
+      hasAnyTrashedUrls: hasAnyTrashedUrls ?? this.hasAnyTrashedUrls,
       isProcessing: isProcessing ?? this.isProcessing,
       action: clearAction ? null : (action ?? this.action),
     );
@@ -57,6 +68,6 @@ final class TrashSuccessState extends TrashState {
 
   @override
   String toString() {
-    return 'TrashSuccessState{trashedUrls: $trashedUrls, isProcessing: $isProcessing, action: $action}';
+    return 'TrashSuccessState{trashedUrls: $trashedUrls, hasAnyTrashedUrls: $hasAnyTrashedUrls, isProcessing: $isProcessing, action: $action}';
   }
 }
