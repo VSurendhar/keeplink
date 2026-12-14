@@ -170,7 +170,7 @@ class TrashView extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: trashedUrls.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 16),
+      separatorBuilder: (context, index) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final trashedUrl = trashedUrls[index];
         final urlId = trashedUrl.url.id;
