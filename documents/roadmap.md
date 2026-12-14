@@ -13,7 +13,7 @@ Version 1 covers only the basic CRUD operations on links.
   - New folders and tags can be created while saving a link.
 - **Receive links shared from other apps**: a link shared to the app from another app opens the create-link flow.
 - **Read links**:
-  - The home screen shows the saved links. The user can search them by title and URL, and tap a tag to show only its links. See [home.md](product_discussions/home.md).
+  - The home screen shows the saved links. The user can search them by title and URL, and tap a tag to show only its links. See [home.md](../spec/home.md).
   - The folder screen shows all folders. Tapping a folder opens a screen with the links saved in it.
 - **Update a link**: edit a saved link.
 - **Delete a link**: a deleted link moves to the trash folder.
