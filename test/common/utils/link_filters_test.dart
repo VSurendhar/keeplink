@@ -24,11 +24,7 @@ void main() {
     title: 'Flutter Docs',
     url: 'https://flutter.dev',
   );
-  final dartUrl = makeUrl(
-    id: 2,
-    title: 'Dart Guide',
-    url: 'https://dart.dev',
-  );
+  final dartUrl = makeUrl(id: 2, title: 'Dart Guide', url: 'https://dart.dev');
   final pastaUrl = makeUrl(
     id: 3,
     title: 'Pasta Recipe',
@@ -53,19 +49,22 @@ void main() {
   ];
 
   group('LinkFilters.filterByTagAndSearch', () {
-    test('shows only tags used by links on the screen when search is empty', () {
-      final result = LinkFilters.filterByTagAndSearch(
-        urls: urls,
-        tags: tags,
-        urlTags: urlTags,
-        selectedTagId: null,
-        searchQuery: '',
-      );
+    test(
+      'shows only tags used by links on the screen when search is empty',
+      () {
+        final result = LinkFilters.filterByTagAndSearch(
+          urls: urls,
+          tags: tags,
+          urlTags: urlTags,
+          selectedTagId: null,
+          searchQuery: '',
+        );
 
-      expect(result.visibleUrls, urls);
-      expect(result.chipTags, [flutterTag, mobileTag, dartTag, foodTag]);
-      expect(result.selectedTagId, isNull);
-    });
+        expect(result.visibleUrls, urls);
+        expect(result.chipTags, [flutterTag, mobileTag, dartTag, foodTag]);
+        expect(result.selectedTagId, isNull);
+      },
+    );
 
     test('hides tags with no links matching the search query', () {
       final result = LinkFilters.filterByTagAndSearch(
