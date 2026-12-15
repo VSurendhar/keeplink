@@ -1,4 +1,7 @@
 import 'package:bloc/bloc.dart';
+import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:flutter/widgets.dart';
+import 'package:keep_links/common/utils/link_filters.dart';
 import 'package:keep_links/core/data/database/entity/folder.dart';
 import 'package:keep_links/core/data/database/entity/tag.dart';
 import 'package:keep_links/core/data/database/entity/url.dart';
@@ -16,15 +19,23 @@ import 'package:keep_links/features/trash/bloc/trash_state.dart';
 class TrashBloc extends Bloc<TrashEvent, TrashState> {
   TrashBloc({required this.urlStore, required this.previewImageStorage})
     : super(const TrashLoadingState()) {
-    on<OnInitEvent>(_onInit);
+    // restartable: Retry cancels the previous _onInit first, which stops its
+    // stream listener, so it never runs twice.
+    on<OnInitEvent>(_onInit, transformer: restartable());
+    // restartable: each keystroke cancels the previous handler while it is
+    // still waiting, so only the last one filters (a debounce).
+    on<OnSearchQueryChanged>(_onSearchQueryChanged, transformer: restartable());
     on<OnRestoreClicked>(_onRestoreClicked);
     on<OnDeleteConfirmed>(_onDeleteConfirmed);
     on<OnEmptyTrashConfirmed>(_onEmptyTrashConfirmed);
     on<OnActionHandled>(_onActionHandled);
   }
 
+  static const _searchDebounce = Duration(milliseconds: 300);
   final UrlStore urlStore;
   final PreviewImageStorage previewImageStorage;
+  final searchController = TextEditingController();
+  List<TrashedUrl>? _allTrashedUrls;
 
   /// Loads the trash and keeps it up to date, until the BLoC closes.
   ///
@@ -34,6 +45,8 @@ class TrashBloc extends Bloc<TrashEvent, TrashState> {
   /// `emit.forEach` has no `onError`, so a stream error stops listening and is
   /// handled in the `catch`. Retrying starts listening again.
   Future<void> _onInit(OnInitEvent event, Emitter<TrashState> emit) async {
+    _allTrashedUrls = null;
+    searchController.clear();
     emit(const TrashLoadingState());
     try {
       await previewImageStorage.resolveDirectory();
@@ -45,17 +58,23 @@ class TrashBloc extends Bloc<TrashEvent, TrashState> {
       await emit.forEach(
         _watchTrashedUrls(urlStore),
         onData: (trashedUrls) {
-          final current = state;
-          final success = current is TrashSuccessState
-              ? current
-              : const TrashSuccessState();
-          return success.copyWith(trashedUrls: trashedUrls);
+          _allTrashedUrls = trashedUrls;
+          return _resolveState();
         },
       );
     } catch (e, st) {
       logError('Failed to load the trash', e, stackTrace: st);
       emit(const TrashErrorState());
     }
+  }
+
+  Future<void> _onSearchQueryChanged(
+    OnSearchQueryChanged event,
+    Emitter<TrashState> emit,
+  ) async {
+    if (state is! TrashSuccessState) return;
+    await Future<void>.delayed(_searchDebounce);
+    emit(_resolveState());
   }
 
   Future<void> _onRestoreClicked(
@@ -142,6 +161,36 @@ class TrashBloc extends Bloc<TrashEvent, TrashState> {
     if (current is TrashSuccessState) {
       emit(current.copyWith(clearAction: true));
     }
+  }
+
+  TrashState _resolveState() {
+    final allTrashedUrls = _allTrashedUrls;
+    if (allTrashedUrls == null) return state;
+
+    final query = searchController.text;
+    final filtered = query.trim().isEmpty
+        ? allTrashedUrls
+        : allTrashedUrls
+              .where(
+                (trashedUrl) =>
+                    LinkFilters.matchesSearch(trashedUrl.url, query),
+              )
+              .toList();
+
+    final current = state;
+    final success = current is TrashSuccessState
+        ? current
+        : const TrashSuccessState();
+    return success.copyWith(
+      trashedUrls: filtered,
+      hasAnyTrashedUrls: allTrashedUrls.isNotEmpty,
+    );
+  }
+
+  @override
+  Future<void> close() {
+    searchController.dispose();
+    return super.close();
   }
 
   /// The trashed URLs with their folder and tags, kept up to date.

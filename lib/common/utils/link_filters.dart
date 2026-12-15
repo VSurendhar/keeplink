@@ -29,18 +29,23 @@ abstract final class LinkFilters {
     required int? selectedTagId,
     required String searchQuery,
   }) {
-    // Ignore the tags of links that are not on this screen.
-    final urlIds = urls.map((url) => url.id).nonNulls.toSet();
+    // Filter by search first so tag chips only include tags that belong to
+    // at least one link matching the current search on this screen.
+    final searchMatchingUrls = _filterBySearch(urls, searchQuery);
+
+    // Ignore the tags of links that are not on this screen or don't match
+    // the search.
+    final urlIds = searchMatchingUrls.map((url) => url.id).nonNulls.toSet();
     final eligibleUrlTags = urlTags
         .where((urlTag) => urlIds.contains(urlTag.urlId))
         .toList();
 
-    // Show a chip only for a tag that a link on this screen has.
-    final eligibleTagsIds = eligibleUrlTags
+    // Show a chip only for a tag that a matching link on this screen has.
+    final eligibleTagIds = eligibleUrlTags
         .map((urlTag) => urlTag.tagId)
         .toSet();
     final eligibleTags = tags
-        .where((tag) => eligibleTagsIds.contains(tag.id))
+        .where((tag) => eligibleTagIds.contains(tag.id))
         .toList();
 
     // If the selected chip is gone, go back to "All Items" (null).
@@ -49,42 +54,45 @@ abstract final class LinkFilters {
     final activeTagId = hasSelectedTag ? selectedTagId : null;
 
     return (
-      visibleUrls: _findMatchingUrls(
-        urls,
+      visibleUrls: _filterByTag(
+        searchMatchingUrls,
         eligibleUrlTags,
         tagId: activeTagId,
-        searchQuery: searchQuery,
       ),
       chipTags: eligibleTags,
       selectedTagId: activeTagId,
     );
   }
 
-  /// Returns the links that have the tag [tagId] and match [searchQuery].
-  ///
-  /// A `null` [tagId] allows any tag. The search checks the title and the URL,
+  /// Whether [url] matches [searchQuery] by title or URL, ignoring case.
+  static bool matchesSearch(Url url, String searchQuery) {
+    final searchText = searchQuery.trim().toLowerCase();
+    if (searchText.isEmpty) return true;
+    return url.title.toLowerCase().contains(searchText) ||
+        url.url.toLowerCase().contains(searchText);
+  }
+
+  /// Returns the links in [urls] that match [searchQuery] by title or URL,
   /// ignoring case.
-  static List<Url> _findMatchingUrls(
+  static List<Url> _filterBySearch(List<Url> urls, String searchQuery) {
+    if (searchQuery.trim().isEmpty) return urls;
+    return urls.where((url) => matchesSearch(url, searchQuery)).toList();
+  }
+
+  /// Returns the links in [urls] that have [tagId], or all of [urls] when
+  /// [tagId] is `null`.
+  static List<Url> _filterByTag(
     List<Url> urls,
     List<UrlTag> urlTags, {
     required int? tagId,
-    required String searchQuery,
   }) {
-    final urlIdsWithTag = tagId == null
-        ? null
-        : urlTags
-              .where((urlTag) => urlTag.tagId == tagId)
-              .map((urlTag) => urlTag.urlId)
-              .toSet();
-    final searchText = searchQuery.trim().toLowerCase();
+    if (tagId == null) return urls;
 
-    return urls.where((url) {
-      if (urlIdsWithTag != null && !urlIdsWithTag.contains(url.id)) {
-        return false;
-      }
-      if (searchText.isEmpty) return true;
-      return url.title.toLowerCase().contains(searchText) ||
-          url.url.toLowerCase().contains(searchText);
-    }).toList();
+    final urlIdsWithTag = urlTags
+        .where((urlTag) => urlTag.tagId == tagId)
+        .map((urlTag) => urlTag.urlId)
+        .toSet();
+
+    return urls.where((url) => urlIdsWithTag.contains(url.id)).toList();
   }
 }

@@ -352,10 +352,14 @@ abstract class UrlDao {
     }
 
     final urls = await findUrlsByFolderId(sourceFolderId);
+    final updatedAt = DateTime.now().millisecondsSinceEpoch;
     await updateUrls(
       urls
           .where((url) => !url.trash)
-          .map((url) => url.copyWith(folderId: targetFolderId))
+          .map(
+            (url) =>
+                url.copyWith(folderId: targetFolderId, updatedAt: updatedAt),
+          )
           .toList(),
     );
     // Trashed URLs stay in the folder, so it's kept for restoring them.

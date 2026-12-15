@@ -1,7 +1,7 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:keep_links/common/widgets/delete_icon_button.dart';
+import 'package:keep_links/common/widgets/link_preview_image.dart';
+import 'package:keep_links/core/utils/constants.dart';
 import 'package:keep_links/features/theme/colors.dart';
 import 'package:keep_links/features/trash/bloc/trash_bloc.dart';
 
@@ -19,7 +19,7 @@ class TrashCard extends StatelessWidget {
     required this.onDelete,
   });
 
-  static const double _imageSize = 88;
+  static const double _imageHeight = 64;
   static const double _titleFontSize = 16;
   static const double _smallFontSize = 12;
   static const double _lineHeight = 1.5;
@@ -46,7 +46,7 @@ class TrashCard extends StatelessWidget {
     const cardSpacing = 34.0;
     final contentHeight = textHeight + textSpacing;
     return cardSpacing +
-        (contentHeight > _imageSize ? contentHeight : _imageSize);
+        (contentHeight > _imageHeight ? contentHeight : _imageHeight);
   }
 
   @override
@@ -72,7 +72,7 @@ class TrashCard extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(8),
           child: Row(
             children: [
               _buildImage(),
@@ -88,28 +88,14 @@ class TrashCard extends StatelessWidget {
   }
 
   Widget _buildImage() {
-    final path = imagePath;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: SizedBox.square(
-        dimension: _imageSize,
-        child: path == null
-            ? _buildPlaceholder()
-            : Image.file(
-                File(path),
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    _buildPlaceholder(),
-              ),
-      ),
-    );
-  }
-
-  Widget _buildPlaceholder() {
-    return const ColoredBox(
-      color: Color(0xFFF5EDE8),
-      child: Center(
-        child: Icon(Icons.link_rounded, size: 32, color: Color(0xFFE0D5CE)),
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        height: _imageHeight,
+        child: AspectRatio(
+          aspectRatio: kPreviewImageAspectRatio,
+          child: LinkPreviewImage(imagePath: imagePath),
+        ),
       ),
     );
   }
@@ -162,7 +148,7 @@ class TrashCard extends StatelessWidget {
           ),
           for (final tag in trashedUrl.tags) ...[
             const SizedBox(width: 4),
-            _buildChip(label: '#${tag.tagName}'),
+            _buildChip(label: tag.tagName),
           ],
         ],
       ),

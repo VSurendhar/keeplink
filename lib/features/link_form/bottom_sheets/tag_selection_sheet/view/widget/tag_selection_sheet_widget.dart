@@ -222,15 +222,6 @@ class TagSelectionSheetWidget extends StatelessWidget {
                           color: const Color(0xFF1E1B18),
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      const Text(
-                        'Type name to create on the fly',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                          color: Color(0xFF857B74),
-                        ),
-                      ),
                       if (state.isCreating) ...[
                         const SizedBox(height: 10),
                         Row(
@@ -415,7 +406,7 @@ class TagSelectionSheetWidget extends StatelessWidget {
                     // font, instead of the card overflowing.
                     Flexible(
                       child: Text(
-                        '#${tag.tagName}',
+                        tag.tagName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(

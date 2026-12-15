@@ -1,11 +1,11 @@
 # Pending
 
-Status: what is still missing from Version 1, compared with [roadmap.md](../roadmap.md).
+Status: what is still missing from Version 1, compared with [roadmap.md](../documents/roadmap.md).
 
 ## Not started
 
 1. **Receive links shared from other apps.**
-   - There is no sharing package in `pubspec.yaml`.
+   - There is no sharing package in `../pubspec.yaml`.
    - There is no share (`SEND`) intent filter in `AndroidManifest.xml`.
 2. **Crash analytics.**
    - There is no crash reporting package.

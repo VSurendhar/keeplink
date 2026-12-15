@@ -8,6 +8,7 @@ class UrlSearchBar extends StatelessWidget {
     super.key,
     required this.controller,
     required this.onChanged,
+    this.hintText = 'Search saved links and titles...',
   });
 
   static const Color _mutedColor = Color(0xFF857B74);
@@ -16,6 +17,8 @@ class UrlSearchBar extends StatelessWidget {
 
   /// Called with the new text on every keystroke.
   final ValueChanged<String> onChanged;
+
+  final String hintText;
 
   @override
   Widget build(BuildContext context) {
@@ -46,15 +49,15 @@ class UrlSearchBar extends StatelessWidget {
                 color: KeepLinksColors.headerTitleColor,
               ),
               onChanged: onChanged,
-              decoration: const InputDecoration(
-                hintText: 'Search saved links and titles...',
-                hintStyle: TextStyle(
+              decoration: InputDecoration(
+                hintText: hintText,
+                hintStyle: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w400,
                   color: _mutedColor,
                 ),
                 border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(vertical: 12),
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
               ),
             ),
           ),

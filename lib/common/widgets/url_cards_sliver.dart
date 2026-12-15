@@ -15,7 +15,7 @@ class UrlCardsSliver extends StatelessWidget {
     required this.onTap,
   });
 
-  static const double _spacing = 16;
+  static const double _spacing = 8;
 
   final List<Url> urls;
   final LinkViewMode viewMode;

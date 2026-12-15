@@ -79,16 +79,7 @@ class AppSettingsView extends StatelessWidget {
                       color: KeepLinksColors.headerTitleColor,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Manage your digital library preferences.',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                      color: KeepLinksColors.headerSubTitleColor,
-                    ),
-                  ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 16),
                   _buildEraseDataCard(context),
                   const SizedBox(height: paddingForBottomNavBar),
                 ],

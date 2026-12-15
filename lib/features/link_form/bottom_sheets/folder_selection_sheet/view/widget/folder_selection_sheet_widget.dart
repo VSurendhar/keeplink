@@ -55,8 +55,6 @@ class FolderSelectionSheetWidget extends StatelessWidget {
                     const SheetDragHandle(),
                     const SizedBox(height: 16),
                     _buildHeader(),
-                    const SizedBox(height: 4),
-                    _buildSubtitle(),
                     const SizedBox(height: 16),
                     _buildCreateNewFolderRow(context, state),
                     const SizedBox(height: 12),
@@ -91,17 +89,6 @@ class FolderSelectionSheetWidget extends StatelessWidget {
         fontSize: 20,
         fontWeight: FontWeight.w700,
         color: Color(0xFF1E1B18),
-      ),
-    );
-  }
-
-  Widget _buildSubtitle() {
-    return const Text(
-      'Choose a collection or create a fresh one.',
-      style: TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w400,
-        color: Color(0xFF857B74),
       ),
     );
   }
@@ -154,15 +141,6 @@ class FolderSelectionSheetWidget extends StatelessWidget {
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: const Color(0xFF1E1B18),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      const Text(
-                        'Organize links into a bespoke space',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                          color: Color(0xFF857B74),
                         ),
                       ),
                       if (state.isCreating) ...[
