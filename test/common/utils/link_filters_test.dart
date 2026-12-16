@@ -191,17 +191,20 @@ void main() {
       expect(titleDesc.visibleUrls, [pastaUrl, flutterUrl, dartUrl]);
     });
 
-    test('preserves selected sort order when searching and filtering by tag', () {
-      final result = LinkFilters.filterByTagAndSearch(
-        urls: urls,
-        tags: tags,
-        urlTags: urlTags,
-        selectedTagId: null,
-        searchQuery: 'https://',
-        sortOption: LinkSortOption.titleAscending,
-      );
+    test(
+      'preserves selected sort order when searching and filtering by tag',
+      () {
+        final result = LinkFilters.filterByTagAndSearch(
+          urls: urls,
+          tags: tags,
+          urlTags: urlTags,
+          selectedTagId: null,
+          searchQuery: 'https://',
+          sortOption: LinkSortOption.titleAscending,
+        );
 
-      expect(result.visibleUrls, [dartUrl, flutterUrl, pastaUrl]);
-    });
+        expect(result.visibleUrls, [dartUrl, flutterUrl, pastaUrl]);
+      },
+    );
   });
 }
