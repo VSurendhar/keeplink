@@ -26,7 +26,7 @@ class TrashBloc extends Bloc<TrashEvent, TrashState> {
     // still waiting, so only the last one filters (a debounce).
     on<OnSearchQueryChanged>(_onSearchQueryChanged, transformer: restartable());
     on<OnRestoreClicked>(_onRestoreClicked);
-    on<OnDeleteConfirmed>(_onDeleteConfirmed);
+    on<OnDeleteClicked>(_onDeleteConfirmed);
     on<OnRestoreAllClicked>(_onRestoreAllClicked);
     on<OnDeleteAllConfirmed>(_onDeleteAllConfirmed);
     on<OnActionHandled>(_onActionHandled);
@@ -92,7 +92,7 @@ class TrashBloc extends Bloc<TrashEvent, TrashState> {
   }
 
   Future<void> _onDeleteConfirmed(
-    OnDeleteConfirmed event,
+    OnDeleteClicked event,
     Emitter<TrashState> emit,
   ) {
     return _runOperation(

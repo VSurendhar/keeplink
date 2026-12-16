@@ -110,7 +110,7 @@ class TrashView extends StatelessWidget {
       actions: [
         if (isProcessing)
           Padding(
-            padding: const EdgeInsets.only(right: 4),
+            padding: EdgeInsets.only(right: hasTrashedUrls ? 4 : 16),
             child: Center(
               child: SizedBox.square(
                 dimension: 20,
@@ -267,15 +267,15 @@ class TrashView extends StatelessWidget {
                         ? null
                         : previewImageStorage.filePathFor(previewImageName),
                     onRestore: () {
-                      if (urlId == null) return;
+                      if (urlId == null || state.isProcessing) return;
                       context.read<TrashBloc>().add(
                         OnRestoreClicked(urlId: urlId),
                       );
                     },
                     onDelete: () {
-                      if (urlId == null) return;
+                      if (urlId == null || state.isProcessing) return;
                       context.read<TrashBloc>().add(
-                        OnDeleteConfirmed(urlId: urlId),
+                        OnDeleteClicked(urlId: urlId),
                       );
                     },
                   ),

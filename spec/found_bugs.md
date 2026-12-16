@@ -8,6 +8,5 @@
 - [x] Place Holder Image is different in Trash and Home Page
 - [x] Trash page not responding to the Aspect Ratio
 - [x] more padding in each item and more gap between the items
-- [ ] Bulk Selection Delete and Restore in Folder page and Trash page and show url page and home page.
-- [ ] Menu with Delete All , Restore All Options in Trash Page
+- [x] Menu with Delete All , Restore All Options in Trash Page
 - [x] back icon trace in trash page
