@@ -27,7 +27,6 @@ class TrashBloc extends Bloc<TrashEvent, TrashState> {
     on<OnSearchQueryChanged>(_onSearchQueryChanged, transformer: restartable());
     on<OnRestoreClicked>(_onRestoreClicked);
     on<OnDeleteConfirmed>(_onDeleteConfirmed);
-    on<OnEmptyTrashConfirmed>(_onEmptyTrashConfirmed);
     on<OnActionHandled>(_onActionHandled);
   }
 
@@ -106,19 +105,6 @@ class TrashBloc extends Bloc<TrashEvent, TrashState> {
       successMessage: 'Link Deleted',
       logMessage: 'Failed to delete URL ${event.urlId}',
       failureMessageOf: (_) => 'Error While Deleting Link',
-    );
-  }
-
-  Future<void> _onEmptyTrashConfirmed(
-    OnEmptyTrashConfirmed event,
-    Emitter<TrashState> emit,
-  ) {
-    return _runOperation(
-      emit,
-      operation: urlStore.emptyTrash,
-      successMessage: 'Trash Emptied',
-      logMessage: 'Failed to empty the trash',
-      failureMessageOf: (_) => 'Error While Emptying Trash',
     );
   }
 

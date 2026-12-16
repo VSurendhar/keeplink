@@ -14,7 +14,7 @@ import 'package:keep_links/features/trash/view/widgets/trash_confirmation_dialog
 import 'package:keep_links/utils/utils.dart';
 
 /// Lists the trashed links, most recently trashed first. Each one can be
-/// restored or permanently deleted, and the whole trash can be emptied.
+/// restored or permanently deleted.
 class TrashPage extends StatelessWidget {
   const TrashPage({super.key});
 
@@ -55,7 +55,7 @@ class TrashView extends StatelessWidget {
       builder: (context, state) {
         return Scaffold(
           backgroundColor: KeepLinksTheme.secondaryLight,
-          appBar: _buildAppBar(context, state),
+          appBar: _buildAppBar(context),
           body: SafeArea(
             top: false,
             child: switch (state) {
@@ -77,10 +77,7 @@ class TrashView extends StatelessWidget {
   static TrashAction? _actionOf(TrashState state) =>
       state is TrashSuccessState ? state.action : null;
 
-  PreferredSizeWidget _buildAppBar(BuildContext context, TrashState state) {
-    final hasTrashedUrls =
-        state is TrashSuccessState && state.hasAnyTrashedUrls;
-
+  PreferredSizeWidget _buildAppBar(BuildContext context) {
     return AppBar(
       backgroundColor: KeepLinksTheme.secondaryLight,
       elevation: 0,
@@ -106,21 +103,6 @@ class TrashView extends StatelessWidget {
           color: KeepLinksColors.headerTitleColor,
         ),
       ),
-      actions: [
-        if (hasTrashedUrls)
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: IconButton(
-              tooltip: 'Empty Trash',
-              icon: Icon(
-                Icons.delete_sweep_outlined,
-                size: 24,
-                color: KeepLinksColors.appBarTitleColor,
-              ),
-              onPressed: () => _showEmptyTrashConfirmation(context),
-            ),
-          ),
-      ],
     );
   }
 
@@ -244,21 +226,6 @@ class TrashView extends StatelessWidget {
         confirmLabel: 'Delete',
         onConfirm: () {
           context.read<TrashBloc>().add(OnDeleteConfirmed(urlId: urlId));
-        },
-      ),
-    );
-  }
-
-  void _showEmptyTrashConfirmation(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (_) => TrashConfirmationDialog(
-        title: 'Empty Trash',
-        message:
-            'Delete everything in the trash permanently? This action cannot be undone.',
-        confirmLabel: 'Empty',
-        onConfirm: () {
-          context.read<TrashBloc>().add(const OnEmptyTrashConfirmed());
         },
       ),
     );

@@ -49,11 +49,6 @@ final class OnDeleteConfirmed extends TrashEvent {
   }
 }
 
-/// Triggered when the user confirms emptying the trash.
-final class OnEmptyTrashConfirmed extends TrashEvent {
-  const OnEmptyTrashConfirmed();
-}
-
 /// Triggered when a one-shot UI action has been consumed by the view.
 final class OnActionHandled extends TrashEvent {
   const OnActionHandled();
