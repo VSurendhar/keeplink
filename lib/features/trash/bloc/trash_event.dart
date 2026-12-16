@@ -35,8 +35,8 @@ final class OnRestoreClicked extends TrashEvent {
 
 /// Triggered when the user confirms permanently deleting the trashed URL
 /// [urlId].
-final class OnDeleteConfirmed extends TrashEvent {
-  const OnDeleteConfirmed({required this.urlId});
+final class OnDeleteClicked extends TrashEvent {
+  const OnDeleteClicked({required this.urlId});
 
   final int urlId;
 
@@ -49,9 +49,14 @@ final class OnDeleteConfirmed extends TrashEvent {
   }
 }
 
-/// Triggered when the user confirms emptying the trash.
-final class OnEmptyTrashConfirmed extends TrashEvent {
-  const OnEmptyTrashConfirmed();
+/// Triggered when the user taps Restore All in the trash menu.
+final class OnRestoreAllClicked extends TrashEvent {
+  const OnRestoreAllClicked();
+}
+
+/// Triggered when the user confirms permanently deleting all trashed URLs.
+final class OnDeleteAllConfirmed extends TrashEvent {
+  const OnDeleteAllConfirmed();
 }
 
 /// Triggered when a one-shot UI action has been consumed by the view.

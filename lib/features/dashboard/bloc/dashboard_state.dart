@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:keep_links/common/models/link_sort_option.dart';
 import 'package:keep_links/common/models/link_view_mode.dart';
 import 'package:keep_links/core/data/database/entity/tag.dart';
 import 'package:keep_links/core/data/database/entity/url.dart';
@@ -25,6 +26,7 @@ final class DashboardSuccessState extends DashboardState {
   const DashboardSuccessState({
     this.selectedTagId,
     this.viewMode = LinkViewMode.thumbnail,
+    this.sortOption = LinkSortOption.lastUpdatedNewest,
     this.urls = const [],
     this.tags = const [],
   });
@@ -35,6 +37,9 @@ final class DashboardSuccessState extends DashboardState {
   /// The selected view. Every app start opens in the thumbnail view.
   final LinkViewMode viewMode;
 
+  /// How [urls] are ordered.
+  final LinkSortOption sortOption;
+
   /// The links to show.
   final List<Url> urls;
 
@@ -42,12 +47,13 @@ final class DashboardSuccessState extends DashboardState {
   final List<Tag> tags;
 
   @override
-  List<Object?> get props => [selectedTagId, viewMode, urls, tags];
+  List<Object?> get props => [selectedTagId, viewMode, sortOption, urls, tags];
 
   DashboardSuccessState copyWith({
     int? selectedTagId,
     bool clearSelectedTag = false,
     LinkViewMode? viewMode,
+    LinkSortOption? sortOption,
     List<Url>? urls,
     List<Tag>? tags,
   }) {
@@ -56,6 +62,7 @@ final class DashboardSuccessState extends DashboardState {
           ? null
           : (selectedTagId ?? this.selectedTagId),
       viewMode: viewMode ?? this.viewMode,
+      sortOption: sortOption ?? this.sortOption,
       urls: urls ?? this.urls,
       tags: tags ?? this.tags,
     );
@@ -63,6 +70,6 @@ final class DashboardSuccessState extends DashboardState {
 
   @override
   String toString() {
-    return 'DashboardSuccessState{selectedTagId: $selectedTagId, viewMode: $viewMode, urls: $urls, tags: $tags}';
+    return 'DashboardSuccessState{selectedTagId: $selectedTagId, viewMode: $viewMode, sortOption: $sortOption, urls: $urls, tags: $tags}';
   }
 }

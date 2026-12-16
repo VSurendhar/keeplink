@@ -26,8 +26,9 @@ class TrashBloc extends Bloc<TrashEvent, TrashState> {
     // still waiting, so only the last one filters (a debounce).
     on<OnSearchQueryChanged>(_onSearchQueryChanged, transformer: restartable());
     on<OnRestoreClicked>(_onRestoreClicked);
-    on<OnDeleteConfirmed>(_onDeleteConfirmed);
-    on<OnEmptyTrashConfirmed>(_onEmptyTrashConfirmed);
+    on<OnDeleteClicked>(_onDeleteConfirmed);
+    on<OnRestoreAllClicked>(_onRestoreAllClicked);
+    on<OnDeleteAllConfirmed>(_onDeleteAllConfirmed);
     on<OnActionHandled>(_onActionHandled);
   }
 
@@ -86,18 +87,12 @@ class TrashBloc extends Bloc<TrashEvent, TrashState> {
       operation: () => urlStore.restoreUrl(event.urlId),
       successMessage: 'Link Restored',
       logMessage: 'Failed to restore URL ${event.urlId}',
-      failureMessageOf: (e) => switch (e) {
-        DuplicateUrlException() => 'Duplicate link found',
-        DuplicateTitleException() => 'Duplicate title found',
-        FolderNotFoundException() => 'Folder does not exist',
-        TagNotFoundException() => 'Tag does not exist',
-        _ => 'Error While Restoring Link',
-      },
+      failureMessageOf: _restoreFailureMessage,
     );
   }
 
   Future<void> _onDeleteConfirmed(
-    OnDeleteConfirmed event,
+    OnDeleteClicked event,
     Emitter<TrashState> emit,
   ) {
     return _runOperation(
@@ -109,8 +104,54 @@ class TrashBloc extends Bloc<TrashEvent, TrashState> {
     );
   }
 
-  Future<void> _onEmptyTrashConfirmed(
-    OnEmptyTrashConfirmed event,
+  Future<void> _onRestoreAllClicked(
+    OnRestoreAllClicked event,
+    Emitter<TrashState> emit,
+  ) async {
+    final current = state;
+    if (current is! TrashSuccessState || current.isProcessing) return;
+
+    final urlIds = (_allTrashedUrls ?? const <TrashedUrl>[])
+        .map((trashedUrl) => trashedUrl.url.id)
+        .nonNulls
+        .toList();
+    if (urlIds.isEmpty) return;
+
+    emit(current.copyWith(isProcessing: true));
+    var restoredCount = 0;
+    final failureMessages = <String>{};
+
+    for (final urlId in urlIds) {
+      try {
+        await urlStore.restoreUrl(urlId);
+        restoredCount++;
+      } catch (e, st) {
+        logError('Failed to restore URL $urlId', e, stackTrace: st);
+        failureMessages.add(_restoreFailureMessage(e));
+      }
+    }
+
+    final failedCount = urlIds.length - restoredCount;
+    final String message;
+    if (failedCount == 0) {
+      message = 'All Links Restored';
+    } else if (restoredCount == 0) {
+      message = failureMessages.length == 1
+          ? failureMessages.first
+          : 'Error While Restoring Links';
+    } else {
+      final linkWord = restoredCount == 1 ? 'link' : 'links';
+      message = 'Restored $restoredCount $linkWord; $failedCount failed';
+    }
+
+    final latest = state;
+    if (latest is TrashSuccessState) {
+      emit(latest.copyWith(isProcessing: false, action: ShowToast(message)));
+    }
+  }
+
+  Future<void> _onDeleteAllConfirmed(
+    OnDeleteAllConfirmed event,
     Emitter<TrashState> emit,
   ) {
     return _runOperation(
@@ -121,6 +162,14 @@ class TrashBloc extends Bloc<TrashEvent, TrashState> {
       failureMessageOf: (_) => 'Error While Emptying Trash',
     );
   }
+
+  String _restoreFailureMessage(Object error) => switch (error) {
+    DuplicateUrlException() => 'Duplicate link found',
+    DuplicateTitleException() => 'Duplicate title found',
+    FolderNotFoundException() => 'Folder does not exist',
+    TagNotFoundException() => 'Tag does not exist',
+    _ => 'Error While Restoring Link',
+  };
 
   /// Runs [operation] while [TrashSuccessState.isProcessing] is set, then shows
   /// [successMessage], or logs the error with [logMessage] and shows the
@@ -259,3 +308,6 @@ class TrashedUrl {
     return 'TrashedUrl{url: $url, folder: $folder, tags: $tags}';
   }
 }
+
+/// Actions available from the trash page overflow menu.
+enum TrashMenuAction { restoreAll, deleteAll }
