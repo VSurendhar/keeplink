@@ -11,6 +11,7 @@ import 'package:keep_links/features/dashboard/bloc/dashboard_state.dart';
 import 'package:keep_links/common/widgets/url_cards_sliver.dart';
 import 'package:keep_links/common/widgets/url_search_bar.dart';
 import 'package:keep_links/common/widgets/tag_filter_chips.dart';
+import 'package:keep_links/common/widgets/link_sort_button.dart';
 import 'package:keep_links/common/widgets/view_mode_toggle.dart';
 import 'package:keep_links/features/home/constants/constants.dart';
 import 'package:keep_links/features/theme/colors.dart';
@@ -211,7 +212,13 @@ class DashboardView extends StatelessWidget {
                 onSelected: (tagId) => bloc.add(OnTagClicked(tagId)),
               ),
             ),
-            const SizedBox(width: _spacing),
+            const SizedBox(width: 12),
+            LinkSortButton(
+              sortOption: state.sortOption,
+              onChanged: (sortOption) =>
+                  bloc.add(OnSortOptionChanged(sortOption)),
+            ),
+            const SizedBox(width: 8),
             ViewModeToggle(
               viewMode: state.viewMode,
               onChanged: (viewMode) => bloc.add(OnViewModeChanged(viewMode)),

@@ -26,6 +26,7 @@ class ShowUrlBloc extends Bloc<ShowUrlEvent, ShowUrlState> {
     on<OnSearchQueryChanged>(_onSearchQueryChanged, transformer: restartable());
     on<OnTagClicked>(_onTagClicked);
     on<OnViewModeChanged>(_onViewModeChanged);
+    on<OnSortOptionChanged>(_onSortOptionChanged);
   }
 
   /// How long the search waits after the last keystroke before filtering.
@@ -131,6 +132,19 @@ class ShowUrlBloc extends Bloc<ShowUrlEvent, ShowUrlState> {
     emit(state.copyWith(viewMode: event.viewMode));
   }
 
+  /// Changes the sort order and re-resolves the visible links in that order.
+  ///
+  /// Ignored while loading or on error, where the sort icon isn't shown.
+  void _onSortOptionChanged(
+    OnSortOptionChanged event,
+    Emitter<ShowUrlState> emit,
+  ) {
+    final state = this.state;
+    if (state is! ShowUrlSuccessState) return;
+    emit(state.copyWith(sortOption: event.sortOption));
+    emit(_resolveState());
+  }
+
   @override
   Future<void> close() {
     searchController.dispose();
@@ -168,6 +182,7 @@ class ShowUrlBloc extends Bloc<ShowUrlEvent, ShowUrlState> {
       urlTags: urlTags,
       selectedTagId: current.selectedTagId,
       searchQuery: searchController.text,
+      sortOption: current.sortOption,
     );
 
     return current.copyWith(

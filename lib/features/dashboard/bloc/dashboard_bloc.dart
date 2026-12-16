@@ -29,6 +29,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     on<OnSearchQueryChanged>(_onSearchQueryChanged, transformer: restartable());
     on<OnTagClicked>(_onTagClicked);
     on<OnViewModeChanged>(_onViewModeChanged);
+    on<OnSortOptionChanged>(_onSortOptionChanged);
 
     // This BLoC outlives a mock/real switch in Developer Options (the home
     // tabs stay alive in an IndexedStack), so it loads again from the new
@@ -159,6 +160,19 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     emit(current.copyWith(viewMode: event.viewMode));
   }
 
+  /// Changes the sort order and re-resolves the visible links in that order.
+  ///
+  /// Ignored while loading or on error, where the sort icon isn't shown.
+  void _onSortOptionChanged(
+    OnSortOptionChanged event,
+    Emitter<DashboardState> emit,
+  ) {
+    final current = state;
+    if (current is! DashboardSuccessState) return;
+    emit(current.copyWith(sortOption: event.sortOption));
+    emit(_resolveState());
+  }
+
   /// Whether [urls] has a link that isn't in [previousUrls] exactly as it is:
   /// a new link, or one with any field changed. `Url` compares every field,
   /// so both cases are one check. A link that was only removed, e.g. moved to
@@ -219,6 +233,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       urlTags: urlTags,
       selectedTagId: current.selectedTagId,
       searchQuery: searchController.text,
+      sortOption: current.sortOption,
     );
 
     return current.copyWith(
