@@ -2,20 +2,18 @@ import 'package:flutter/material.dart';
 
 /// A dialog asking the user to confirm a permanent deletion in the trash.
 ///
-/// Cancel closes it; [confirmLabel] closes it and calls [onConfirm].
+/// Cancel pops `false`; [confirmLabel] pops `true`.
 class TrashConfirmationDialog extends StatelessWidget {
   const TrashConfirmationDialog({
     super.key,
     required this.title,
     required this.message,
     required this.confirmLabel,
-    required this.onConfirm,
   });
 
   final String title;
   final String message;
   final String confirmLabel;
-  final VoidCallback onConfirm;
 
   static const Color _dangerActionColor = Color(0xFFC83838);
 
@@ -48,7 +46,7 @@ class TrashConfirmationDialog extends StatelessWidget {
               children: [
                 const Spacer(),
                 TextButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () => Navigator.pop(context, false),
                   child: const Text(
                     'Cancel',
                     style: TextStyle(color: Color(0xFF857B74)),
@@ -64,10 +62,7 @@ class TrashConfirmationDialog extends StatelessWidget {
                     ),
                     elevation: 0,
                   ),
-                  onPressed: () {
-                    Navigator.pop(context);
-                    onConfirm();
-                  },
+                  onPressed: () => Navigator.pop(context, true),
                   child: Text(confirmLabel),
                 ),
               ],
