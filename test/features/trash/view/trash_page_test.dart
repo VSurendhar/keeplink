@@ -12,6 +12,7 @@ import 'package:keep_links/features/logger/logger.dart';
 import 'package:keep_links/features/trash/bloc/trash_bloc.dart';
 import 'package:keep_links/features/trash/bloc/trash_event.dart';
 import 'package:keep_links/features/trash/bloc/trash_state.dart';
+import 'package:keep_links/features/trash/dialog/trash_confirmation_dialog.dart';
 import 'package:keep_links/features/trash/view/trash_page.dart';
 
 class _FakePreviewImageStorage extends PreviewImageStorage {
@@ -373,5 +374,45 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     unawaited(bloc.close());
     await tester.pump();
+  });
+
+  testWidgets('TrashConfirmationDialog returns false when tapped outside', (
+    tester,
+  ) async {
+    bool? result;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async {
+                result = await showDialog<bool>(
+                  context: context,
+                  builder: (_) => const TrashConfirmationDialog(
+                    title: 'Delete All Links',
+                    message: 'Confirm?',
+                    confirmLabel: 'Delete All',
+                  ),
+                );
+              },
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Delete All Links'), findsOneWidget);
+
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Delete All Links'), findsNothing);
+    expect(result, isFalse);
   });
 }
