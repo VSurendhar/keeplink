@@ -9,8 +9,8 @@ import 'package:keep_links/features/theme/theme.dart';
 import 'package:keep_links/features/trash/bloc/trash_bloc.dart';
 import 'package:keep_links/features/trash/bloc/trash_event.dart';
 import 'package:keep_links/features/trash/bloc/trash_state.dart';
+import 'package:keep_links/features/trash/dialog/show_delete_all_links_dialog.dart';
 import 'package:keep_links/features/trash/view/widgets/trash_card.dart';
-import 'package:keep_links/features/trash/view/widgets/trash_confirmation_dialog.dart';
 import 'package:keep_links/utils/utils.dart';
 
 /// Lists the trashed links, most recently trashed first. Each one can be
@@ -55,7 +55,7 @@ class TrashView extends StatelessWidget {
       builder: (context, state) {
         return Scaffold(
           backgroundColor: KeepLinksTheme.secondaryLight,
-          appBar: _buildAppBar(context),
+          appBar: _buildAppBar(context, state),
           body: SafeArea(
             top: false,
             child: switch (state) {
@@ -77,7 +77,11 @@ class TrashView extends StatelessWidget {
   static TrashAction? _actionOf(TrashState state) =>
       state is TrashSuccessState ? state.action : null;
 
-  PreferredSizeWidget _buildAppBar(BuildContext context) {
+  PreferredSizeWidget _buildAppBar(BuildContext context, TrashState state) {
+    final hasTrashedUrls =
+        state is TrashSuccessState && state.hasAnyTrashedUrls;
+    final isProcessing = state is TrashSuccessState && state.isProcessing;
+
     return AppBar(
       backgroundColor: KeepLinksTheme.secondaryLight,
       elevation: 0,
@@ -103,6 +107,99 @@ class TrashView extends StatelessWidget {
           color: KeepLinksColors.headerTitleColor,
         ),
       ),
+      actions: [
+        if (isProcessing)
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: Center(
+              child: SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: KeepLinksColors.appBarTitleColor,
+                ),
+              ),
+            ),
+          ),
+        if (hasTrashedUrls)
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: PopupMenuButton<TrashMenuAction>(
+              tooltip: 'More options',
+              enabled: !isProcessing,
+              color: Colors.white,
+              elevation: 0,
+              shadowColor: Colors.transparent,
+              surfaceTintColor: Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: const BorderSide(color: Color(0xFFF5E1D3)),
+              ),
+              offset: const Offset(0, 40),
+              style: const ButtonStyle(
+                splashFactory: NoSplash.splashFactory,
+                overlayColor: WidgetStatePropertyAll(Colors.transparent),
+              ),
+              icon: Icon(
+                Icons.more_vert_rounded,
+                size: 24,
+                color: KeepLinksColors.appBarTitleColor,
+              ),
+              onSelected: (action) {
+                switch (action) {
+                  case TrashMenuAction.restoreAll:
+                    context.read<TrashBloc>().add(const OnRestoreAllClicked());
+                  case TrashMenuAction.deleteAll:
+                    _showDeleteAllConfirmation(context);
+                }
+              },
+              itemBuilder: (context) => [
+                PopupMenuItem<TrashMenuAction>(
+                  value: TrashMenuAction.restoreAll,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.restore_rounded,
+                        size: 20,
+                        color: KeepLinksColors.appBarTitleColor,
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        'Restore All',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: KeepLinksColors.headerTitleColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem<TrashMenuAction>(
+                  value: TrashMenuAction.deleteAll,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.delete_forever_outlined,
+                        size: 20,
+                        color: Color(0xFFC83838),
+                      ),
+                      SizedBox(width: 12),
+                      Text(
+                        'Delete All',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFFC83838),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 
@@ -149,7 +246,7 @@ class TrashView extends StatelessWidget {
         if (trashedUrls.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
-            child: _buildEmptyMessage(context),
+            child: _buildEmptyMessage(context, state),
           )
         else
           SliverPadding(
@@ -177,7 +274,9 @@ class TrashView extends StatelessWidget {
                     },
                     onDelete: () {
                       if (urlId == null) return;
-                      _showDeleteConfirmation(context, urlId);
+                      context.read<TrashBloc>().add(
+                        OnDeleteConfirmed(urlId: urlId),
+                      );
                     },
                   ),
                 );
@@ -201,13 +300,15 @@ class TrashView extends StatelessWidget {
     );
   }
 
-  Widget _buildEmptyMessage(BuildContext context) {
+  Widget _buildEmptyMessage(BuildContext context, TrashSuccessState state) {
     final searchText = context.read<TrashBloc>().searchController.text;
     final hasSearch = searchText.trim().isNotEmpty;
 
     return Center(
       child: Text(
-        hasSearch ? 'No links found' : 'Trash is empty',
+        state.hasAnyTrashedUrls && hasSearch
+            ? 'No links found'
+            : 'Trash is empty',
         style: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w400,
@@ -217,17 +318,10 @@ class TrashView extends StatelessWidget {
     );
   }
 
-  void _showDeleteConfirmation(BuildContext context, int urlId) {
-    showDialog<void>(
-      context: context,
-      builder: (_) => TrashConfirmationDialog(
-        title: 'Delete Link',
-        message: 'Delete this link permanently? This action cannot be undone.',
-        confirmLabel: 'Delete',
-        onConfirm: () {
-          context.read<TrashBloc>().add(OnDeleteConfirmed(urlId: urlId));
-        },
-      ),
-    );
+  Future<void> _showDeleteAllConfirmation(BuildContext context) async {
+    final confirmed = await showDeleteAllLinksDialog(context);
+    if (confirmed && context.mounted) {
+      context.read<TrashBloc>().add(const OnDeleteAllConfirmed());
+    }
   }
 }
