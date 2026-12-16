@@ -140,9 +140,7 @@ void main() {
       await tester.runAsync(
         () => bloc.stream.firstWhere(
           (s) =>
-              s is TrashSuccessState &&
-              !s.hasAnyTrashedUrls &&
-              !s.isProcessing,
+              s is TrashSuccessState && !s.hasAnyTrashedUrls && !s.isProcessing,
         ),
       );
       await tester.pump();
@@ -150,7 +148,8 @@ void main() {
 
       expect(
         await tester.runAsync(
-          () => store.findTrashedUrls().first.timeout(const Duration(seconds: 2)),
+          () =>
+              store.findTrashedUrls().first.timeout(const Duration(seconds: 2)),
         ),
         isEmpty,
       );
