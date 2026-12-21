@@ -40,7 +40,6 @@ void main() {
           folderId: folderId,
           createdAt: 1000,
           updatedAt: 3000,
-          isFavorite: false,
         ),
         tagIds: [devTagId],
       );
@@ -53,7 +52,6 @@ void main() {
           folderId: folderId,
           createdAt: 3000,
           updatedAt: 1000,
-          isFavorite: false,
         ),
         tagIds: [devTagId],
       );
@@ -66,7 +64,6 @@ void main() {
           folderId: folderId,
           createdAt: 2000,
           updatedAt: 2000,
-          isFavorite: false,
         ),
       );
 

@@ -283,13 +283,12 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
             folderId: folderId,
             createdAt: now,
             updatedAt: now,
-            isFavorite: false,
             previewImageName: state.previewImageName,
           ),
           tagIds: tagIds,
         );
       } else {
-        // The store sets updatedAt and keeps createdAt, isFavorite and trash.
+        // The store sets updatedAt and keeps createdAt and trash.
         await urlStore.updateUrl(
           url: link.copyWith(
             url: state.urlString.trim(),

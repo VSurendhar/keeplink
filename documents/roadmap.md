@@ -35,7 +35,7 @@ Version 1 covers only the basic CRUD operations on links.
 - Crawling the URL for metadata: no preview image, meta title or meta description.
 - AI-based operations of any kind.
 - Receiving shared links on iOS.
-- Favourite links. The `is_favorite` column is removed in Version 2.
+- Favourite links.
 - Settings other than Erase All Data:
   - Theme switching or skin changes.
   - Language selection (localization).
@@ -52,7 +52,6 @@ Version 1 covers only the basic CRUD operations on links.
 - **Trash retention**: links are deleted from the trash automatically.
 - **Startup sweep**: deletes preview images that no link uses. See [startup_sweep.md](../spec/startup_sweep.md).
 - **Notifications.** Details to be decided.
-- **Remove the `is_favorite` column** from the database.
 
 ### Not Included
 

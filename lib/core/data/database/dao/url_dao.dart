@@ -248,7 +248,6 @@ abstract class UrlDao {
     await updateUrls([
       url.copyWith(
         createdAt: savedUrl.createdAt,
-        isFavorite: savedUrl.isFavorite,
         trash: false,
         updatedAt: DateTime.now().millisecondsSinceEpoch,
       ),

@@ -345,7 +345,6 @@ class MockUrlStore implements UrlStore {
 
     _urls[_urls.indexOf(savedUrl)] = url.copyWith(
       createdAt: savedUrl.createdAt,
-      isFavorite: savedUrl.isFavorite,
       trash: false,
       updatedAt: DateTime.now().millisecondsSinceEpoch,
     );

@@ -36,7 +36,6 @@ void main() {
             folderId: folderId,
             createdAt: 1000,
             updatedAt: 1000,
-            isFavorite: false,
             trash: true,
           ),
         );
@@ -49,7 +48,6 @@ void main() {
             folderId: folderId,
             createdAt: 2000,
             updatedAt: 2000,
-            isFavorite: false,
             trash: true,
           ),
         );
@@ -122,7 +120,6 @@ void main() {
           folderId: folderId,
           createdAt: 1000,
           updatedAt: 1000,
-          isFavorite: false,
           trash: true,
         ),
         tagIds: [tagId],
@@ -136,7 +133,6 @@ void main() {
           folderId: folderId,
           createdAt: 2000,
           updatedAt: 2000,
-          isFavorite: false,
           trash: true,
         ),
       );
@@ -186,7 +182,6 @@ void main() {
             folderId: folderId,
             createdAt: 1000,
             updatedAt: 1000,
-            isFavorite: false,
           ),
         );
         await store.createUrl(
@@ -198,7 +193,6 @@ void main() {
             folderId: folderId,
             createdAt: 2000,
             updatedAt: 2000,
-            isFavorite: false,
             trash: true,
           ),
         );
@@ -211,7 +205,6 @@ void main() {
             folderId: folderId,
             createdAt: 3000,
             updatedAt: 3000,
-            isFavorite: false,
             trash: true,
           ),
         );
@@ -267,7 +260,6 @@ void main() {
             folderId: defaultFolderId,
             createdAt: 1000,
             updatedAt: 1000,
-            isFavorite: false,
           ),
         );
         await store.createUrl(
@@ -279,7 +271,6 @@ void main() {
             folderId: trashedFolderId,
             createdAt: 2000,
             updatedAt: 2000,
-            isFavorite: false,
             trash: true,
           ),
         );
@@ -292,7 +283,6 @@ void main() {
             folderId: defaultFolderId,
             createdAt: 3000,
             updatedAt: 3000,
-            isFavorite: false,
             trash: true,
           ),
         );

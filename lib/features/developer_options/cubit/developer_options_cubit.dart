@@ -128,7 +128,6 @@ class DeveloperOptionsCubit extends Cubit<DeveloperOptionsState> {
             folderId: folderId,
             createdAt: createdAt,
             updatedAt: createdAt,
-            isFavorite: false,
             trash: random.nextBool(),
           ),
           // Between 0 and 3 tags per link.
@@ -203,7 +202,7 @@ class DeveloperOptionsCubit extends Cubit<DeveloperOptionsState> {
         debugPrint(
           'id=${u.id}, title=${u.title}, url=${u.url}, '
           'folderId=${u.folderId} (${folder?.folderName}), '
-          'isFavorite=${u.isFavorite}, createdAt=${u.createdAt}, trash=${u.trash}',
+          'createdAt=${u.createdAt}, trash=${u.trash}',
         );
       }
 
