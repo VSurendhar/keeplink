@@ -11,10 +11,12 @@ Version 1 covers only the basic CRUD operations on links.
   - The link is saved into a folder.
   - The link can have tags, or no tags.
   - New folders and tags can be created while saving a link.
-- **Receive links shared from other apps**: a link shared to the app from another app opens the create-link flow.
+- **Receive links shared from other apps** (Android only): a link shared to the app from another app opens the create-link flow.
 - **Read links**:
   - The home screen shows the saved links. The user can search them by title and URL, and tap a tag to show only its links. See [home.md](../spec/home.md).
-  - The folder screen shows all folders. Tapping a folder opens a screen with the links saved in it.
+  - The folder screen shows all folders. Tapping a folder opens a screen with the links saved in it. The user can search them by title and URL, and tap a tag to show only its links.
+- **Search the trash**: the user can search the links in the trash.
+- **Sort links**: on the home screen and a folder's links screen, by last updated (newest or oldest), newest created, or title (A–Z or Z–A).
 - **Update a link**: edit a saved link.
 - **Delete a link**: a deleted link moves to the trash folder.
 - **Trash folder**: the user opens it to restore links, delete a link permanently, or empty the trash. Nothing is deleted automatically.
@@ -32,11 +34,27 @@ Version 1 covers only the basic CRUD operations on links.
 
 - Crawling the URL for metadata: no preview image, meta title or meta description.
 - AI-based operations of any kind.
-- Sorting of any kind, including on the home and folder screens, and by tags or link IDs.
-- Searching or filtering links anywhere other than the home screen, and filtering by anything other than a tag.
-- Favourite links. The `is_favorite` column stays in the database for future versions.
+- Receiving shared links on iOS.
+- Favourite links. The `is_favorite` column is removed in Version 2.
 - Settings other than Erase All Data:
   - Theme switching or skin changes.
   - Language selection (localization).
   - Data backup (export and import).
   - Trash retention (automatic deletion from the trash).
+
+## Version 2
+
+### Included
+
+- **Fetch link metadata**: the app crawls the URL for its meta title and meta description, and pre-fills them when a link is created.
+- **Description**: add a description field to the UI, which Version 1 doesn't have.
+- **Data backup**: export and import.
+- **Trash retention**: links are deleted from the trash automatically.
+- **Startup sweep**: deletes preview images that no link uses. See [startup_sweep.md](../spec/startup_sweep.md).
+- **Notifications.** Details to be decided.
+- **Remove the `is_favorite` column** from the database.
+
+### Not Included
+
+- Language selection (localization).
+- Theme switching or skin changes.

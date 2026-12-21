@@ -4,16 +4,13 @@ Status: what is still missing from Version 1, compared with [roadmap.md](../docu
 
 ## Not started
 
-1. **Receive links shared from other apps.**
-   - There is no sharing package in `../pubspec.yaml`.
-   - There is no share (`SEND`) intent filter in `AndroidManifest.xml`.
-2. **Crash analytics.**
+1. **Crash analytics.**
    - There is no crash reporting package.
    - `firebase_analytics.dart` has only empty methods.
 
 ## Partly done
 
-3. **Mixpanel analytics.**
+2. **Mixpanel analytics.**
    - Mixpanel is set up and starts with the app.
    - No events are tracked in any screen. Only the test button in Developer Options sends one.
    - Add a `trackXxxEvent()` method in `AppAnalytics` for each event. Don't call `trackEvent` with raw event names from the screens.
@@ -32,3 +29,5 @@ Status: what is still missing from Version 1, compared with [roadmap.md](../docu
 - The trash page. See [trash.md](trash.md).
 - Settings: only **Erase All Data**. The Theme, Language and Data backup cards are removed from the page.
 - Developer Options and logging.
+- Receiving links shared from other apps, on Android. iOS is not in Version 1.
+- Sorting links on Home and a folder's links screen, and searching the trash.
