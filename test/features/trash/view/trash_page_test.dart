@@ -84,7 +84,6 @@ void main() {
           folderId: folderId,
           createdAt: 1000,
           updatedAt: 1000,
-          isFavorite: false,
           trash: true,
         ),
       );
@@ -97,7 +96,6 @@ void main() {
           folderId: folderId,
           createdAt: 2000,
           updatedAt: 2000,
-          isFavorite: false,
           trash: true,
         ),
       );
@@ -193,7 +191,6 @@ void main() {
         folderId: folderId,
         createdAt: 1000,
         updatedAt: 1000,
-        isFavorite: false,
         trash: true,
       ),
     );
@@ -266,7 +263,6 @@ void main() {
           folderId: folderId,
           createdAt: 1000,
           updatedAt: 1000,
-          isFavorite: false,
           trash: true,
         ),
       );
@@ -340,7 +336,6 @@ void main() {
         folderId: folderId,
         createdAt: 1000,
         updatedAt: 1000,
-        isFavorite: false,
         trash: true,
       ),
     );
@@ -445,7 +440,6 @@ void main() {
           folderId: folderId,
           createdAt: 1000,
           updatedAt: 1000,
-          isFavorite: false,
           trash: true,
         ),
       );
@@ -511,7 +505,6 @@ void main() {
           folderId: folderId,
           createdAt: 1000,
           updatedAt: 1000,
-          isFavorite: false,
           trash: true,
         ),
       );
@@ -577,7 +570,6 @@ void main() {
           folderId: folderId,
           createdAt: 1000,
           updatedAt: 1000,
-          isFavorite: false,
           trash: true,
         ),
       );

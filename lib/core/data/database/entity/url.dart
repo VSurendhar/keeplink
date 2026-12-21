@@ -30,7 +30,6 @@ class Url {
     required this.folderId,
     required this.createdAt,
     required this.updatedAt,
-    required this.isFavorite,
     this.previewImageName,
     this.trash = false,
   });
@@ -55,9 +54,6 @@ class Url {
   @ColumnInfo(name: 'updated_at')
   final int updatedAt;
 
-  @ColumnInfo(name: 'is_favorite')
-  final bool isFavorite;
-
   /// File name (not the full path) of the user's preview image, stored in
   /// `PreviewImageStorage`'s folder, or `null` if the link has none.
   @ColumnInfo(name: 'preview_image_name')
@@ -76,7 +72,6 @@ class Url {
     int? folderId,
     int? createdAt,
     int? updatedAt,
-    bool? isFavorite,
     String? previewImageName,
     bool? trash,
   }) {
@@ -89,7 +84,6 @@ class Url {
       folderId: folderId ?? this.folderId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
-      isFavorite: isFavorite ?? this.isFavorite,
       previewImageName: previewImageName ?? this.previewImageName,
       trash: trash ?? this.trash,
     );
@@ -107,7 +101,6 @@ class Url {
           other.folderId == folderId &&
           other.createdAt == createdAt &&
           other.updatedAt == updatedAt &&
-          other.isFavorite == isFavorite &&
           other.previewImageName == previewImageName &&
           other.trash == trash;
 
@@ -121,13 +114,12 @@ class Url {
     folderId,
     createdAt,
     updatedAt,
-    isFavorite,
     previewImageName,
     trash,
   );
 
   @override
   String toString() {
-    return 'Url{id: $id, url: $url, title: $title, metaImageUrl: $metaImageUrl, metaDescription: $metaDescription, folderId: $folderId, createdAt: $createdAt, updatedAt: $updatedAt, isFavorite: $isFavorite, previewImageName: $previewImageName, trash: $trash}';
+    return 'Url{id: $id, url: $url, title: $title, metaImageUrl: $metaImageUrl, metaDescription: $metaDescription, folderId: $folderId, createdAt: $createdAt, updatedAt: $updatedAt, previewImageName: $previewImageName, trash: $trash}';
   }
 }

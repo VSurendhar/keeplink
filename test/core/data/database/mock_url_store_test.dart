@@ -21,7 +21,6 @@ void main() {
           folderId: workFolderId,
           createdAt: initialUpdatedAt,
           updatedAt: initialUpdatedAt,
-          isFavorite: false,
         ),
       );
       final trashedInWorkId = await store.createUrl(
@@ -33,7 +32,6 @@ void main() {
           folderId: workFolderId,
           createdAt: initialUpdatedAt,
           updatedAt: initialUpdatedAt,
-          isFavorite: false,
           trash: true,
         ),
       );
@@ -46,7 +44,6 @@ void main() {
           folderId: defaultFolderId,
           createdAt: 2000,
           updatedAt: 2000,
-          isFavorite: false,
         ),
       );
 

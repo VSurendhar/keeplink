@@ -62,7 +62,7 @@ Status: implemented. Task 6.1 still needs checking on a device.
 - **5.9** **Errors:** handled in the BLoC, following the project's error handling rule.
 - **5.10** **Knowing a link was saved or edited:** Add New Link returns nothing to Home and isn't changed. Home learns about it from `findAllUrl()`: when an update has a link that isn't in the previous one exactly as it was, new or with any field changed, Home resets the tag and search (4.6.1). `Url` compares every field, so both cases are one check. The first load doesn't count.
   - **5.10.1** The check is needed because Floor runs `findAllUrl()` again after any change to the `url` table, not only changes to saved links. Deleting a trashed link or emptying the trash sends the same saved links again, and moving a link to the trash sends them minus one. Nothing is new or changed in these updates, so the tag and search are kept.
-  - **5.10.2** A link restored from the trash, or added by seeding in Developer Options, also comes in as new, so it resets the tag and search too. So does any field change, including ones the filters don't use, such as `is_favorite` in a later version. A change to a link's tags alone only writes to `url_tag`, so it doesn't reset them.
+  - **5.10.2** A link restored from the trash, or added by seeding in Developer Options, also comes in as new, so it resets the tag and search too. So does any field change, including ones the filters don't use. A change to a link's tags alone only writes to `url_tag`, so it doesn't reset them.
 
 ## 6. Tasks
 

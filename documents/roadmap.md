@@ -34,7 +34,7 @@ Version 1 covers only the basic CRUD operations on links.
 - AI-based operations of any kind.
 - Sorting of any kind, including on the home and folder screens, and by tags or link IDs.
 - Searching or filtering links anywhere other than the home screen, and filtering by anything other than a tag.
-- Favourite links. The `is_favorite` column stays in the database for future versions.
+- Favourite links.
 - Settings other than Erase All Data:
   - Theme switching or skin changes.
   - Language selection (localization).

@@ -174,7 +174,7 @@ abstract class UrlStore {
   /// fields, folder and preview image come from [url], and its tags are
   /// replaced by [tagIds]. Returns nothing.
   ///
-  /// `updatedAt` is set to the current time. `createdAt`, `isFavorite` and
+  /// `updatedAt` is set to the current time. `createdAt` and
   /// `trash` are kept from the saved URL. Like [createUrl], it never creates
   /// folders or tags, and everything is checked before anything changes; the
   /// database store also runs it in one transaction. URL and URL-tag streams

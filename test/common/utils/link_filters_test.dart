@@ -22,7 +22,6 @@ void main() {
       folderId: 1,
       createdAt: createdAt,
       updatedAt: updatedAt,
-      isFavorite: false,
     );
   }
 
