@@ -17,10 +17,7 @@ Status: implemented. Task 6.1 was checked on an Android emulator with the real d
 
 - **2.1.1** The Home tab (`DashboardPage`): app bar, "Your Archive" heading, search bar, tag chips, view toggle, link list and FAB.
 - **2.1.2** Showing a link saved from Add New Link once the user returns to Home.
-
-**2.2** Out of scope:
-
-- **2.2.1** Opening a link. Tapping a card does nothing yet.
+- **2.1.3** Opening a link: tapping a card opens it in Link Details (`LinkFormPage`).
 
 ## 3. Why
 
@@ -73,7 +70,7 @@ Status: implemented. Task 6.1 was checked on an Android emulator with the real d
 - [x] **6.5** Build the search bar (title and URL).
 - [x] **6.6** Build the tag chips, and filter the list by the selected tag. When the database changes, remove the chip of a tag that disappears, and go back to "All Items" if it was selected (4.3.5).
 - [x] **6.7** Build the view toggle, starting in the thumbnail view.
-- [x] **6.8** Build the thumbnail card and grid, and the list card and list. The tap callback does nothing: `// TODO: Wire it when the link preview page is available.`
+- [x] **6.8** Build the thumbnail card and grid, and the list card and list. Tapping a card opens the link in Link Details.
 - [x] **6.9** Add the FAB, opening Add New Link. When the stream brings a new or edited link, select "All Items" and clear the search (4.6.1, 5.10).
 - [x] **6.10** Add the bottom padding for the navigation bar and the FAB.
 - [x] **6.11** Show the empty messages (4.8).

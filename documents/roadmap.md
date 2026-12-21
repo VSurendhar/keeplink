@@ -35,9 +35,26 @@ Version 1 covers only the basic CRUD operations on links.
 - Crawling the URL for metadata: no preview image, meta title or meta description.
 - AI-based operations of any kind.
 - Receiving shared links on iOS.
-- Favourite links. The `is_favorite` column stays in the database for future versions.
+- Favourite links. The `is_favorite` column is removed in Version 2.
 - Settings other than Erase All Data:
   - Theme switching or skin changes.
   - Language selection (localization).
   - Data backup (export and import).
   - Trash retention (automatic deletion from the trash).
+
+## Version 2
+
+### Included
+
+- **Fetch link metadata**: the app crawls the URL for its meta title and meta description, and pre-fills them when a link is created.
+- **Description**: add a description field to the UI, which Version 1 doesn't have.
+- **Data backup**: export and import.
+- **Trash retention**: links are deleted from the trash automatically.
+- **Startup sweep**: deletes preview images that no link uses. See [startup_sweep.md](../spec/startup_sweep.md).
+- **Notifications.** Details to be decided.
+- **Remove the `is_favorite` column** from the database.
+
+### Not Included
+
+- Language selection (localization).
+- Theme switching or skin changes.
