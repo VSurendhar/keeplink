@@ -1,6 +1,6 @@
 # Home
 
-Status: implemented. Task 6.1 still needs checking on a device.
+Status: implemented. Task 6.1 was checked on an Android emulator with the real database.
 
 | Thumbnail view | List view |
 |---|---|
@@ -66,7 +66,7 @@ Status: implemented. Task 6.1 still needs checking on a device.
 
 ## 6. Tasks
 
-- [ ] **6.1** Load the links only through `findAllUrl()`, and check that a link moved to the trash disappears from Home and a restored one comes back.
+- [x] **6.1** Load the links only through `findAllUrl()`, and check that a link moved to the trash disappears from Home and a restored one comes back.
 - [x] **6.2** Make preview image paths available after an app restart.
 - [x] **6.3** Create the Home BLoC: listen to the links, tags and URL-tag streams, keep the links and chips up to date, and order the links by `updated_at`.
 - [x] **6.4** Build the app bar and the "Your Archive" heading. The trash icon opens `TrashPage`, as on the Folders page.
