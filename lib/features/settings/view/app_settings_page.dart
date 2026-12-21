@@ -4,6 +4,8 @@ import 'package:get_it/get_it.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
 import 'package:keep_links/features/home/constants/constants.dart';
+import 'package:keep_links/features/privacy_policy/bloc/privacy_policy_bloc.dart';
+import 'package:keep_links/features/privacy_policy/bloc/privacy_policy_event.dart';
 import 'package:keep_links/features/settings/bloc/app_settings_bloc.dart';
 import 'package:keep_links/features/settings/bloc/app_settings_event.dart';
 import 'package:keep_links/features/settings/bloc/app_settings_state.dart';
@@ -80,6 +82,8 @@ class AppSettingsView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
+                  _buildPrivacyPolicyCard(context),
+                  const SizedBox(height: 16),
                   _buildEraseDataCard(context),
                   const SizedBox(height: paddingForBottomNavBar),
                 ],
@@ -88,6 +92,44 @@ class AppSettingsView extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildPrivacyPolicyCard(BuildContext context) {
+    final borderRadius = BorderRadius.circular(24);
+
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: borderRadius,
+        side: BorderSide(
+          color: KeepLinksColors.appBarTitleColor.withValues(alpha: 0.2),
+        ),
+      ),
+      child: ListTile(
+        shape: RoundedRectangleBorder(borderRadius: borderRadius),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        leading: Icon(
+          Symbols.privacy_tip,
+          color: KeepLinksColors.appBarTitleColor,
+        ),
+        title: Text(
+          'Privacy Policy',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: KeepLinksColors.headerTitleColor,
+          ),
+        ),
+        trailing: Icon(
+          Symbols.open_in_new,
+          size: 20,
+          color: KeepLinksColors.headerSubTitleColor,
+        ),
+        onTap: () {
+          context.read<PrivacyPolicyBloc>().add(const OnVisitClicked());
+        },
+      ),
     );
   }
 
