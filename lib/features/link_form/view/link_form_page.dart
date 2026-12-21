@@ -25,7 +25,7 @@ import 'package:keep_links/utils/utils.dart';
 
 /// Adds a new link, or edits the saved [url] when it is given.
 class LinkFormPage extends StatelessWidget {
-  const LinkFormPage({super.key, this.url , this.initialUrlString});
+  const LinkFormPage({super.key, this.url, this.initialUrlString});
 
   final Url? url;
 
@@ -38,7 +38,7 @@ class LinkFormPage extends StatelessWidget {
         urlStore: GetIt.instance.get<UrlStore>(),
         previewImageStorage: GetIt.instance.get<PreviewImageStorage>(),
         savedUrl: url,
-        initialUrlString: initialUrlString
+        initialUrlString: initialUrlString,
       )..add(const OnInitEvent()),
       child: const LinkFormView(),
     );

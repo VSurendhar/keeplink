@@ -260,8 +260,7 @@ class DashboardView extends StatelessWidget {
   }
 
   void _openLinkForm(BuildContext context, {Url? link}) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => LinkFormPage(url: link)));
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => LinkFormPage(url: link)));
   }
 }

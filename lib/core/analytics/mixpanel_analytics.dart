@@ -29,9 +29,8 @@ class MixPanelAnalytics extends Analytics {
 
   @override
   void setSuperProperties(Map<String, String> properties) {
-    _requireMixpanel(
-      'set super properties',
-    )?.registerSuperPropertiesOnce(properties);
+    _requireMixpanel('set super properties')
+        ?.registerSuperPropertiesOnce(properties);
   }
 
   @override
@@ -39,9 +38,8 @@ class MixPanelAnalytics extends Analytics {
     required String eventName,
     Map<String, String> properties = const {},
   }) async {
-    await _requireMixpanel(
-      'track "$eventName"',
-    )?.track(eventName, properties: properties);
+    await _requireMixpanel('track "$eventName"')
+        ?.track(eventName, properties: properties);
   }
 
   /// Returns [_mixpanel], or logs that [operation] was skipped when it is

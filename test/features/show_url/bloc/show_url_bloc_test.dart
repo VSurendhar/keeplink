@@ -72,9 +72,9 @@ void main() {
         addTearDown(bloc.close);
 
         bloc.add(const OnInitEvent());
-        final initial =
-            await bloc.stream.firstWhere((s) => s is ShowUrlSuccessState)
-                as ShowUrlSuccessState;
+        final initial = await bloc.stream.firstWhere(
+          (s) => s is ShowUrlSuccessState,
+        ) as ShowUrlSuccessState;
         expect(initial.sortOption, LinkSortOption.lastUpdatedNewest);
         expect(initial.urls.map((u) => u.title), [
           'Zebra Docs',
@@ -83,14 +83,12 @@ void main() {
         ]);
 
         bloc.add(const OnSortOptionChanged(LinkSortOption.createdNewest));
-        final sortedCreated =
-            await bloc.stream.firstWhere(
-                  (s) =>
-                      s is ShowUrlSuccessState &&
-                      s.sortOption == LinkSortOption.createdNewest &&
-                      s.urls.first.title == 'Alpha Guide',
-                )
-                as ShowUrlSuccessState;
+        final sortedCreated = await bloc.stream.firstWhere(
+          (s) =>
+              s is ShowUrlSuccessState &&
+              s.sortOption == LinkSortOption.createdNewest &&
+              s.urls.first.title == 'Alpha Guide',
+        ) as ShowUrlSuccessState;
         expect(sortedCreated.urls.map((u) => u.title), [
           'Alpha Guide',
           'Beta Notes',
@@ -98,13 +96,9 @@ void main() {
         ]);
 
         bloc.add(const OnViewModeChanged(LinkViewMode.list));
-        final listView =
-            await bloc.stream.firstWhere(
-                  (s) =>
-                      s is ShowUrlSuccessState &&
-                      s.viewMode == LinkViewMode.list,
-                )
-                as ShowUrlSuccessState;
+        final listView = await bloc.stream.firstWhere(
+          (s) => s is ShowUrlSuccessState && s.viewMode == LinkViewMode.list,
+        ) as ShowUrlSuccessState;
         expect(listView.urls.map((u) => u.title), [
           'Alpha Guide',
           'Beta Notes',
@@ -113,14 +107,12 @@ void main() {
 
         bloc.searchController.text = '.dev';
         bloc.add(const OnSearchQueryChanged());
-        final searched =
-            await bloc.stream.firstWhere(
-                  (s) =>
-                      s is ShowUrlSuccessState &&
-                      s.urls.length == 2 &&
-                      s.urls.first.title == 'Alpha Guide',
-                )
-                as ShowUrlSuccessState;
+        final searched = await bloc.stream.firstWhere(
+          (s) =>
+              s is ShowUrlSuccessState &&
+              s.urls.length == 2 &&
+              s.urls.first.title == 'Alpha Guide',
+        ) as ShowUrlSuccessState;
         expect(searched.sortOption, LinkSortOption.createdNewest);
         expect(searched.urls.map((u) => u.title), [
           'Alpha Guide',

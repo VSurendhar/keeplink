@@ -233,8 +233,7 @@ class ShowUrlView extends StatelessWidget {
   /// Opens the link to edit it or move it to the trash. The list updates by
   /// itself through the links stream.
   void _openLinkForm(BuildContext context, Url url) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => LinkFormPage(url: url)));
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => LinkFormPage(url: url)));
   }
 }

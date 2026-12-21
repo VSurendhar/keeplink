@@ -25,9 +25,9 @@ class SheetHeightLimit extends StatelessWidget {
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
     // Bottom sheets remove the top padding from their MediaQuery, so the
     // status bar height is read from the view.
-    final statusBarHeight = MediaQueryData.fromView(
-      View.of(context),
-    ).padding.top;
+    final statusBarHeight = MediaQueryData.fromView(View.of(context))
+        .padding
+        .top;
 
     return LayoutBuilder(
       builder: (context, constraints) {
