@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/features/trash/dialog/trash_confirmation_dialog.dart';
 
 /// Asks the user to confirm permanently deleting every link in the trash.

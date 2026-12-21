@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Limits a bottom sheet's height to [heightFactor] of the screen, and lets
 /// it grow by the keyboard's height while the keyboard is open, up to the

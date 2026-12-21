@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A round, muted delete (trash) icon button, used on deletable list and
 /// grid items such as folders and tags.

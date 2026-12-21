@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/common/models/link_view_mode.dart';
 import 'package:keep_links/common/widgets/url_list_card.dart';
 import 'package:keep_links/common/widgets/url_thumbnail_card.dart';

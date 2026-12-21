@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/features/home/view/home_page.dart';
 import 'package:keep_links/features/link_form/view/link_form_page.dart';
 import 'package:keep_links/features/logger/logger.dart';

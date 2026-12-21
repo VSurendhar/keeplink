@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/features/theme/colors.dart';
 
 /// The white, rounded search box above a list of links. The screen's BLoC

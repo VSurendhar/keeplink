@@ -1,6 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/core/utils/app_defaults.dart';
 import 'package:keep_links/core/utils/folder_name_validator.dart';
 import 'package:keep_links/core/data/database/entity/folder.dart';

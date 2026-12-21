@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A link's preview image, cropped to fill the space it is given. Shows a
 /// placeholder when there is no image or it can't be read.
