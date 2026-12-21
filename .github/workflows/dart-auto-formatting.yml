@@ -15,7 +15,7 @@ jobs:
         uses: flutter-actions/setup-flutter@v3
         with:
           channel: stable
-          version: 3.35.4
+          version: 3.50.3
 
       - name: Checkout repository
         uses: actions/checkout@v6

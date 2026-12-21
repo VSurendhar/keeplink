@@ -11,10 +11,10 @@ Follow these steps the first time you set up Keep Links on a new machine.
 
 From the project root:
 
-1. `fvm install 3.35.4` (downloads the SDK)
-2. `fvm use 3.35.4` (links it into `.fvm/flutter_sdk`)
+1. `fvm install 3.50.3` (downloads the SDK)
+2. `fvm use 3.50.3` (links it into `.fvm/flutter_sdk`)
 3. `fvm flutter pub get`
-4. `fvm flutter --version` (should report 3.35.4)
+4. `fvm flutter --version` (should report 3.50.3)
 5. `fvm flutter doctor` (fix anything it reports)
 
 ## 3. IDE setup (Android Studio)
