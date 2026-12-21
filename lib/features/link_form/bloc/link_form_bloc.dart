@@ -14,6 +14,7 @@ import 'package:keep_links/core/data/database/url_store.dart';
 import 'package:keep_links/features/link_form/bloc/link_form_event.dart';
 import 'package:keep_links/features/link_form/bloc/link_form_state.dart';
 import 'package:keep_links/features/logger/logger.dart';
+import 'package:keep_links/utils/link_validator.dart';
 
 class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
   /// Adds a new link, or edits the saved [savedUrl] when it is given.
@@ -73,7 +74,7 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
       final successState = url == null
           ? await _loadNewLinkForm()
           : await _loadSavedLinkForm(url);
-      nameController.text = successState.urlName;
+      nameController.text = successState.urlTitle;
       urlController.text = successState.urlString;
       emit(successState);
     } catch (e, st) {
@@ -208,7 +209,6 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
     try {
       croppedFile = await previewImageStorage.pickAndCrop(event.source);
     } catch (e, st) {
-      // e.g. camera or photo access denied.
       logError('Failed to pick or crop preview image', e, stackTrace: st);
       _updateSuccessState(
         emit,
@@ -251,6 +251,12 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
     if (state is! LinkFormSuccessState) return;
     if (state.isSaving || !state.isSaveEnabled) return;
 
+    final urlString = state.urlString.trim();
+    if (!LinkValidator.isValid(urlString)) {
+      emit(state.copyWith(action: const ShowToast('Enter a valid link')));
+      return;
+    }
+
     // The folder comes from the database, so it always has an id.
     final folderId = state.selectedFolder.id;
     if (folderId == null) return;
@@ -265,7 +271,7 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
         await urlStore.createUrl(
           url: Url(
             url: state.urlString.trim(),
-            title: state.urlName.trim(),
+            title: state.urlTitle.trim(),
             metaImageUrl: state.imageUrl,
             metaDescription: '',
             folderId: folderId,
@@ -281,7 +287,7 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
         await urlStore.updateUrl(
           url: link.copyWith(
             url: state.urlString.trim(),
-            title: state.urlName.trim(),
+            title: state.urlTitle.trim(),
             folderId: folderId,
             previewImageName: state.previewImageName,
           ),
