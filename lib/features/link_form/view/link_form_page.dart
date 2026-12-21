@@ -191,7 +191,7 @@ class LinkFormView extends StatelessWidget {
               _buildSectionHeader('Name', isRequired: true),
               const Spacer(),
               Text(
-                '${state.urlName.characters.length}/${AppDefaults.linkNameMaxLength}',
+                '${state.urlTitle.characters.length}/${AppDefaults.linkNameMaxLength}',
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w400,

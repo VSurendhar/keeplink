@@ -33,7 +33,7 @@ final class LinkFormErrorState extends LinkFormState {
 /// Everything is loaded and the form is shown.
 final class LinkFormSuccessState extends LinkFormState {
   const LinkFormSuccessState({
-    required this.urlName,
+    required this.urlTitle,
     required this.urlString,
     this.imageUrl = '',
     required this.selectedFolder,
@@ -51,7 +51,7 @@ final class LinkFormSuccessState extends LinkFormState {
   /// another.
   factory LinkFormSuccessState.forNewLink(Folder folder) {
     return LinkFormSuccessState(
-      urlName: '',
+      urlTitle: '',
       urlString: '',
       selectedFolder: folder,
       selectedTags: const [],
@@ -66,7 +66,7 @@ final class LinkFormSuccessState extends LinkFormState {
     required List<Tag> tags,
   }) {
     return LinkFormSuccessState(
-      urlName: link.title,
+      urlTitle: link.title,
       urlString: link.url,
       imageUrl: link.metaImageUrl,
       selectedFolder: folder,
@@ -77,7 +77,7 @@ final class LinkFormSuccessState extends LinkFormState {
     );
   }
 
-  final String urlName;
+  final String urlTitle;
   final String urlString;
   final String imageUrl;
   final Folder selectedFolder;
@@ -96,7 +96,7 @@ final class LinkFormSuccessState extends LinkFormState {
   /// The saved link being edited, as it was when the page opened, or `null`
   /// when adding a new link.
   ///
-  /// [urlName] and [urlString] start as its title and URL but change as the
+  /// [urlTitle] and [urlString] start as its title and URL but change as the
   /// user types, so this is the "before" that [hasChanges] compares them
   /// with. Saving also takes the fields the form doesn't show from it (id,
   /// meta image and description).
@@ -129,7 +129,7 @@ final class LinkFormSuccessState extends LinkFormState {
     bool clearAction = false,
   }) {
     return LinkFormSuccessState(
-      urlName: urlName ?? this.urlName,
+      urlTitle: urlName ?? this.urlTitle,
       urlString: urlString ?? this.urlString,
       imageUrl: imageUrl ?? this.imageUrl,
       selectedFolder: selectedFolder ?? this.selectedFolder,
@@ -152,7 +152,7 @@ final class LinkFormSuccessState extends LinkFormState {
     if (link == null) return true;
     final tagIds = selectedTags.map((tag) => tag.id).toSet();
     final savedTagIds = savedTags.map((tag) => tag.id).toSet();
-    return urlName.trim() != link.title ||
+    return urlTitle.trim() != link.title ||
         urlString.trim() != link.url ||
         previewImageName != link.previewImageName ||
         selectedFolder.id != link.folderId ||
@@ -163,7 +163,7 @@ final class LinkFormSuccessState extends LinkFormState {
   bool get isSaveEnabled =>
       !isSavingPreviewImage &&
       !isMovingToTrash &&
-      urlName.trim().isNotEmpty &&
+      urlTitle.trim().isNotEmpty &&
       urlString.trim().isNotEmpty &&
       selectedFolder.folderName.trim().isNotEmpty &&
       hasChanges;
@@ -172,7 +172,7 @@ final class LinkFormSuccessState extends LinkFormState {
 
   @override
   List<Object?> get props => [
-    urlName,
+    urlTitle,
     urlString,
     imageUrl,
     selectedFolder,
@@ -188,6 +188,6 @@ final class LinkFormSuccessState extends LinkFormState {
 
   @override
   String toString() {
-    return 'LinkFormSuccessState{urlName: $urlName, urlString: $urlString, imageUrl: $imageUrl, selectedFolder: $selectedFolder, selectedTags: $selectedTags, isSaving: $isSaving, previewImageName: $previewImageName, isSavingPreviewImage: $isSavingPreviewImage, savedUrl: $savedUrl, savedTags: $savedTags, isMovingToTrash: $isMovingToTrash, action: $action}';
+    return 'LinkFormSuccessState{urlName: $urlTitle, urlString: $urlString, imageUrl: $imageUrl, selectedFolder: $selectedFolder, selectedTags: $selectedTags, isSaving: $isSaving, previewImageName: $previewImageName, isSavingPreviewImage: $isSavingPreviewImage, savedUrl: $savedUrl, savedTags: $savedTags, isMovingToTrash: $isMovingToTrash, action: $action}';
   }
 }

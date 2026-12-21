@@ -50,6 +50,6 @@ flutter_launcher_icons:
   image_path: "assets/app_logo.png"
   adaptive_icon_background: "#FFB38E"
   adaptive_icon_foreground: "assets/app_logo.png"
-  adaptive_icon_foreground_inset: 8
+  adaptive_icon_foreground_inset: 20
   remove_alpha_ios: true
   background_color_ios: "#FFFFFF"
