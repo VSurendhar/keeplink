@@ -17,11 +17,12 @@ import 'package:keep_links/features/logger/logger.dart';
 import 'package:keep_links/utils/link_validator.dart';
 
 class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
-  /// Adds a new link, or edits the saved [savedUrl] when it is given.
+  /// Adds a new link, or edits the saved [savedUrl] when it is given or receive the Link text in initialUrlString.
   LinkFormBloc({
     required this.urlStore,
     required this.previewImageStorage,
     this.savedUrl,
+    this.initialUrlString,
   }) : super(const LinkFormLoadingState()) {
     nameController = TextEditingController();
     urlController = TextEditingController();
@@ -53,6 +54,8 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
   late final TextEditingController urlController;
   late final FocusNode urlFocusNode;
 
+  final String? initialUrlString;
+
   /// Whether the page edits a saved link; known before the form is loaded,
   /// for the page title.
   bool get isEditing => savedUrl != null;
@@ -71,7 +74,7 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
     emit(const LinkFormLoadingState());
     final url = savedUrl;
     try {
-      final successState = url == null
+      final successState = url == null || initialUrlString != null
           ? await _loadNewLinkForm()
           : await _loadSavedLinkForm(url);
       nameController.text = successState.urlTitle;
@@ -91,7 +94,10 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
     if (folder == null) {
       throw StateError('Default folder "$folderName" not found');
     }
-    return LinkFormSuccessState.forNewLink(folder);
+    return LinkFormSuccessState.forNewLink(
+      folder: folder,
+      initialUrlString: initialUrlString,
+    );
   }
 
   /// A form filled with [url], with its folder and tags, which the link has
