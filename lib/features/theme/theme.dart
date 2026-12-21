@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 class KeepLinksTheme {
@@ -9,6 +10,13 @@ class KeepLinksTheme {
 
   static const Color textPrimary = Color(0xFF2D2926);
   static const Color textSecondary = Color(0xFF362F2D);
+
+  /// Paints the Android navigation bar in the app background colour. It needs
+  /// dark icons, because that colour is light.
+  static const SystemUiOverlayStyle systemOverlayStyle = SystemUiOverlayStyle(
+    systemNavigationBarColor: secondaryLight,
+    systemNavigationBarIconBrightness: Brightness.dark,
+  );
 
   static ThemeData get light {
     return ThemeData(

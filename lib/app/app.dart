@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/features/home/view/home_page.dart';
 import 'package:keep_links/features/link_form/view/link_form_page.dart';
@@ -86,6 +87,10 @@ class AppView extends StatelessWidget {
     return MaterialApp(
       navigatorKey: navigatorKey,
       theme: KeepLinksTheme.light,
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: KeepLinksTheme.systemOverlayStyle,
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: const HomePage(),
     );
   }

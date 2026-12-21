@@ -1,0 +1,314 @@
+{
+  "about": "Tap coordinates for Keep Links at the phone's native display (no size or density override). moto g04s, Android 14, release build 1.0.0+14, recorded 2026-12-21.",
+  "display": {
+    "width": 720,
+    "height": 1612,
+    "density": 280
+  },
+  "package": "com.voiddevelopers.keep_links",
+  "launch": "adb shell am start -n com.voiddevelopers.keep_links/.MainActivity",
+  "bottom_nav": {
+    "home": [
+      220,
+      1444
+    ],
+    "folders": [
+      360,
+      1444
+    ],
+    "settings": [
+      500,
+      1444
+    ]
+  },
+  "home": {
+    "trash": [
+      664,
+      128
+    ],
+    "search_field": [
+      391,
+      251
+    ],
+    "all_items_chip": [
+      106,
+      355
+    ],
+    "sort": [
+      527,
+      355
+    ],
+    "thumbnail_view": [
+      604,
+      355
+    ],
+    "list_view": [
+      660,
+      355
+    ],
+    "add_link_fab": [
+      643,
+      1283
+    ],
+    "grid_cards": {
+      "r1c1": [
+        190,
+        589
+      ],
+      "r1c2": [
+        529,
+        589
+      ],
+      "r2c1": [
+        190,
+        952
+      ],
+      "r2c2": [
+        529,
+        952
+      ],
+      "r3c1": [
+        190,
+        1314
+      ]
+    },
+    "list_rows": [
+      [
+        360,
+        490
+      ],
+      [
+        360,
+        655
+      ],
+      [
+        360,
+        819
+      ],
+      [
+        360,
+        984
+      ],
+      [
+        360,
+        1148
+      ]
+    ]
+  },
+  "sort_menu": {
+    "last_updated_newest": [
+      363,
+      450
+    ],
+    "last_updated_oldest": [
+      363,
+      534
+    ],
+    "created_newest": [
+      363,
+      618
+    ],
+    "title_a_z": [
+      363,
+      702
+    ],
+    "title_z_a": [
+      363,
+      786
+    ]
+  },
+  "folders": {
+    "trash": [
+      580,
+      128
+    ],
+    "refresh": [
+      664,
+      128
+    ],
+    "fab": [
+      643,
+      1283
+    ],
+    "card_1_defaults": [
+      187,
+      443
+    ],
+    "card_2_weekend_reads": [
+      533,
+      443
+    ]
+  },
+  "trash": {
+    "back": [
+      56,
+      128
+    ],
+    "more_options": [
+      664,
+      128
+    ],
+    "search_field": [
+      391,
+      251
+    ],
+    "restore": [
+      [
+        646,
+        388
+      ],
+      [
+        646,
+        595
+      ],
+      [
+        646,
+        801
+      ]
+    ],
+    "delete_permanently": [
+      [
+        646,
+        451
+      ],
+      [
+        646,
+        658
+      ],
+      [
+        646,
+        864
+      ]
+    ]
+  },
+  "link_form": {
+    "back": [
+      49,
+      128
+    ],
+    "save": [
+      636,
+      128
+    ],
+    "name_field": [
+      360,
+      299
+    ],
+    "url_field": [
+      390,
+      486
+    ],
+    "preview_image_box": [
+      360,
+      772
+    ],
+    "folder_field": [
+      360,
+      1047
+    ],
+    "add_tag": [
+      103,
+      1215
+    ],
+    "note": "After typing, hide the keyboard with `adb shell input keyevent 4` before tapping the image box or folder field."
+  },
+  "image_source_sheet": {
+    "choose_from_gallery": [
+      360,
+      1353
+    ],
+    "take_photo": [
+      360,
+      1451
+    ]
+  },
+  "photo_picker": {
+    "note": "Tiles are ordered newest first; valid only while the demo photos are the newest images on the phone.",
+    "castle": [
+      119,
+      1105
+    ],
+    "fjord": [
+      360,
+      1105
+    ],
+    "tea": [
+      601,
+      1105
+    ],
+    "veggies": [
+      119,
+      1346
+    ],
+    "workspace": [
+      360,
+      1346
+    ],
+    "done": [
+      604,
+      1479
+    ]
+  },
+  "crop_screen": {
+    "confirm": [
+      678,
+      128
+    ],
+    "back": [
+      49,
+      128
+    ]
+  },
+  "folder_sheet": {
+    "two_folders": {
+      "create_new_folder": [
+        360,
+        1190
+      ],
+      "defaults": [
+        360,
+        1321
+      ],
+      "weekend_reads": [
+        360,
+        1438
+      ]
+    },
+    "new_folder_keyboard_open": {
+      "name_field": [
+        343,
+        624
+      ],
+      "save": [
+        610,
+        624
+      ]
+    },
+    "new_folder_keyboard_hidden": {
+      "name_field": [
+        343,
+        1188
+      ],
+      "save": [
+        610,
+        1188
+      ]
+    }
+  },
+  "chrome_share": {
+    "open_page": "adb shell am start -a android.intent.action.VIEW -d https://claude.com/product/claude-code -p com.android.chrome",
+    "menu": [
+      678,
+      128
+    ],
+    "share_menu_item": [
+      497,
+      1060
+    ],
+    "keep_links_in_sheet": [
+      504,
+      1423
+    ],
+    "note": "Share sheet app order can change between runs; verify before tapping."
+  }
+}
