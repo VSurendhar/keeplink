@@ -98,9 +98,8 @@ class PreviewImageStorage {
   Future<Directory> _createDirectory() async {
     try {
       final documents = await getApplicationDocumentsDirectory();
-      final directory = await Directory(
-        p.join(documents.path, folderName),
-      ).create(recursive: true);
+      final directory = await Directory(p.join(documents.path, folderName))
+          .create(recursive: true);
       _directoryPath = directory.path;
       return directory;
     } catch (_) {

@@ -1,21 +1,92 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:keep_links/features/home/view/home_page.dart';
+import 'package:keep_links/features/link_form/view/link_form_page.dart';
+import 'package:keep_links/features/logger/logger.dart';
 import 'package:keep_links/features/theme/theme.dart';
+import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
-class App extends StatelessWidget {
+class App extends StatefulWidget {
   const App({super.key});
 
   @override
+  State<App> createState() => _AppState();
+}
+
+class _AppState extends State<App> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+  late final StreamSubscription<List<SharedMediaFile>> _intentSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _intentSubscription = ReceiveSharingIntent.instance.getMediaStream().listen(
+      _handleSharedMedia,
+      onError: (Object err) {
+        logError("getIntentDataStream error", err);
+      },
+    );
+
+    ReceiveSharingIntent.instance.getInitialMedia().then(
+      (value) {
+        if (value.isEmpty) return;
+        _handleSharedMedia(value);
+        ReceiveSharingIntent.instance.reset();
+      },
+      onError: (Object err) {
+        logError("getInitialMedia error", err);
+      },
+    );
+  }
+
+  void _handleSharedMedia(List<SharedMediaFile> files) {
+    final sharedText = files.firstOrNull?.path ?? '';
+    if (sharedText.isEmpty || !mounted) return;
+
+    void pushLinkForm() {
+      final navigator = _navigatorKey.currentState;
+      if (navigator == null) return;
+      navigator.push(
+        MaterialPageRoute<void>(
+          builder: (_) => LinkFormPage(initialUrlString: sharedText),
+        ),
+      );
+    }
+
+    if (_navigatorKey.currentState != null) {
+      pushLinkForm();
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        pushLinkForm();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _intentSubscription.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return AppView();
+    return AppView(navigatorKey: _navigatorKey);
   }
 }
 
 class AppView extends StatelessWidget {
-  const AppView({super.key});
+  const AppView({super.key, this.navigatorKey});
+
+  final GlobalKey<NavigatorState>? navigatorKey;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(theme: KeepLinksTheme.light, home: const HomePage());
+    return MaterialApp(
+      navigatorKey: navigatorKey,
+      theme: KeepLinksTheme.light,
+      home: const HomePage(),
+    );
   }
 }

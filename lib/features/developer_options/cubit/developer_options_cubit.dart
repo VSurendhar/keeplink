@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'package:bloc/bloc.dart';
 import 'package:flutter/foundation.dart';
 import 'package:keep_links/core/analytics/app_analytics.dart';

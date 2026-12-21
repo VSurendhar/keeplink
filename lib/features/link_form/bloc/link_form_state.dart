@@ -49,10 +49,13 @@ final class LinkFormSuccessState extends LinkFormState {
 
   /// An empty form to add a link, saved in [folder] unless the user picks
   /// another.
-  factory LinkFormSuccessState.forNewLink(Folder folder) {
+  factory LinkFormSuccessState.forNewLink({
+    required Folder folder,
+    String? initialUrlString,
+  }) {
     return LinkFormSuccessState(
       urlTitle: '',
-      urlString: '',
+      urlString: initialUrlString ?? '',
       selectedFolder: folder,
       selectedTags: const [],
     );

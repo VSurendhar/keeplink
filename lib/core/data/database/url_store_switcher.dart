@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:get_it/get_it.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
 
