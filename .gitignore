@@ -49,3 +49,5 @@ app.*.map.json
 .fvm/
 # Build-time secrets (passed via --dart-define-from-file); see secrets.example.json
 secrets.json
+/android/key.properties
+/android/upload-keystore.jks

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The small bar at the top of a bottom sheet.
 class SheetDragHandle extends StatelessWidget {
