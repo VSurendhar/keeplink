@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EraseAllConfirmationWidget extends StatelessWidget {
   const EraseAllConfirmationWidget({super.key, required this.onErase});

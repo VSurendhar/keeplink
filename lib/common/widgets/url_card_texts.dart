@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/common/widgets/url_card_frame.dart';
 
 /// A link's title, at most two lines, above its URL, one line. Both end with
