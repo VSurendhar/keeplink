@@ -21,10 +21,14 @@ class DownloadsStorage {
   Future<void> createExportFolder() =>
       _channel.invokeMethod<void>('createExportFolder');
 
-  /// Saves [bytes] as [fileName] in the export folder, creating the folder if
-  /// it is missing. On Android 9 and older it asks for the storage permission.
-  Future<void> saveExport(String fileName, Uint8List bytes) => _channel
-      .invokeMethod<void>('saveExport', {'fileName': fileName, 'bytes': bytes});
+  /// Copies the file at [sourcePath] into the export folder as [fileName],
+  /// creating the folder if it is missing. On Android 9 and older it asks for
+  /// the storage permission.
+  Future<void> saveExport(String fileName, String sourcePath) =>
+      _channel.invokeMethod<void>('saveExport', {
+        'fileName': fileName,
+        'sourcePath': sourcePath,
+      });
 
   /// Lets the user pick a ZIP file, starting at Downloads. Returns the path of
   /// a temporary copy of it, or `null` if the user cancelled.
