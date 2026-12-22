@@ -24,6 +24,10 @@ The user can export their data to a ZIP file and import it again, from the Setti
 
 - Every preview image that a link uses, saved or trashed, is copied into `images/` on export.
 - On import, the images are copied into the preview image folder together with the links that use them.
+- Before copying an image, check whether its file name already exists in the preview image folder:
+  - **Not there**: copy it under the same name and keep the link pointing to it.
+  - **Already there**: name the copy after the current time in milliseconds, keeping the file extension, copy it under that name, and point the imported link to the new name. The existing image is never overwritten.
+  - If that name is taken too, wait one millisecond and take the next one. Each image gets its own name.
 
 ## Model
 
@@ -68,5 +72,4 @@ The user can export their data to a ZIP file and import it again, from the Setti
 
 ## Open questions
 
-- A preview image whose file name already exists in the preview image folder: it needs a new name, and the imported link must point to it.
 - Where the Downloads folder can be chosen on Android and iOS, because the system file dialogs limit which folder an app can write to and open.
