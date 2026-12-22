@@ -42,7 +42,7 @@ The user can export their data to a ZIP file and import it again, from the Setti
 ### Export
 
 1. Tapping **Export** shows a dialog.
-2. Confirming saves the backup as a ZIP file in the device's Downloads folder.
+2. Confirming saves the backup as a ZIP file in `Downloads/keep_links/exports/`. The `keep_links` folder and its `exports` folder are created if they do not exist.
 
 ### Import
 
@@ -72,4 +72,4 @@ The user can export their data to a ZIP file and import it again, from the Setti
 
 ## Open questions
 
-- Where the Downloads folder can be chosen on Android and iOS, because the system file dialogs limit which folder an app can write to and open.
+- Whether the app can create `keep_links/exports` inside Downloads and write there on Android and iOS, because the system file dialogs and storage rules limit which folders an app can write to and open. If it can't, the user picks the folder in the save dialog.
