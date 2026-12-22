@@ -19,8 +19,7 @@ final class AppSettingsState extends Equatable {
   final bool isErasing;
 
   /// Erasing, exporting and importing can't run at the same time.
-  bool get isBusy =>
-      isErasing || backupStatus != AppSettingsBackupStatus.idle;
+  bool get isBusy => isErasing || backupStatus != AppSettingsBackupStatus.idle;
 
   AppSettingsState copyWith({
     AppSettingsAction? action,
