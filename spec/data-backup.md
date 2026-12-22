@@ -37,7 +37,10 @@ The user can export their data to a ZIP file and import it again, from the Setti
 
 ## Export folder
 
-- The app creates `Downloads/keep_links/exports/` when it opens, so the folder is ready before the first export.
+- This is Android only for now. iOS is out of scope until it is decided.
+- When the app opens, it creates `Downloads/keep_links/exports/` by adding an empty `.nomedia` file there with `MediaStore` (relative path `Download/keep_links/exports/`). An empty folder can't be made with `MediaStore`, so the `.nomedia` file is what creates the folder. It also keeps the folder out of the gallery.
+- If the `.nomedia` file is already there, nothing is added: check first, so `MediaStore` does not create a renamed copy.
+- `MediaStore` is an Android API, so this needs a platform channel with a small Kotlin side.
 - Creating it must not stop the app from starting: errors are caught and logged, per the error handling rule for startup code. Export creates the folders again if they are missing.
 
 ## Settings page
@@ -77,4 +80,4 @@ The user can export their data to a ZIP file and import it again, from the Setti
 
 ## Open questions
 
-- Whether the app can create `keep_links/exports` inside Downloads when it opens, on Android and iOS. From Android 10, apps can't create folders in Downloads through plain file access, and an empty folder can't be made with MediaStore; the folder may only appear once the first export is saved. iOS has no shared Downloads folder. If the folders can't be created, the user picks the folder in the save dialog.
+- Whether `MediaStore` allows a file named `.nomedia` in the Downloads collection. It has to be tried on a real device. If it is refused, use a visible placeholder file name, or let the user pick the folder in the save dialog.
