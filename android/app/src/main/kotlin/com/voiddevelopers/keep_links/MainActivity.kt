@@ -57,12 +57,12 @@ class MainActivity : FlutterFragmentActivity() {
 
             "saveExport" -> {
                 val fileName = call.argument<String>("fileName")
-                val bytes = call.argument<ByteArray>("bytes")
-                if (fileName == null || bytes == null) {
-                    result.error("bad_arguments", "fileName and bytes are required", null)
+                val sourcePath = call.argument<String>("sourcePath")
+                if (fileName == null || sourcePath == null) {
+                    result.error("bad_arguments", "fileName and sourcePath are required", null)
                     return
                 }
-                reply(result) { saveExport(fileName, bytes) }
+                reply(result) { saveExport(fileName, File(sourcePath)) }
             }
 
             "pickZip" -> reply(result) { pickZip() }
@@ -108,17 +108,17 @@ class MainActivity : FlutterFragmentActivity() {
         withContext(fileDispatcher) { ensureNoMediaFile() }
     }
 
-    private suspend fun saveExport(fileName: String, bytes: ByteArray) {
+    private suspend fun saveExport(fileName: String, source: File) {
         ensureStoragePermission()
         withContext(fileDispatcher) {
             // May be missing: skipped or failed at app start, or deleted since.
             ensureNoMediaFile()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                saveWithMediaStore(fileName, bytes)
+                saveWithMediaStore(fileName, source)
             } else {
                 val file = File(legacyExportFolder(), fileName)
                 try {
-                    file.writeBytes(bytes)
+                    source.copyTo(file, overwrite = true)
                 } catch (e: IOException) {
                     file.delete()
                     throw e
@@ -200,10 +200,10 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun saveWithMediaStore(fileName: String, bytes: ByteArray) {
+    private fun saveWithMediaStore(fileName: String, source: File) {
         val uri = insertDownload(fileName, ZIP_TYPE, pending = true)
         try {
-            openForWriting(uri).use { it.write(bytes) }
+            openForWriting(uri).use { output -> source.inputStream().use { it.copyTo(output) } }
             val done = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
             contentResolver.update(uri, done, null, null)
         } catch (e: Exception) {
