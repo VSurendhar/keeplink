@@ -11,6 +11,10 @@ final class ShowEraseDialog extends AppSettingsAction {
   const ShowEraseDialog();
 }
 
+final class ShowExportDialog extends AppSettingsAction {
+  const ShowExportDialog();
+}
+
 final class ShowToast extends AppSettingsAction {
   const ShowToast(this.message);
 

@@ -8,6 +8,7 @@ import 'package:keep_links/core/data/database/exception/duplicate_url_exception.
 import 'package:keep_links/core/data/database/exception/folder_not_found_exception.dart';
 import 'package:keep_links/core/data/database/exception/tag_not_found_exception.dart';
 import 'package:keep_links/core/data/database/exception/url_not_found_exception.dart';
+import 'package:keep_links/core/data/database/models/database_snapshot.dart';
 import 'package:keep_links/core/utils/app_defaults.dart';
 
 @dao
@@ -59,6 +60,22 @@ abstract class UrlDao {
     'SELECT tag_id FROM url_tag WHERE url_id IN (SELECT id FROM url WHERE trash = 0)',
   )
   Future<List<int>> findAllUrlTagIds();
+
+  /// Internal to [readSnapshot].
+  @Query('SELECT * FROM folder')
+  Future<List<Folder>> findEveryFolder();
+
+  /// Internal to [readSnapshot].
+  @Query('SELECT * FROM tag')
+  Future<List<Tag>> findEveryTag();
+
+  /// Internal to [readSnapshot].
+  @Query('SELECT * FROM url')
+  Future<List<Url>> findEveryUrl();
+
+  /// Internal to [readSnapshot].
+  @Query('SELECT * FROM url_tag')
+  Future<List<UrlTag>> findEveryUrlTag();
 
   /// Internal to [createUrl], which validates the URL first; call
   /// [createUrl] instead of this.
@@ -387,6 +404,107 @@ abstract class UrlDao {
     } else {
       await deleteTag(tag);
     }
+  }
+
+  @transaction
+  Future<DatabaseSnapshot> readSnapshot() async {
+    return DatabaseSnapshot(
+      folders: await findEveryFolder(),
+      tags: await findEveryTag(),
+      urls: await findEveryUrl(),
+      urlTags: await findEveryUrlTag(),
+    );
+  }
+
+  @transaction
+  Future<void> importSnapshot(DatabaseSnapshot snapshot) async {
+    final savedUrls = snapshot.urls.where((url) => !url.trash).toList();
+    final savedUrlIds = savedUrls.map((url) => url.id).toSet();
+    final savedFolderIds = savedUrls.map((url) => url.folderId).toSet();
+    final savedTagIds = snapshot.urlTags
+        .where((urlTag) => savedUrlIds.contains(urlTag.urlId))
+        .map((urlTag) => urlTag.tagId)
+        .toSet();
+
+    // Id in the snapshot to id in the database.
+    final folderIds = <int?, int>{};
+    for (final folder in snapshot.folders) {
+      folderIds[folder.id] = await _importFolder(
+        folder,
+        isNeeded: savedFolderIds.contains(folder.id),
+      );
+    }
+    final tagIds = <int?, int>{};
+    for (final tag in snapshot.tags) {
+      tagIds[tag.id] = await _importTag(
+        tag,
+        isNeeded: savedTagIds.contains(tag.id),
+      );
+    }
+
+    for (final url in snapshot.urls) {
+      final folderId = folderIds[url.folderId];
+      if (folderId == null) throw FolderNotFoundException(url.folderId);
+
+      final urlTagIds = <int>[];
+      for (final urlTag in snapshot.urlTags) {
+        if (urlTag.urlId != url.id) continue;
+        final tagId = tagIds[urlTag.tagId];
+        if (tagId == null) throw TagNotFoundException(urlTag.tagId);
+        urlTagIds.add(tagId);
+      }
+
+      await createUrl(
+        Url(
+          url: url.url,
+          title: url.title,
+          metaImageUrl: url.metaImageUrl,
+          metaDescription: url.metaDescription,
+          folderId: folderId,
+          createdAt: url.createdAt,
+          updatedAt: url.updatedAt,
+          previewImageName: url.previewImageName,
+          trash: url.trash,
+        ),
+        urlTagIds,
+      );
+    }
+  }
+
+  /// Internal to [importSnapshot]. Returns the id of the folder named like
+  /// [folder], adding it if there is none. A trashed one that [isNeeded] by a
+  /// saved URL is made visible.
+  Future<int> _importFolder(Folder folder, {required bool isNeeded}) async {
+    final existing =
+        await findFolderByName(folder.folderName) ??
+        await findTrashedFolderByName(folder.folderName);
+    final existingId = existing?.id;
+    if (existing == null || existingId == null) {
+      return insertFolder(
+        Folder(folderName: folder.folderName, trash: folder.trash && !isNeeded),
+      );
+    }
+    if (existing.trash && isNeeded) {
+      await updateFolder(existing.copyWith(trash: false));
+    }
+    return existingId;
+  }
+
+  /// Like [_importFolder], for a tag.
+  Future<int> _importTag(Tag tag, {required bool isNeeded}) async {
+    final existing =
+        await findTagByName(tag.tagName) ??
+        await findTrashedTagByName(tag.tagName);
+    final existingId = existing?.id;
+    if (existing == null || existingId == null) {
+      return insertTag(
+        Tag(tagName: tag.tagName, trash: tag.trash && !isNeeded),
+      );
+    }
+    if (existing.trash && isNeeded) {
+      await updateTag(existing.copyWith(trash: false));
+    }
+    return existingId;
   }
 
   /// Throws [DuplicateUrlException] if any URL has the same id or a saved URL

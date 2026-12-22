@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -6,6 +8,7 @@ import 'package:keep_links/app/app.dart';
 import 'package:keep_links/app/app_bloc_observer.dart';
 import 'package:keep_links/core/utils/build_config.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
+import 'package:keep_links/core/data/files/downloads_storage.dart';
 import 'package:keep_links/core/di/injection.dart';
 import 'package:keep_links/features/logger/logger.dart';
 
@@ -25,6 +28,25 @@ Future<void> main() async {
   await bootstrap();
 
   runApp(const App());
+
+  // Not awaited, so file work doesn't delay the first frame.
+  unawaited(createExportFolder());
+}
+
+/// A failure is only logged; export creates the folder again.
+Future<void> createExportFolder() async {
+  try {
+    final downloadsStorage = GetIt.instance.get<DownloadsStorage>();
+    if (!downloadsStorage.isSupported) return;
+    await downloadsStorage.createExportFolder();
+  } catch (e, st) {
+    logError(
+      'Failed to create the export folder',
+      e,
+      stackTrace: st,
+      isShowToastInDebug: true,
+    );
+  }
 }
 
 Future<void> bootstrap() async {

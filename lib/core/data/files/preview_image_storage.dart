@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
@@ -68,6 +69,36 @@ class PreviewImageStorage {
     final fileName = '${_uuid.v4()}${p.extension(croppedFile.path)}';
     await File(croppedFile.path).copy(p.join(directory.path, fileName));
     return fileName;
+  }
+
+  /// Stores [bytes] as [fileName] and returns the name used.
+  ///
+  /// An existing image is never overwritten: if the name is taken, the current
+  /// time in milliseconds is used with the same extension, or the next free
+  /// millisecond.
+  Future<String> storeAs(String fileName, Uint8List bytes) async {
+    final directory = await _directory();
+    var name = fileName;
+    var time = DateTime.now().millisecondsSinceEpoch;
+    while (await File(p.join(directory.path, name)).exists()) {
+      name = '${time++}${p.extension(fileName)}';
+    }
+    final file = File(p.join(directory.path, name));
+    try {
+      await file.writeAsBytes(bytes, flush: true);
+    } catch (_) {
+      // Don't leave a partly written image behind.
+      if (await file.exists()) await file.delete();
+      rethrow;
+    }
+    return name;
+  }
+
+  /// Full path of the stored image [fileName], or `null` if it doesn't exist.
+  Future<String?> existingPath(String fileName) async {
+    final directory = await _directory();
+    final file = File(p.join(directory.path, fileName));
+    return await file.exists() ? file.path : null;
   }
 
   /// Deletes the stored image [fileName]. Does nothing if it doesn't exist.

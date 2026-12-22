@@ -177,6 +177,13 @@ class DatabaseUrlStore implements UrlStore {
       (await _dao).deleteTagAndUrlTags(tagId);
 
   @override
+  Future<DatabaseSnapshot> readSnapshot() async => (await _dao).readSnapshot();
+
+  @override
+  Future<void> importSnapshot(DatabaseSnapshot snapshot) async =>
+      (await _dao).importSnapshot(snapshot);
+
+  @override
   Future<void> seedDefaultFolderIfNotExist() async {
     for (final folder in AppDefaults.defaultFolders) {
       final existing = await findFolderByName(folder.folderName);

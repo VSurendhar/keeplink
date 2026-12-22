@@ -4,9 +4,11 @@ import 'package:keep_links/core/data/database/entity/folder.dart';
 import 'package:keep_links/core/data/database/entity/tag.dart';
 import 'package:keep_links/core/data/database/entity/url.dart';
 import 'package:keep_links/core/data/database/entity/url_tag.dart';
+import 'package:keep_links/core/data/database/models/database_snapshot.dart';
 
 export 'package:keep_links/core/data/database/database_url_store.dart';
 export 'package:keep_links/core/data/database/mock_url_store.dart';
+export 'package:keep_links/core/data/database/models/database_snapshot.dart';
 export 'package:keep_links/core/data/database/url_store_switcher.dart';
 
 @lazySingleton
@@ -304,6 +306,29 @@ abstract class UrlStore {
   ///
   /// Safe to call on every app start: existing tags are left unchanged.
   Future<void> seedDefaultTagsIfNotExist();
+
+  /// Returns all folders, tags, URLs and URL-tag links, saved and trashed. The
+  /// database store reads them in one transaction.
+  Future<DatabaseSnapshot> readSnapshot();
+
+  /// Adds the folders, tags and URLs of [snapshot] to the store. Returns
+  /// nothing.
+  ///
+  /// The ids in [snapshot] only tie its entries together; new ids are given.
+  /// The database store runs it in one transaction, so on failure nothing is
+  /// added.
+  ///
+  /// A folder or tag with the same name as an existing one, trashed or not,
+  /// reuses it. It is made visible again if a saved URL of [snapshot] needs it.
+  /// URLs are added like with [createUrl], trashed ones into the trash.
+  ///
+  /// Special cases:
+  /// - **Duplicate URL or title**: throws `DuplicateUrlException` or
+  ///   `DuplicateTitleException` for a saved URL of [snapshot], as
+  ///   [createUrl] does.
+  /// - **Missing folder or tag**: throws `FolderNotFoundException` or
+  ///   `TagNotFoundException` if [snapshot] refers to one it doesn't have.
+  Future<void> importSnapshot(DatabaseSnapshot snapshot);
 
   /// Counts how many times each id appears in [ids], e.g. `[1, 1, 4]` gives
   /// `{1: 2, 4: 1}`. Used for URL counts per folder and per tag.
