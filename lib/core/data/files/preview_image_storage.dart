@@ -79,6 +79,16 @@ class PreviewImageStorage {
     }
   }
 
+  /// File names of all stored images, in no particular order.
+  Future<List<String>> listFileNames() async {
+    final directory = await _directory();
+    return directory
+        .list()
+        .where((entity) => entity is File)
+        .map((entity) => p.basename(entity.path))
+        .toList();
+  }
+
   /// Full path of the stored image [fileName], for display.
   ///
   /// Returns `null` until the folder has been resolved, which [store] and

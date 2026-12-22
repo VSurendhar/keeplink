@@ -1,6 +1,6 @@
 # Startup Sweep
 
-Status: planned, not implemented.
+Status: implemented in `StartupSweepBloc` (`lib/features/startup_sweep/`), started by `HomePage`.
 
 The planned startup cleanup deletes preview images in the `keep_links/` folder that no link uses.
 
