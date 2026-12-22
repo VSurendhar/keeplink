@@ -10,8 +10,7 @@ import 'package:keep_links/features/startup_sweep/bloc/startup_sweep_state.dart'
 /// `spec/startup_sweep.md`.
 ///
 /// An image is in use while any link points to it, saved or trashed, so only
-/// images that no link points to are deleted. Links are never changed: a link
-/// whose image file is missing is only logged.
+/// images that no link points to are deleted. Links are never changed.
 class StartupSweepBloc extends Bloc<StartupSweepEvent, StartupSweepState> {
   StartupSweepBloc({
     required PreviewImageStorage previewImageStorage,
@@ -40,13 +39,6 @@ class StartupSweepBloc extends Bloc<StartupSweepEvent, StartupSweepState> {
       final trashedUrls = await _urlStore.findTrashedUrls().first;
       final usedNames = _imageNamesOf([...savedUrls, ...trashedUrls]);
       final storedNames = (await _previewImageStorage.listFileNames()).toSet();
-
-      for (final url in savedUrls) {
-        final name = url.previewImageName;
-        if (name != null && !storedNames.contains(name)) {
-          logError('Saved link ${url.id} has no image file: $name', null);
-        }
-      }
 
       for (final name in storedNames.difference(usedNames)) {
         try {
