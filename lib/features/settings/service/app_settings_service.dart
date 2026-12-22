@@ -21,6 +21,16 @@ class AppSettingsService {
     await _box.put(SettingsKeys.trashRetention, period);
   }
 
+  Future<void> saveSeenPrivacyPolicyVersion(int version) async {
+    await _box.put(SettingsKeys.seenPrivacyPolicyVersion, version);
+  }
+
+  /// The privacy policy version the user last opened, or `null` if none.
+  int? get seenPrivacyPolicyVersion {
+    final value = _box.get(SettingsKeys.seenPrivacyPolicyVersion);
+    return value is int ? value : null;
+  }
+
   AppLanguage get appLanguage =>
       _box.get(SettingsKeys.appLanguage, defaultValue: AppDefaults.appLanguage);
 
