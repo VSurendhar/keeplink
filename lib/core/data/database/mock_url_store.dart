@@ -568,6 +568,121 @@ class MockUrlStore implements UrlStore {
   }
 
   @override
+  Future<DatabaseSnapshot> readSnapshot() async => DatabaseSnapshot(
+    folders: List.of(_folders),
+    tags: List.of(_tags),
+    urls: List.of(_urls),
+    urlTags: List.of(_urlTags),
+  );
+
+  @override
+  Future<void> importSnapshot(DatabaseSnapshot snapshot) async {
+    // Stands in for the database's transaction: restored on any failure.
+    final before = await readSnapshot();
+    try {
+      await _addSnapshot(snapshot);
+    } catch (_) {
+      _replace(_folders, before.folders);
+      _replace(_tags, before.tags);
+      _replace(_urls, before.urls);
+      _replace(_urlTags, before.urlTags);
+      rethrow;
+    } finally {
+      _notifyFolders();
+      _notifyTags();
+      _notifyUrlTags();
+      _notifyUrls();
+    }
+  }
+
+  static void _replace<T>(List<T> target, List<T> items) => target
+    ..clear()
+    ..addAll(items);
+
+  Future<void> _addSnapshot(DatabaseSnapshot snapshot) async {
+    final savedUrls = snapshot.urls.where((url) => !url.trash).toList();
+    final savedUrlIds = savedUrls.map((url) => url.id).toSet();
+    final savedFolderIds = savedUrls.map((url) => url.folderId).toSet();
+    final savedTagIds = snapshot.urlTags
+        .where((urlTag) => savedUrlIds.contains(urlTag.urlId))
+        .map((urlTag) => urlTag.tagId)
+        .toSet();
+
+    // Id in the snapshot to id in this store.
+    final folderIds = <int?, int>{};
+    for (final folder in snapshot.folders) {
+      final isNeeded = savedFolderIds.contains(folder.id);
+      final index = _folders.indexWhere(
+        (item) => item.folderName == folder.folderName,
+      );
+      if (index == -1) {
+        final id = _folderIdSeq++;
+        _folders.add(
+          Folder(
+            id: id,
+            folderName: folder.folderName,
+            trash: folder.trash && !isNeeded,
+          ),
+        );
+        folderIds[folder.id] = id;
+        continue;
+      }
+      final existing = _folders[index];
+      if (existing.trash && isNeeded) {
+        _folders[index] = existing.copyWith(trash: false);
+      }
+      folderIds[folder.id] = existing.id ?? -1;
+    }
+
+    final tagIds = <int?, int>{};
+    for (final tag in snapshot.tags) {
+      final isNeeded = savedTagIds.contains(tag.id);
+      final index = _tags.indexWhere((item) => item.tagName == tag.tagName);
+      if (index == -1) {
+        final id = _tagIdSeq++;
+        _tags.add(
+          Tag(id: id, tagName: tag.tagName, trash: tag.trash && !isNeeded),
+        );
+        tagIds[tag.id] = id;
+        continue;
+      }
+      final existing = _tags[index];
+      if (existing.trash && isNeeded) {
+        _tags[index] = existing.copyWith(trash: false);
+      }
+      tagIds[tag.id] = existing.id ?? -1;
+    }
+
+    for (final url in snapshot.urls) {
+      final folderId = folderIds[url.folderId];
+      if (folderId == null) throw FolderNotFoundException(url.folderId);
+
+      final urlTagIds = <int>[];
+      for (final urlTag in snapshot.urlTags) {
+        if (urlTag.urlId != url.id) continue;
+        final tagId = tagIds[urlTag.tagId];
+        if (tagId == null) throw TagNotFoundException(urlTag.tagId);
+        urlTagIds.add(tagId);
+      }
+
+      await createUrl(
+        url: Url(
+          url: url.url,
+          title: url.title,
+          metaImageUrl: url.metaImageUrl,
+          metaDescription: url.metaDescription,
+          folderId: folderId,
+          createdAt: url.createdAt,
+          updatedAt: url.updatedAt,
+          previewImageName: url.previewImageName,
+          trash: url.trash,
+        ),
+        tagIds: urlTagIds,
+      );
+    }
+  }
+
+  @override
   Future<void> seedDefaultFolderIfNotExist() async {
     for (final folder in AppDefaults.defaultFolders) {
       final existing = await findFolderByName(folder.folderName);
