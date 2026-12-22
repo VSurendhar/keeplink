@@ -13,10 +13,7 @@ class ExportConfirmationWidget extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       content: Text(
         'Export all data to Downloads?',
-        style: TextStyle(
-          fontSize: 16,
-          color: KeepLinksColors.headerTitleColor,
-        ),
+        style: TextStyle(fontSize: 16, color: KeepLinksColors.headerTitleColor),
       ),
       actions: [
         TextButton(
