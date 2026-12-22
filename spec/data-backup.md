@@ -40,6 +40,7 @@ The user can export their data to a ZIP file and import it again, from the Setti
 - This is Android only for now. iOS is out of scope until it is decided.
 - When the app opens, it creates `Downloads/keep_links/exports/` by adding an empty `.nomedia` file there with `MediaStore` (relative path `Download/keep_links/exports/`). An empty folder can't be made with `MediaStore`, so the `.nomedia` file is what creates the folder. It also keeps the folder out of the gallery.
 - If the `.nomedia` file is already there, nothing is added: check first, so `MediaStore` does not create a renamed copy.
+- Android allows a `.nomedia` file in the Downloads collection; WhatsApp does the same.
 - `MediaStore` is an Android API, so this needs a platform channel with a small Kotlin side.
 - Creating it must not stop the app from starting: errors are caught and logged, per the error handling rule for startup code. Export creates the folders again if they are missing.
 
@@ -77,7 +78,3 @@ The user can export their data to a ZIP file and import it again, from the Setti
 - The import succeeds only if every folder, tag, link and image is imported. If any step fails, nothing is imported.
 - Images copied before a failure are deleted again. Any image left over is also removed by the [startup sweep](startup_sweep.md), which deletes images that no link uses.
 - Every store and file call is wrapped in `try/catch` in the BLoC, per the error handling rule.
-
-## Open questions
-
-- Whether `MediaStore` allows a file named `.nomedia` in the Downloads collection. It has to be tried on a real device. If it is refused, use a visible placeholder file name, or let the user pick the folder in the save dialog.
