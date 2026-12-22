@@ -1,15 +1,20 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
+import 'package:keep_links/core/data/files/downloads_storage.dart';
 import 'package:keep_links/features/home/constants/constants.dart';
 import 'package:keep_links/features/privacy_policy/bloc/privacy_policy_bloc.dart';
 import 'package:keep_links/features/privacy_policy/bloc/privacy_policy_event.dart';
 import 'package:keep_links/features/settings/bloc/app_settings_bloc.dart';
 import 'package:keep_links/features/settings/bloc/app_settings_event.dart';
 import 'package:keep_links/features/settings/bloc/app_settings_state.dart';
+import 'package:keep_links/features/settings/service/backup_export_service.dart';
+import 'package:keep_links/features/settings/service/backup_import_service.dart';
 import 'package:keep_links/features/settings/view/widgets/erase_all_confirmation_widget.dart';
+import 'package:keep_links/features/settings/view/widgets/export_confirmation_widget.dart';
 import 'package:keep_links/features/theme/colors.dart';
 import 'package:keep_links/features/theme/theme.dart';
 import 'package:keep_links/utils/utils.dart';
@@ -20,8 +25,12 @@ class AppSettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) =>
-          AppSettingsBloc(urlStoreProvider: GetIt.instance.get<UrlStore>),
+      create: (context) => AppSettingsBloc(
+        urlStoreProvider: GetIt.instance.get<UrlStore>,
+        backupExportService: GetIt.instance.get<BackupExportService>(),
+        backupImportService: GetIt.instance.get<BackupImportService>(),
+        downloadsStorage: GetIt.instance.get<DownloadsStorage>(),
+      ),
       child: AppSettingsView(),
     );
   }
@@ -43,6 +52,8 @@ class AppSettingsView extends StatelessWidget {
           Utils.showToast(action.message);
         } else if (action is ShowEraseDialog) {
           _showEraseDataConfirmation(context);
+        } else if (action is ShowExportDialog) {
+          _showExportConfirmation(context);
         }
 
         // Clear the action immediately so the same action can be re-triggered.
@@ -84,6 +95,8 @@ class AppSettingsView extends StatelessWidget {
                   const SizedBox(height: 16),
                   _buildPrivacyPolicyCard(context),
                   const SizedBox(height: 16),
+                  if (defaultTargetPlatform == TargetPlatform.android)
+                    ..._buildBackupCards(context, state),
                   _buildEraseDataCard(context),
                   const SizedBox(height: paddingForBottomNavBar),
                 ],
@@ -96,6 +109,49 @@ class AppSettingsView extends StatelessWidget {
   }
 
   Widget _buildPrivacyPolicyCard(BuildContext context) {
+    return _buildActionCard(
+      icon: Symbols.privacy_tip,
+      title: 'Privacy Policy',
+      trailingIcon: Symbols.open_in_new,
+      onTap: () {
+        context.read<PrivacyPolicyBloc>().add(const OnVisitClicked());
+      },
+    );
+  }
+
+  List<Widget> _buildBackupCards(BuildContext context, AppSettingsState state) {
+    final bloc = context.read<AppSettingsBloc>();
+    return [
+      _buildActionCard(
+        icon: Symbols.upload,
+        title: 'Export',
+        onTap: () => bloc.add(const ShowExportDialogRequested()),
+      ),
+      const SizedBox(height: 16),
+      _buildActionCard(
+        icon: Symbols.download,
+        title: 'Import',
+        onTap: () => bloc.add(const ImportRequested()),
+      ),
+      const SizedBox(height: 16),
+      if (state.backupStatus == AppSettingsBackupStatus.importing) ...[
+        const LinearProgressIndicator(),
+        const SizedBox(height: 8),
+        Text(
+          'Import is processing.',
+          style: TextStyle(color: KeepLinksColors.headerSubTitleColor),
+        ),
+        const SizedBox(height: 16),
+      ],
+    ];
+  }
+
+  Widget _buildActionCard({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+    IconData? trailingIcon,
+  }) {
     final borderRadius = BorderRadius.circular(24);
 
     return Material(
@@ -109,26 +165,23 @@ class AppSettingsView extends StatelessWidget {
       child: ListTile(
         shape: RoundedRectangleBorder(borderRadius: borderRadius),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        leading: Icon(
-          Symbols.privacy_tip,
-          color: KeepLinksColors.appBarTitleColor,
-        ),
+        leading: Icon(icon, color: KeepLinksColors.appBarTitleColor),
         title: Text(
-          'Privacy Policy',
+          title,
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w500,
             color: KeepLinksColors.headerTitleColor,
           ),
         ),
-        trailing: Icon(
-          Symbols.open_in_new,
-          size: 20,
-          color: KeepLinksColors.headerSubTitleColor,
-        ),
-        onTap: () {
-          context.read<PrivacyPolicyBloc>().add(const OnVisitClicked());
-        },
+        trailing: trailingIcon == null
+            ? null
+            : Icon(
+                trailingIcon,
+                size: 20,
+                color: KeepLinksColors.headerSubTitleColor,
+              ),
+        onTap: onTap,
       ),
     );
   }
@@ -182,6 +235,17 @@ class AppSettingsView extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  void _showExportConfirmation(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (_) => ExportConfirmationWidget(
+        onExport: () {
+          context.read<AppSettingsBloc>().add(const ExportRequested());
+        },
       ),
     );
   }
