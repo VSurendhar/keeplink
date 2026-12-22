@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:keep_links/core/data/database/url_store.dart';
+import 'package:keep_links/core/data/files/preview_image_storage.dart';
 import 'package:keep_links/features/dashboard/view/dashboard_page.dart';
 import 'package:keep_links/features/developer_options/view/developer_option_page.dart';
 import 'package:keep_links/features/folder/view/folder_page.dart';
@@ -12,6 +14,8 @@ import 'package:keep_links/features/privacy_policy/bloc/privacy_policy_event.dar
 import 'package:keep_links/features/privacy_policy/bloc/privacy_policy_state.dart';
 import 'package:keep_links/features/privacy_policy/view/show_privacy_policy_sheet.dart';
 import 'package:keep_links/features/settings/service/app_settings_service.dart';
+import 'package:keep_links/features/startup_sweep/bloc/startup_sweep_bloc.dart';
+import 'package:keep_links/features/startup_sweep/bloc/startup_sweep_event.dart';
 import 'package:keep_links/features/settings/view/app_settings_page.dart';
 import 'package:keep_links/utils/utils.dart';
 
@@ -27,6 +31,14 @@ class HomePage extends StatelessWidget {
           create: (_) => PrivacyPolicyBloc(
             appSettingsService: GetIt.instance.get<AppSettingsService>(),
           )..add(const OnInitEvent()),
+        ),
+        BlocProvider(
+          // Lazy would skip the sweep: nothing reads this bloc.
+          lazy: false,
+          create: (_) => StartupSweepBloc(
+            previewImageStorage: GetIt.instance.get<PreviewImageStorage>(),
+            urlStore: GetIt.instance.get<UrlStore>(),
+          )..add(const OnSweepRequested()),
         ),
       ],
       child: const HomeView(),
