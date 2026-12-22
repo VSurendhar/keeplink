@@ -481,10 +481,7 @@ abstract class UrlDao {
     final existingId = existing?.id;
     if (existing == null || existingId == null) {
       return insertFolder(
-        Folder(
-          folderName: folder.folderName,
-          trash: folder.trash && !isNeeded,
-        ),
+        Folder(folderName: folder.folderName, trash: folder.trash && !isNeeded),
       );
     }
     if (existing.trash && isNeeded) {
