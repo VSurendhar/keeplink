@@ -14,14 +14,15 @@ The user can export their data to a ZIP file and import it again, from the Setti
 
 ### The JSON file
 
-- It holds all folders, all tags and all links, with the text details: folder name, tag name, URL, title and the other text fields.
+- It holds all folders, all tags and all links, saved and trashed, with the text details: folder name, tag name, URL, title and the other text fields.
+- Each link has a flag that says whether it is in the trash. A trashed link is imported into the trash again, with its folder and tags.
 - Folders and tags have their own generated ids, not their database ids. The ids are simple counters: folder 1, folder 2, folder 3, and tag 1, tag 2, tag 3.
 - A link refers to its folder and its tags by these counter ids.
 - A link refers to its preview image by the image's file name in `images/`.
 
 ### The images
 
-- Every preview image that a link uses is copied into `images/` on export.
+- Every preview image that a link uses, saved or trashed, is copied into `images/` on export.
 - On import, the images are copied into the preview image folder together with the links that use them.
 
 ## Model
@@ -54,6 +55,7 @@ The user can export their data to a ZIP file and import it again, from the Setti
 - **Tag**: if a tag with the same name exists, use the existing tag.
 - **URL**: if a saved link has the same URL, show the toast "Duplicate link found".
 - **Title**: if a saved link has the same title, show the toast "Duplicate title found".
+- Duplicates are checked against saved links only, and only for links that are saved in the backup. A trashed link can share its URL and title with any other link, as in the trash. See `createUrl` in `UrlStore`.
 - The toast texts are the same as in the trash. See `_restoreFailureMessage` in `TrashBloc`.
 - A duplicate URL or title is reported by throwing the exception, as when restoring a link from the trash. The existing folder or tags are still reused for a link that has no duplicate.
 
@@ -66,6 +68,5 @@ The user can export their data to a ZIP file and import it again, from the Setti
 
 ## Open questions
 
-- Whether links in the trash are part of the backup, with their images.
 - A preview image whose file name already exists in the preview image folder: it needs a new name, and the imported link must point to it.
 - Where the Downloads folder can be chosen on Android and iOS, because the system file dialogs limit which folder an app can write to and open.
