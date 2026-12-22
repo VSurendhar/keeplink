@@ -23,6 +23,7 @@ The user can export their data to a ZIP file and import it again, from the Setti
 ### The images
 
 - Every preview image that a link uses, saved or trashed, is copied into `images/` on export.
+- If a link's preview image file is already missing from the phone, the export still succeeds and that link's image file name is left empty in `backup.json`. Such a link does not count as corrupted on import.
 - On import, the images are copied into the preview image folder together with the links that use them.
 - Before copying an image, check whether its file name already exists in the preview image folder:
   - **Not there**: copy it under the same name and keep the link pointing to it.
@@ -58,9 +59,20 @@ The user can export their data to a ZIP file and import it again, from the Setti
 1. Tapping **Import** opens the file picker at the Downloads folder.
 2. The picker accepts ZIP files only.
 3. After a file is chosen, show a linear loading bar with the text "Import is processing."
-4. While importing, check for duplicates (see below).
-5. If anything goes wrong, show the toast "Error, something went wrong while importing."
-6. Only when every step has succeeded, including copying the images, is the import done. Then show the toast "Import done".
+4. Check that the file is a valid backup (see below).
+5. While importing, check for duplicates (see below).
+6. If the file is corrupted, show the toast "Error, the file is corrupted." For any other failure, except a duplicate, show the toast "Error, something went wrong while importing."
+7. Only when every step has succeeded, including copying the images, is the import done. Then show the toast "Import done".
+
+## File check
+
+- The `.zip` extension is not proof of the format, so the content of the chosen file is checked.
+- The file is treated as corrupted if any of these is true:
+  - It is not a valid ZIP file.
+  - A file inside it cannot be extracted.
+  - `backup.json` is missing, is not valid JSON, or does not match the model.
+  - A link refers to a folder id, tag id or image file name that is not in the backup.
+- The whole file is checked before anything is written to the database or the preview image folder.
 
 ## Duplicates
 
