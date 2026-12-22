@@ -16,6 +16,11 @@ final class OnVisitClicked extends PrivacyPolicyEvent {
   const OnVisitClicked();
 }
 
+/// The "policy changed" sheet was closed without tapping "Visit".
+final class OnSheetDismissed extends PrivacyPolicyEvent {
+  const OnSheetDismissed();
+}
+
 final class OnActionHandled extends PrivacyPolicyEvent {
   const OnActionHandled();
 }

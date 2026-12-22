@@ -12,6 +12,7 @@ class PrivacyPolicyBloc extends Bloc<PrivacyPolicyEvent, PrivacyPolicyState> {
       super(const PrivacyPolicyState()) {
     on<OnInitEvent>(_onInit);
     on<OnVisitClicked>(_onVisitClicked);
+    on<OnSheetDismissed>(_onSheetDismissed);
     on<OnActionHandled>(_onActionHandled);
   }
 
@@ -53,6 +54,17 @@ class PrivacyPolicyBloc extends Bloc<PrivacyPolicyEvent, PrivacyPolicyState> {
       );
       return;
     }
+    await _saveSeenVersion();
+  }
+
+  /// The sheet was closed without tapping "Visit" (back, swipe or tap outside).
+  /// The user has been told about the change, so the version counts as seen.
+  Future<void> _onSheetDismissed(
+    OnSheetDismissed event,
+    Emitter<PrivacyPolicyState> emit,
+  ) => _saveSeenVersion();
+
+  Future<void> _saveSeenVersion() async {
     try {
       await _appSettingsService.saveSeenPrivacyPolicyVersion(
         kPrivacyPolicyVersion,

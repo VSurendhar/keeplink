@@ -87,7 +87,11 @@ class HomeView extends StatelessWidget {
         Utils.showToast(action.message);
       case ShowPrivacyPolicySheet():
         final isVisitTapped = await showPrivacyPolicySheet(context);
-        if (isVisitTapped == true) bloc.add(const OnVisitClicked());
+        bloc.add(
+          isVisitTapped == true
+              ? const OnVisitClicked()
+              : const OnSheetDismissed(),
+        );
     }
   }
 
