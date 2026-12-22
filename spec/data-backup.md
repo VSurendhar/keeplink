@@ -35,6 +35,11 @@ The user can export their data to a ZIP file and import it again, from the Setti
 - Use a JSON serialization library with `build_runner` to generate the code.
 - Like every model, it overrides `toString()`.
 
+## Export folder
+
+- The app creates `Downloads/keep_links/exports/` when it opens, so the folder is ready before the first export.
+- Creating it must not stop the app from starting: errors are caught and logged, per the error handling rule for startup code. Export creates the folders again if they are missing.
+
 ## Settings page
 
 - Add two cards: **Export** and **Import**.
@@ -72,4 +77,4 @@ The user can export their data to a ZIP file and import it again, from the Setti
 
 ## Open questions
 
-- Whether the app can create `keep_links/exports` inside Downloads and write there on Android and iOS, because the system file dialogs and storage rules limit which folders an app can write to and open. If it can't, the user picks the folder in the save dialog.
+- Whether the app can create `keep_links/exports` inside Downloads when it opens, on Android and iOS. From Android 10, apps can't create folders in Downloads through plain file access, and an empty folder can't be made with MediaStore; the folder may only appear once the first export is saved. iOS has no shared Downloads folder. If the folders can't be created, the user picks the folder in the save dialog.
