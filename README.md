@@ -13,10 +13,6 @@ A simple, tidy home for the links you want to keep. Save, organise, search and r
 - 📁 **Folders** to group links, each with its own search and sort.
 - ✏️ **Edit** any saved link.
 - 🗑️ **Trash**: deleted links go to the trash first. Restore them, delete them permanently, or empty it. Nothing is removed automatically.
-- 🧹 **Duplicate checks** for URLs, titles, folder names and tag names.
-- ⚙️ **Settings**: erase all data, and read the privacy policy.
-- 🔒 **Privacy policy prompt**: you are told when the policy changes, and the app remembers which version you have seen.
-- 🛡️ **Release hardening**: signed release builds, crash logging and Mixpanel analytics.
 
 Everything is stored locally on your device. The full scope is in the [Roadmap](documents/roadmap.md).
 
@@ -76,4 +72,4 @@ fvm dart run build_runner build --delete-conflicting-outputs
 Format code under lib directory to maintain the uniform formatting practice
 ```bash
 fvm dart format lib/
-```
+```
