@@ -97,7 +97,7 @@ class AppSettingsView extends StatelessWidget {
                   const SizedBox(height: 16),
                   if (defaultTargetPlatform == TargetPlatform.android)
                     ..._buildBackupCards(context, state),
-                  _buildEraseDataCard(context),
+                  _buildEraseDataCard(context, state.isErasing),
                   const SizedBox(height: paddingForBottomNavBar),
                 ],
               ),
@@ -186,7 +186,7 @@ class AppSettingsView extends StatelessWidget {
     );
   }
 
-  Widget _buildEraseDataCard(BuildContext context) {
+  Widget _buildEraseDataCard(BuildContext context, bool isErasing) {
     const dangerActionColor = Color(0xFFBA1A1A);
 
     return Material(
@@ -217,11 +217,19 @@ class AppSettingsView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 alignment: Alignment.center,
-                child: const Icon(
-                  Symbols.delete_forever,
-                  color: dangerActionColor,
-                  size: 18,
-                ),
+                child: isErasing
+                    ? const SizedBox.square(
+                        dimension: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: dangerActionColor,
+                        ),
+                      )
+                    : const Icon(
+                        Symbols.delete_forever,
+                        color: dangerActionColor,
+                        size: 18,
+                      ),
               ),
               const SizedBox(width: 12),
               const Text(
