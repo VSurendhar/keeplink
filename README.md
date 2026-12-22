@@ -1,8 +1,32 @@
-# Keep Links
+# 🔗 Keep Links
 
-A link management Flutter application for saving, reading, updating and deleting URLs.
+A simple, tidy home for the links you want to keep. Save, organise, search and revisit URLs on Android and iOS.
 
-The main goal of the application is to bring AI-based categorization and search to saved links.
+> **Version 1.0** is out. 🎉 The long-term goal is AI-based categorisation and search for saved links, and this release lays the groundwork with a solid, offline-first core.
+
+## ✨ What's in 1.0
+
+- 📝 **Save links** with a title, URL, folder and tags. New folders and tags can be created on the spot.
+- 📥 **Share to save** (Android): send a link from Chrome or any app and it opens the create-link form, pre-filled.
+- 🔍 **Search and filter** by title or URL, and tap a tag to narrow the list.
+- ↕️ **Sort** by last updated, newest created, or title (A-Z / Z-A).
+- 📁 **Folders** to group links, each with its own search and sort.
+- ✏️ **Edit** any saved link.
+- 🗑️ **Trash**: deleted links go to the trash first. Restore them, delete them permanently, or empty it. Nothing is removed automatically.
+- 🧹 **Duplicate checks** for URLs, titles, folder names and tag names.
+- ⚙️ **Settings**: erase all data, and read the privacy policy.
+- 🔒 **Privacy policy prompt**: you are told when the policy changes, and the app remembers which version you have seen.
+- 🛡️ **Release hardening**: signed release builds, crash logging and Mixpanel analytics.
+
+Everything is stored locally on your device. The full scope is in the [Roadmap](documents/roadmap.md).
+
+## 🚧 Not in 1.0
+
+Link metadata previews, AI features, favourites, theme and language options, backup, trash auto-delete, and receiving shared links on iOS. Version 2 plans are in the [Roadmap](documents/roadmap.md).
+
+## 📦 Download
+
+Grab the latest signed build from the [Releases](https://github.com/VSurendhar/mindful_links/releases) page. Play Store assets (screenshots, listing images and promo video) live in [`play_store/v1`](play_store/v1).
 
 ## Documentation
 
