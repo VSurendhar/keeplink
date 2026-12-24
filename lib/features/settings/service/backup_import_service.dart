@@ -8,6 +8,7 @@ import 'package:keep_links/core/data/database/entity/tag.dart';
 import 'package:keep_links/core/data/database/entity/url.dart';
 import 'package:keep_links/core/data/database/entity/url_tag.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
+import 'package:keep_links/core/data/files/delete_temporary_file.dart';
 import 'package:keep_links/core/data/files/preview_image_storage.dart';
 import 'package:keep_links/features/logger/logger.dart';
 import 'package:keep_links/features/settings/service/backup_archive.dart';
@@ -24,8 +25,18 @@ class BackupImportService {
 
   /// Imports the backup file at [path] into [urlStore].
   ///
-  /// The whole file is checked before anything is written.
+  /// [path] is a temporary copy, which is deleted whether or not the import
+  /// succeeds.
   Future<void> import(UrlStore urlStore, String path) async {
+    try {
+      await _importFile(urlStore, path);
+    } finally {
+      await deleteTemporaryFile(File(path));
+    }
+  }
+
+  /// The whole file is checked before anything is written.
+  Future<void> _importFile(UrlStore urlStore, String path) async {
     final archive = await _decode(await File(path).readAsBytes());
 
     // Name in the backup to the name it was stored under.

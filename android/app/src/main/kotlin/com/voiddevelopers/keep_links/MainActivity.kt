@@ -47,6 +47,8 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Left over if the app was killed during an import.
+        importCopy().delete()
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "keep_links/downloads")
             .setMethodCallHandler(::onMethodCall)
     }
@@ -116,7 +118,7 @@ class MainActivity : FlutterFragmentActivity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 saveWithMediaStore(fileName, source)
             } else {
-                val file = File(legacyExportFolder(), fileName)
+                val file = File(exportFolder(), fileName)
                 try {
                     source.copyTo(file, overwrite = true)
                 } catch (e: IOException) {
@@ -141,9 +143,9 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
-    /** The export folder on Android 9 and older, created if missing. */
+    /** The export folder as a file path, created if missing. */
     @Suppress("DEPRECATION")
-    private fun legacyExportFolder(): File {
+    private fun exportFolder(): File {
         val downloads =
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         val folder = File(downloads, EXPORT_SUB_FOLDER)
@@ -155,22 +157,23 @@ class MainActivity : FlutterFragmentActivity() {
 
     /** Adds `.nomedia`, which also creates the export folder. */
     private fun ensureNoMediaFile() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            addNoMediaFile()
+        // Only Android 10 can't write to Downloads by file path. Android 11 and newer
+        // can, and their MediaStore renames a file name that starts with a dot.
+        if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
+            addNoMediaFileWithMediaStore()
         } else {
-            addLegacyNoMediaFile()
+            createNoMediaFile()
         }
     }
 
-    private fun addLegacyNoMediaFile() {
-        val noMedia = File(legacyExportFolder(), NO_MEDIA)
-        if (!noMedia.exists() && !noMedia.createNewFile()) {
-            throw IOException("Could not create $noMedia")
-        }
+    private fun createNoMediaFile() {
+        val noMedia = File(exportFolder(), NO_MEDIA)
+        // `createNewFile` returns false, without failing, if the file is already there.
+        if (!noMedia.exists()) noMedia.createNewFile()
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun addNoMediaFile() {
+    private fun addNoMediaFileWithMediaStore() {
         if (hasNoMediaFile()) return
         val uri = insertDownload(NO_MEDIA, "application/octet-stream", pending = false)
         // A file from an earlier install may be hidden from the query above.
@@ -228,11 +231,19 @@ class MainActivity : FlutterFragmentActivity() {
         contentResolver.openOutputStream(uri) ?: throw IOException("Cannot write $uri")
 
     private fun copyToCache(uri: Uri): String {
-        val copy = File(cacheDir, "import.zip")
+        val copy = importCopy()
         val input = contentResolver.openInputStream(uri) ?: throw IOException("Cannot read $uri")
-        input.use { source -> copy.outputStream().use { source.copyTo(it) } }
+        try {
+            input.use { source -> copy.outputStream().use { source.copyTo(it) } }
+        } catch (e: IOException) {
+            copy.delete()
+            throw e
+        }
         return copy.path
     }
+
+    /** Where the picked ZIP is copied to. Dart deletes it after the import. */
+    private fun importCopy() = File(cacheDir, "import.zip")
 
     private class PermissionDeniedException : Exception("Storage permission was refused")
 

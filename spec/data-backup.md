@@ -39,10 +39,10 @@ The tasks are in the order to build them. After each one, run `dart analyze` on 
 ### Android side
 
 5. [x] **Export folder.** Add a platform channel with a small Kotlin side (`MainActivity.kt`) and its Dart class in `lib/core/data/files/`.
-    - When the app opens, create `Downloads/keep_links/exports/` by adding an empty `.nomedia` file with `MediaStore` (relative path `Download/keep_links/exports/`). `MediaStore` can't make an empty folder. The file also keeps the folder out of the gallery, and Android allows it in the Downloads collection.
+    - When the app opens, create `Downloads/keep_links/exports/` with an empty `.nomedia` file, which keeps the folder out of the gallery. The file is created by its path. Android 10 can't write to Downloads that way, so it uses `MediaStore` (which can't make an empty folder; Android 11 and newer would rename the file).
     - On Android 9 or older, this is skipped until the storage permission is granted.
     - Export adds the file too, on every Android version, if it is missing.
-    - Check first, so `MediaStore` doesn't add a renamed copy. The app may not see a file that an earlier install made, so a renamed copy is removed again.
+    - On Android 10, check first, so `MediaStore` doesn't add a renamed copy. The app may not see a file that an earlier install made, so a renamed copy is removed again.
     - A failure is logged and doesn't stop the app from starting.
 
 6. [x] **Saving and picking files** on the same channel:
@@ -78,6 +78,7 @@ The tasks are in the order to build them. After each one, run `dart analyze` on 
     - If a file name is **not there**, keep it. If it is **already there**, name the copy after the current time in milliseconds, keeping the extension, and point the imported link to the new name. If that name is taken too, wait one millisecond and take the next one. An existing image is never overwritten.
     - Then import the data (task 4).
     - If anything fails, delete the images copied in this run. The [startup sweep](startup_sweep.md) removes any left over.
+    - Delete the picked file's copy in the cache, whether or not the import succeeds. A copy left by a killed app is removed at the next start.
 
 11. [x] **Import card** on `AppSettingsPage`.
     - Tapping **Import** opens the file picker (task 6). Cancelling does nothing.

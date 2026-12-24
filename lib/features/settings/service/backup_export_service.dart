@@ -3,9 +3,9 @@ import 'dart:isolate';
 
 import 'package:injectable/injectable.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
+import 'package:keep_links/core/data/files/delete_temporary_file.dart';
 import 'package:keep_links/core/data/files/downloads_storage.dart';
 import 'package:keep_links/core/data/files/preview_image_storage.dart';
-import 'package:keep_links/features/logger/logger.dart';
 import 'package:keep_links/features/settings/models/backup_data.dart';
 import 'package:keep_links/features/settings/models/backup_folder.dart';
 import 'package:keep_links/features/settings/models/backup_link.dart';
@@ -34,7 +34,7 @@ class BackupExportService {
       await _writeZip(zip.path, data, imagePaths);
       await _downloadsStorage.saveExport(fileName, zip.path);
     } finally {
-      await _deleteTemporary(zip);
+      await deleteTemporaryFile(zip);
     }
   }
 
@@ -44,15 +44,6 @@ class BackupExportService {
     BackupData data,
     Map<String, String> imagePaths,
   ) => Isolate.run(() => BackupArchive.write(zipPath, data, imagePaths));
-
-  /// Failures are only logged, so the export's own result isn't replaced.
-  Future<void> _deleteTemporary(File file) async {
-    try {
-      if (await file.exists()) await file.delete();
-    } catch (e, st) {
-      logError('Failed to delete ${file.path}', e, stackTrace: st);
-    }
-  }
 
   /// The backup's data, and the path of each image it uses by file name.
   Future<(BackupData, Map<String, String>)> _collect(
