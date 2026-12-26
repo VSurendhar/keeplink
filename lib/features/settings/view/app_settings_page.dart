@@ -19,6 +19,7 @@ import 'package:keep_links/features/settings/view/widgets/backup_card.dart';
 import 'package:keep_links/features/settings/view/widgets/erase_all_confirmation_widget.dart';
 import 'package:keep_links/features/settings/view/widgets/export_confirmation_widget.dart';
 import 'package:keep_links/features/settings/view/widgets/settings_card.dart';
+import 'package:keep_links/features/skin/view/widgets/skin_card.dart';
 import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:keep_links/utils/utils.dart';
 
@@ -96,7 +97,7 @@ class AppSettingsView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  _buildPrivacyPolicyCard(context),
+                  const SkinCard(),
                   const SizedBox(height: 16),
                   if (defaultTargetPlatform == TargetPlatform.android) ...[
                     _buildBackupCard(context, state),
@@ -108,6 +109,8 @@ class AppSettingsView extends StatelessWidget {
                     const SizedBox(height: 16),
                   ],
                   _buildGitHubCard(context),
+                  const SizedBox(height: 16),
+                  _buildPrivacyPolicyCard(context),
                   const SizedBox(height: 16),
                   _buildVersionCard(state.appVersion),
                   const SizedBox(height: 16),

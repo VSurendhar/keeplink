@@ -2,7 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:keep_links/features/home/view/home_page.dart';
+import 'package:keep_links/features/settings/service/app_settings_service.dart';
+import 'package:keep_links/features/skin/cubit/skin_cubit.dart';
+import 'package:keep_links/features/skin/cubit/skin_state.dart';
+import 'package:keep_links/utils/utils.dart';
 import 'package:keep_links/features/link_form/view/link_form_page.dart';
 import 'package:keep_links/features/logger/logger.dart';
 import 'package:keep_links/features/theme/theme.dart';
@@ -73,8 +79,34 @@ class _AppState extends State<App> {
 
   @override
   Widget build(BuildContext context) {
-    return AppView(navigatorKey: _navigatorKey);
+    return BlocProvider(
+      create: (_) => SkinCubit(
+        appSettingsService: GetIt.instance.get<AppSettingsService>(),
+      ),
+      child: BlocListener<SkinCubit, SkinState>(
+        listener: _onSkinStateChanged,
+        child: AppView(navigatorKey: _navigatorKey),
+      ),
+    );
   }
+
+  void _onSkinStateChanged(BuildContext context, SkinState state) {
+    final action = state.action;
+    if (action is ShowToast) {
+      Utils.showToast(action.message);
+      context.read<SkinCubit>().onActionHandled();
+      return;
+    }
+    _rebuildAll(context as Element);
+  }
+}
+
+/// Colours are read from a global rather than inherited, so a new skin doesn't
+/// reach `const` widgets by itself. This rebuilds them all without losing the
+/// navigation stack or their state.
+void _rebuildAll(Element element) {
+  element.markNeedsBuild();
+  element.visitChildren(_rebuildAll);
 }
 
 class AppView extends StatelessWidget {

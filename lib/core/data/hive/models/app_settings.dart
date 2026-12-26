@@ -10,6 +10,25 @@ enum AppTheme {
   dark,
 }
 
+@HiveType(typeId: 3)
+enum AppSkin {
+  @HiveField(0)
+  peach('Peach', 'Orange & skin tone · original'),
+  @HiveField(1)
+  sage('Sage', 'Soft green'),
+  @HiveField(2)
+  lavender('Lavender', 'Muted violet'),
+  @HiveField(3)
+  ocean('Ocean', 'Calm sky blue'),
+  @HiveField(4)
+  rose('Rose', 'Dusty pink');
+
+  final String label;
+  final String description;
+
+  const AppSkin(this.label, this.description);
+}
+
 @HiveType(typeId: 2)
 enum AppLanguage {
   @HiveField(0)

@@ -45,6 +45,60 @@ class AppThemeAdapter extends TypeAdapter<AppTheme> {
           typeId == other.typeId;
 }
 
+class AppSkinAdapter extends TypeAdapter<AppSkin> {
+  @override
+  final int typeId = 3;
+
+  @override
+  AppSkin read(BinaryReader reader) {
+    switch (reader.readByte()) {
+      case 0:
+        return AppSkin.peach;
+      case 1:
+        return AppSkin.sage;
+      case 2:
+        return AppSkin.lavender;
+      case 3:
+        return AppSkin.ocean;
+      case 4:
+        return AppSkin.rose;
+      default:
+        return AppSkin.peach;
+    }
+  }
+
+  @override
+  void write(BinaryWriter writer, AppSkin obj) {
+    switch (obj) {
+      case AppSkin.peach:
+        writer.writeByte(0);
+        break;
+      case AppSkin.sage:
+        writer.writeByte(1);
+        break;
+      case AppSkin.lavender:
+        writer.writeByte(2);
+        break;
+      case AppSkin.ocean:
+        writer.writeByte(3);
+        break;
+      case AppSkin.rose:
+        writer.writeByte(4);
+        break;
+    }
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AppSkinAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
 class AppLanguageAdapter extends TypeAdapter<AppLanguage> {
   @override
   final int typeId = 2;

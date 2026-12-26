@@ -34,7 +34,7 @@ class UrlCardFrame extends StatelessWidget {
     color: KeepLinksColors.current.title,
   );
 
-  static final TextStyle urlStyle = TextStyle(
+  static TextStyle get urlStyle => TextStyle(
     fontSize: urlFontSize,
     height: lineHeight,
     fontWeight: FontWeight.w400,

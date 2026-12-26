@@ -7,6 +7,7 @@ class HiveService {
   static Future<void> init() async {
     await Hive.initFlutter();
     Hive.registerAdapter(AppThemeAdapter());
+    Hive.registerAdapter(AppSkinAdapter());
     Hive.registerAdapter(AppLanguageAdapter());
     await Hive.openBox(settingsBoxName);
   }
