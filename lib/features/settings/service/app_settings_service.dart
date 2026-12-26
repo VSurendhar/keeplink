@@ -13,6 +13,15 @@ class AppSettingsService {
     await _box.put(SettingsKeys.appTheme, appTheme);
   }
 
+  Future<void> saveAppSkin(AppSkin appSkin) async {
+    await _box.put(SettingsKeys.appSkin, appSkin);
+  }
+
+  AppSkin get appSkin {
+    final value = _box.get(SettingsKeys.appSkin);
+    return value is AppSkin ? value : AppDefaults.appSkin;
+  }
+
   Future<void> saveLanguage(AppLanguage language) async {
     await _box.put(SettingsKeys.appLanguage, language);
   }

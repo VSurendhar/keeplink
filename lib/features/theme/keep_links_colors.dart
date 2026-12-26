@@ -1,7 +1,7 @@
-import 'dart:ui';
+import 'package:flutter/painting.dart';
+import 'package:keep_links/core/data/hive/models/app_settings.dart';
 
-/// Every colour used by the app. To change the skin, create another instance
-/// next to [classic] and point [current] at it.
+/// Every colour used by the app, one instance per [AppSkin].
 class KeepLinksColors {
   const KeepLinksColors({
     required this.primary,
@@ -42,10 +42,35 @@ class KeepLinksColors {
     required this.overlay,
   });
 
-  /// The skin the whole app is painted with.
-  static const KeepLinksColors current = classic;
+  /// The skin the whole app is painted with. Set by `SkinCubit`.
+  static KeepLinksColors current = peach;
 
-  static const KeepLinksColors classic = KeepLinksColors(
+  static KeepLinksColors of(AppSkin skin) => switch (skin) {
+    AppSkin.peach => peach,
+    AppSkin.sage => sage,
+    AppSkin.lavender => lavender,
+    AppSkin.ocean => ocean,
+    AppSkin.rose => rose,
+  };
+
+  static final KeepLinksColors sage = peach._recoloured(
+    primary: const Color(0xFFA7D5B5),
+    accent: const Color(0xFF466B53),
+  );
+  static final KeepLinksColors lavender = peach._recoloured(
+    primary: const Color(0xFFCEBCF9),
+    accent: const Color(0xFF665785),
+  );
+  static final KeepLinksColors ocean = peach._recoloured(
+    primary: const Color(0xFFA3CDEF),
+    accent: const Color(0xFF44657F),
+  );
+  static final KeepLinksColors rose = peach._recoloured(
+    primary: const Color(0xFFF9B0C3),
+    accent: const Color(0xFF854E5C),
+  );
+
+  static const KeepLinksColors peach = KeepLinksColors(
     primary: Color(0xFFFFB38E),
     primaryDark: Color(0xFFE28A63),
     secondary: Color(0xFFFBF2ED),
@@ -83,6 +108,63 @@ class KeepLinksColors {
     shadow: Color(0xFF2D2926),
     overlay: Color(0xFF000000),
   );
+
+  /// A skin seeded by [primary] and [accent]. Every other tinted colour keeps
+  /// its lightness and takes the hue of [primary]. Status colours, white and
+  /// black stay as they are.
+  KeepLinksColors _recoloured({required Color primary, required Color accent}) {
+    final from = HSLColor.fromColor(this.primary);
+    final to = HSLColor.fromColor(primary);
+    final hueShift = to.hue - from.hue;
+    final saturationScale = to.saturation / from.saturation;
+
+    Color tint(Color color) {
+      final hsl = HSLColor.fromColor(color);
+      return hsl
+          .withHue((hsl.hue + hueShift) % 360)
+          .withSaturation((hsl.saturation * saturationScale).clamp(0, 1))
+          .toColor();
+    }
+
+    return KeepLinksColors(
+      primary: primary,
+      primaryDark: tint(primaryDark),
+      secondary: tint(secondary),
+      background: tint(background),
+      surface: surface,
+      accent: accent,
+      accentStrong: tint(accentStrong),
+      onAccent: onAccent,
+      textPrimary: tint(textPrimary),
+      textSecondary: tint(textSecondary),
+      textStrong: textStrong,
+      title: tint(title),
+      subtitle: tint(subtitle),
+      textMuted: tint(textMuted),
+      textDisabled: tint(textDisabled),
+      iconFaint: tint(iconFaint),
+      border: tint(border),
+      cardBorder: tint(cardBorder),
+      divider: tint(divider),
+      chipBorder: tint(chipBorder),
+      dashedBorder: tint(dashedBorder),
+      placeholderFill: tint(placeholderFill),
+      selectedFill: tint(selectedFill),
+      selectedIconFill: tint(selectedIconFill),
+      folderBackLayer: tint(folderBackLayer),
+      folderMiddleLayer: tint(folderMiddleLayer),
+      folderLayerBorder: tint(folderLayerBorder),
+      folderFrontBorder: tint(folderFrontBorder),
+      error: error,
+      themeError: themeError,
+      danger: danger,
+      dangerSurface: dangerSurface,
+      dangerFill: dangerFill,
+      success: success,
+      shadow: tint(shadow),
+      overlay: overlay,
+    );
+  }
 
   // Brand.
   final Color primary;
