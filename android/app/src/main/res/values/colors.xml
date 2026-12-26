@@ -2,4 +2,9 @@
 <resources>
     <color name="ic_launcher_background">#FFB38E</color>
     <color name="splash_background">#FFB38E</color>
+    <!-- The primary color of the other skins in keep_links_colors.dart -->
+    <color name="splash_background_sage">#A7D5B5</color>
+    <color name="splash_background_lavender">#CEBCF9</color>
+    <color name="splash_background_ocean">#A3CDEF</color>
+    <color name="splash_background_rose">#F9B0C3</color>
 </resources>

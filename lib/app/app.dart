@@ -8,6 +8,7 @@ import 'package:keep_links/features/home/view/home_page.dart';
 import 'package:keep_links/features/settings/service/app_settings_service.dart';
 import 'package:keep_links/features/skin/cubit/skin_cubit.dart';
 import 'package:keep_links/features/skin/cubit/skin_state.dart';
+import 'package:keep_links/features/skin/service/launcher_skin_service.dart';
 import 'package:keep_links/utils/utils.dart';
 import 'package:keep_links/features/link_form/view/link_form_page.dart';
 import 'package:keep_links/features/logger/logger.dart';
@@ -83,6 +84,7 @@ class _AppState extends State<App> {
     return BlocProvider(
       create: (_) => SkinCubit(
         appSettingsService: GetIt.instance.get<AppSettingsService>(),
+        launcherSkinService: GetIt.instance.get<LauncherSkinService>(),
       ),
       child: BlocListener<SkinCubit, SkinState>(
         listenWhen: (previous, current) =>

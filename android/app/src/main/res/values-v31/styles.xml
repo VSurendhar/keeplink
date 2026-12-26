@@ -5,4 +5,22 @@
         <item name="android:windowBackground">@drawable/launch_background</item>
         <item name="android:windowSplashScreenBackground">@color/splash_background</item>
     </style>
+    <!-- One per skin other than peach, which is LaunchTheme itself. Picked at
+         runtime by MainActivity. -->
+    <style name="LaunchTheme.Sage">
+        <item name="android:windowSplashScreenBackground">@color/splash_background_sage</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_sage</item>
+    </style>
+    <style name="LaunchTheme.Lavender">
+        <item name="android:windowSplashScreenBackground">@color/splash_background_lavender</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_lavender</item>
+    </style>
+    <style name="LaunchTheme.Ocean">
+        <item name="android:windowSplashScreenBackground">@color/splash_background_ocean</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_ocean</item>
+    </style>
+    <style name="LaunchTheme.Rose">
+        <item name="android:windowSplashScreenBackground">@color/splash_background_rose</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_rose</item>
+    </style>
 </resources>

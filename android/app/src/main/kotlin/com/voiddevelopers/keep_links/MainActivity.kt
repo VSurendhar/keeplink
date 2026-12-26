@@ -1,6 +1,7 @@
 package com.voiddevelopers.keep_links
 
 import android.Manifest
+import android.content.ComponentName
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -25,7 +26,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Serves `DownloadsStorage` in Dart: the export folder and the ZIP picker. */
+/**
+ * Serves `DownloadsStorage` (the export folder and the ZIP picker) and
+ * `LauncherSkinService` (the app icon and splash screen) in Dart.
+ */
 class MainActivity : FlutterFragmentActivity() {
     /** One at a time, so two calls never write to the export folder together. */
     private val fileDispatcher = Dispatchers.IO.limitedParallelism(1)
@@ -49,6 +53,73 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "keep_links/downloads")
             .setMethodCallHandler(::onMethodCall)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "keep_links/skin")
+            .setMethodCallHandler(::onSkinCall)
+    }
+
+    /** The skin whose app icon is still to be shown. */
+    private var pendingIconSkin: String? = null
+
+    /**
+     * Sets the color of the system splash screen for later launches, and of the
+     * app icon once the app leaves the screen.
+     */
+    private fun onSkinCall(call: MethodCall, result: MethodChannel.Result) {
+        if (call.method != "setSkin") {
+            result.notImplemented()
+            return
+        }
+        val skin = call.argument<String>("skin")
+        if (skin == null) {
+            result.error("bad_arguments", "skin is required", null)
+            return
+        }
+        // Only Android 12 and newer let an app change the splash screen.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            splashScreen.setSplashScreenTheme(launchThemeFor(skin))
+        }
+        pendingIconSkin = skin
+        result.success(null)
+    }
+
+    // Changing the launcher entry while the app is on screen can close it on
+    // some devices, so it waits until here.
+    override fun onStop() {
+        super.onStop()
+        val skin = pendingIconSkin ?: return
+        pendingIconSkin = null
+        showLauncherIcon(skin)
+    }
+
+    /** Enables the launcher alias of [skin] and disables the others. */
+    private fun showLauncherIcon(skin: String) {
+        // The icons of the other skins are adaptive, which needs Android 8.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val chosen = if (skin in LAUNCHER_ALIASES) skin else "peach"
+        // Enable first, so there is never a moment without a launcher entry.
+        setAliasEnabled(chosen, true)
+        LAUNCHER_ALIASES.keys.filter { it != chosen }.forEach { setAliasEnabled(it, false) }
+    }
+
+    private fun setAliasEnabled(skin: String, enabled: Boolean) {
+        val alias = LAUNCHER_ALIASES[skin] ?: return
+        val component = ComponentName(this, "com.voiddevelopers.keep_links.$alias")
+        val state = if (enabled) {
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+        } else {
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        }
+        if (packageManager.getComponentEnabledSetting(component) == state) return
+        packageManager.setComponentEnabledSetting(component, state, PackageManager.DONT_KILL_APP)
+    }
+
+    /** The launch theme of an `AppSkin` name. */
+    private fun launchThemeFor(skin: String) = when (skin) {
+        "sage" -> R.style.LaunchTheme_Sage
+        "lavender" -> R.style.LaunchTheme_Lavender
+        "ocean" -> R.style.LaunchTheme_Ocean
+        "rose" -> R.style.LaunchTheme_Rose
+        else -> R.style.LaunchTheme
     }
 
     private fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -252,6 +323,13 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private companion object {
+        val LAUNCHER_ALIASES = mapOf(
+            "peach" to "LauncherPeach",
+            "sage" to "LauncherSage",
+            "lavender" to "LauncherLavender",
+            "ocean" to "LauncherOcean",
+            "rose" to "LauncherRose",
+        )
         const val NO_MEDIA = ".nomedia"
         const val ZIP_TYPE = "application/zip"
         const val EXPORT_SUB_FOLDER = "keep_links/exports"

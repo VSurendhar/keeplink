@@ -14,6 +14,7 @@ import 'package:injectable/injectable.dart' as _i526;
 import '../../features/settings/service/app_settings_service.dart' as _i732;
 import '../../features/settings/service/backup_export_service.dart' as _i816;
 import '../../features/settings/service/backup_import_service.dart' as _i702;
+import '../../features/skin/service/launcher_skin_service.dart' as _i60;
 import '../analytics/app_analytics.dart' as _i1033;
 import '../data/database/url_store.dart' as _i994;
 import '../data/files/downloads_storage.dart' as _i100;
@@ -37,6 +38,8 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i939.PreviewImageStorage());
     gh.lazySingleton<_i732.AppSettingsService>(
         () => _i732.AppSettingsService());
+    gh.lazySingleton<_i60.LauncherSkinService>(
+        () => _i60.LauncherSkinService());
     gh.lazySingleton<_i702.BackupImportService>(
         () => _i702.BackupImportService(gh<_i939.PreviewImageStorage>()));
     gh.lazySingleton<_i816.BackupExportService>(() => _i816.BackupExportService(
