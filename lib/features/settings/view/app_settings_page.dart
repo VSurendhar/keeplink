@@ -99,8 +99,6 @@ class AppSettingsView extends StatelessWidget {
                   const SizedBox(height: 16),
                   const SkinCard(),
                   const SizedBox(height: 16),
-                  _buildPrivacyPolicyCard(context),
-                  const SizedBox(height: 16),
                   if (defaultTargetPlatform == TargetPlatform.android) ...[
                     _buildBackupCard(context, state),
                     const SizedBox(height: 16),
@@ -111,6 +109,8 @@ class AppSettingsView extends StatelessWidget {
                     const SizedBox(height: 16),
                   ],
                   _buildGitHubCard(context),
+                  const SizedBox(height: 16),
+                  _buildPrivacyPolicyCard(context),
                   const SizedBox(height: 16),
                   _buildVersionCard(state.appVersion),
                   const SizedBox(height: 16),
