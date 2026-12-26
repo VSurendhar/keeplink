@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:keep_links/features/theme/theme.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 /// A "Save" button for pages that let the user edit data and then persist it explicitly
 ///
@@ -48,22 +48,24 @@ class SaveButton extends StatelessWidget {
   /// progress feedback.
   final bool isLoading;
 
-  static const _buttonTextColor = Color(0xFF7A4326);
-  static const _disabledTextColor = Color(0xFF9E8E85);
   static const _indicatorSize = 16.0;
 
   @override
   Widget build(BuildContext context) {
     // While loading, keep the enabled look even though taps are blocked.
     final looksEnabled = isEnabled || isLoading;
-    final textColor = looksEnabled ? _buttonTextColor : _disabledTextColor;
+    final textColor = looksEnabled
+        ? KeepLinksColors.current.accentStrong
+        : KeepLinksColors.current.textDisabled;
 
     return FilledButton(
       style: FilledButton.styleFrom(
         backgroundColor: looksEnabled
-            ? KeepLinksTheme.primary
-            : const Color(0xFFE0D5CE),
-        disabledBackgroundColor: isLoading ? KeepLinksTheme.primary : null,
+            ? KeepLinksColors.current.primary
+            : KeepLinksColors.current.border,
+        disabledBackgroundColor: isLoading
+            ? KeepLinksColors.current.primary
+            : null,
         foregroundColor: textColor,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -90,12 +92,12 @@ class SaveButton extends StatelessWidget {
           ),
           // Progress indicator shown inside the button while saving.
           if (isLoading)
-            const SizedBox(
+            SizedBox(
               width: _indicatorSize,
               height: _indicatorSize,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: _buttonTextColor,
+                color: KeepLinksColors.current.accentStrong,
               ),
             ),
         ],

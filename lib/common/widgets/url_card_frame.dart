@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:keep_links/features/theme/colors.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 /// The white, rounded, tappable frame shared by the thumbnail and list cards
 /// on the links screens, with the text sizes and styles both use.
@@ -31,14 +31,14 @@ class UrlCardFrame extends StatelessWidget {
     fontSize: titleFontSize,
     height: lineHeight,
     fontWeight: FontWeight.w600,
-    color: KeepLinksColors.headerTitleColor,
+    color: KeepLinksColors.current.title,
   );
 
-  static const TextStyle urlStyle = TextStyle(
+  static final TextStyle urlStyle = TextStyle(
     fontSize: urlFontSize,
     height: lineHeight,
     fontWeight: FontWeight.w400,
-    color: Color(0xFF857B74),
+    color: KeepLinksColors.current.textMuted,
   );
 
   final VoidCallback onTap;
@@ -53,17 +53,17 @@ class UrlCardFrame extends StatelessWidget {
         borderRadius: radius,
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF2D2926).withValues(alpha: 0.04),
+            color: KeepLinksColors.current.shadow.withValues(alpha: 0.04),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Material(
-        color: Colors.white,
+        color: KeepLinksColors.current.surface,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
-          side: const BorderSide(color: Color(0xFFF5E1D3)),
+          side: BorderSide(color: KeepLinksColors.current.cardBorder),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(onTap: onTap, child: child),

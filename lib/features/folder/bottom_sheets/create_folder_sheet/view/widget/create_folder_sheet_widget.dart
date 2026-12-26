@@ -6,8 +6,8 @@ import 'package:keep_links/core/utils/app_defaults.dart';
 import 'package:keep_links/features/folder/bottom_sheets/create_folder_sheet/bloc/create_folder_bloc.dart';
 import 'package:keep_links/features/folder/bottom_sheets/create_folder_sheet/bloc/create_folder_event.dart';
 import 'package:keep_links/features/folder/bottom_sheets/create_folder_sheet/bloc/create_folder_state.dart';
-import 'package:keep_links/features/theme/theme.dart';
 import 'package:keep_links/utils/utils.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 class CreateFolderSheetWidget extends StatelessWidget {
   const CreateFolderSheetWidget({super.key});
@@ -63,12 +63,12 @@ class CreateFolderSheetWidget extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context) {
-    return const Text(
+    return Text(
       'Create New Folder',
       style: TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.w700,
-        color: Color(0xFF1E1B18),
+        color: KeepLinksColors.current.title,
       ),
     );
   }
@@ -84,29 +84,35 @@ class CreateFolderSheetWidget extends StatelessWidget {
       textInputAction: TextInputAction.done,
       onChanged: (value) => bloc.add(OnNameChanged(value)),
       onSubmitted: (_) => bloc.add(const OnCreateClicked()),
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 16,
         fontWeight: FontWeight.w400,
-        color: Color(0xFF1E1B18),
+        color: KeepLinksColors.current.title,
       ),
       decoration: InputDecoration(
         hintText: 'Folder name',
-        hintStyle: const TextStyle(
+        hintStyle: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w400,
-          color: Color(0xFF9E8E85),
+          color: KeepLinksColors.current.textDisabled,
         ),
-        prefixIcon: const Icon(
+        prefixIcon: Icon(
           Icons.folder_outlined,
           size: 20,
-          color: Color(0xFF52443D),
+          color: KeepLinksColors.current.subtitle,
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 14,
         ),
-        enabledBorder: _buildFieldBorder(const Color(0xFFE0D5CE), width: 1),
-        focusedBorder: _buildFieldBorder(KeepLinksTheme.primary, width: 1),
+        enabledBorder: _buildFieldBorder(
+          KeepLinksColors.current.border,
+          width: 1,
+        ),
+        focusedBorder: _buildFieldBorder(
+          KeepLinksColors.current.primary,
+          width: 1,
+        ),
       ),
     );
   }
@@ -119,15 +125,14 @@ class CreateFolderSheetWidget extends StatelessWidget {
   }
 
   Widget _buildCreateButton(BuildContext context, CreateFolderState state) {
-    const enabledColor = Color(0xFF7A4326);
-    const disabledColor = Color(0xFF9E8E85);
-
     return FilledButton.icon(
       style: FilledButton.styleFrom(
-        backgroundColor: KeepLinksTheme.primary,
-        foregroundColor: enabledColor,
-        disabledBackgroundColor: KeepLinksTheme.primary.withValues(alpha: 0.5),
-        disabledForegroundColor: disabledColor,
+        backgroundColor: KeepLinksColors.current.primary,
+        foregroundColor: KeepLinksColors.current.accentStrong,
+        disabledBackgroundColor: KeepLinksColors.current.primary.withValues(
+          alpha: 0.5,
+        ),
+        disabledForegroundColor: KeepLinksColors.current.textDisabled,
         elevation: 0,
         minimumSize: const Size.fromHeight(48),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -136,11 +141,11 @@ class CreateFolderSheetWidget extends StatelessWidget {
           ? () => context.read<CreateFolderBloc>().add(const OnCreateClicked())
           : null,
       icon: state.isCreating
-          ? const SizedBox.square(
+          ? SizedBox.square(
               dimension: 20,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: enabledColor,
+                color: KeepLinksColors.current.accentStrong,
               ),
             )
           : const Icon(Icons.create_new_folder_outlined, size: 20),

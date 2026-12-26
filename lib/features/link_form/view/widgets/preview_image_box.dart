@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/common/widgets/dashed_border_painter.dart';
 import 'package:keep_links/core/utils/constants.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 /// The link's preview image box, shaped to [kPreviewImageAspectRatio].
 ///
@@ -30,10 +31,6 @@ class PreviewImageBox extends StatelessWidget {
   static const double _radius = 16;
   static const double _borderWidth = 1.5;
   static const double _iconSize = 32;
-  static const Color _accentColor = Color(0xFF7A4326);
-  static const Color _labelColor = Color(0xFF857B74);
-  static const Color _borderColor = Color(0xFFE0D5CE);
-  static const Color _backgroundColor = Color(0xFFF5EDE8);
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +56,9 @@ class PreviewImageBox extends StatelessWidget {
   Widget _buildContent() {
     if (isSaving) {
       return _buildDashedFrame(
-        child: const CircularProgressIndicator(color: _accentColor),
+        child: CircularProgressIndicator(
+          color: KeepLinksColors.current.accentStrong,
+        ),
       );
     }
     final path = imagePath;
@@ -73,21 +72,21 @@ class PreviewImageBox extends StatelessWidget {
 
   Widget _buildEmpty() {
     return _buildDashedFrame(
-      child: const Column(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             Icons.photo_camera_outlined,
-            color: _accentColor,
+            color: KeepLinksColors.current.accentStrong,
             size: _iconSize,
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Text(
             'Add preview image',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              color: _labelColor,
+              color: KeepLinksColors.current.textMuted,
             ),
           ),
         ],
@@ -97,13 +96,13 @@ class PreviewImageBox extends StatelessWidget {
 
   Widget _buildDashedFrame({required Widget child}) {
     return CustomPaint(
-      foregroundPainter: const DashedBorderPainter(
-        color: _borderColor,
+      foregroundPainter: DashedBorderPainter(
+        color: KeepLinksColors.current.border,
         strokeWidth: _borderWidth,
         radius: _radius,
       ),
       child: ColoredBox(
-        color: _backgroundColor,
+        color: KeepLinksColors.current.placeholderFill,
         child: Center(child: child),
       ),
     );

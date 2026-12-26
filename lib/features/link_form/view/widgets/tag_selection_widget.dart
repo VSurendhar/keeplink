@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/core/data/database/entity/tag.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 class TagSelectionWidget extends StatelessWidget {
   const TagSelectionWidget({
@@ -29,7 +30,7 @@ class TagSelectionWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0x33FFB38E),
+        color: KeepLinksColors.current.primary.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -37,20 +38,20 @@ class TagSelectionWidget extends StatelessWidget {
         children: [
           Text(
             tag.tagName,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF1E1B18),
+              color: KeepLinksColors.current.title,
             ),
           ),
           const SizedBox(width: 6),
           GestureDetector(
             onTap: () => onRemoveTag?.call(tag),
             behavior: HitTestBehavior.opaque,
-            child: const Icon(
+            child: Icon(
               Icons.close_rounded,
               size: 14,
-              color: Color(0xFF52443D),
+              color: KeepLinksColors.current.subtitle,
             ),
           ),
         ],
@@ -68,9 +69,12 @@ class TagSelectionWidget extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2D6CF), width: 1),
+            border: Border.all(
+              color: KeepLinksColors.current.dashedBorder,
+              width: 1,
+            ),
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
@@ -78,7 +82,7 @@ class TagSelectionWidget extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF857B74),
+                  color: KeepLinksColors.current.textMuted,
                 ),
               ),
             ],

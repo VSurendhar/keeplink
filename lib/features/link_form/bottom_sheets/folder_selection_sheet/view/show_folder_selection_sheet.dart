@@ -7,6 +7,7 @@ import 'package:keep_links/core/data/database/url_store.dart';
 import 'package:keep_links/features/link_form/bottom_sheets/folder_selection_sheet/bloc/folder_selection_bloc.dart';
 import 'package:keep_links/features/link_form/bottom_sheets/folder_selection_sheet/bloc/folder_selection_event.dart';
 import 'package:keep_links/features/link_form/bottom_sheets/folder_selection_sheet/view/widget/folder_selection_sheet_widget.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 Future<Folder?> showFolderSelectionSheet(
   BuildContext context, {
@@ -14,7 +15,7 @@ Future<Folder?> showFolderSelectionSheet(
 }) {
   return showModalBottomSheet<Folder>(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: KeepLinksColors.current.surface,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -25,9 +26,9 @@ Future<Folder?> showFolderSelectionSheet(
           urlStore: GetIt.instance.get<UrlStore>(),
           initialSelectedFolder: selectedFolder,
         )..add(const OnInitEvent()),
-        child: AnimatedSize(
+        child: const AnimatedSize(
           duration: Duration(milliseconds: 250),
-          child: const FolderSelectionSheetWidget(),
+          child: FolderSelectionSheetWidget(),
         ),
       ),
     ),

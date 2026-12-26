@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/common/widgets/sheet_drag_handle.dart';
-import 'package:keep_links/features/theme/colors.dart';
-import 'package:keep_links/features/theme/theme.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 /// Tells the user that the privacy policy has changed.
 ///
@@ -10,7 +9,7 @@ import 'package:keep_links/features/theme/theme.dart';
 Future<bool?> showPrivacyPolicySheet(BuildContext context) {
   return showModalBottomSheet<bool>(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: KeepLinksColors.current.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -30,14 +29,14 @@ Future<bool?> showPrivacyPolicySheet(BuildContext context) {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
-                color: KeepLinksColors.headerTitleColor,
+                color: KeepLinksColors.current.title,
               ),
             ),
             const SizedBox(height: 16),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: KeepLinksTheme.primary,
-                foregroundColor: const Color(0xFF7A4326),
+                backgroundColor: KeepLinksColors.current.primary,
+                foregroundColor: KeepLinksColors.current.accentStrong,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),

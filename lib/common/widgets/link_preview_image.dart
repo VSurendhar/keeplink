@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 /// A link's preview image, cropped to fill the space it is given. Shows a
 /// placeholder when there is no image or it can't be read.
@@ -23,10 +24,14 @@ class LinkPreviewImage extends StatelessWidget {
   }
 
   Widget _buildPlaceholder() {
-    return const ColoredBox(
-      color: Color(0xFFF5EDE8),
+    return ColoredBox(
+      color: KeepLinksColors.current.placeholderFill,
       child: Center(
-        child: Icon(Icons.photo, size: 32, color: Color(0xFFE0D5CE)),
+        child: Icon(
+          Icons.photo,
+          size: 32,
+          color: KeepLinksColors.current.border,
+        ),
       ),
     );
   }

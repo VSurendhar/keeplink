@@ -7,6 +7,7 @@ import 'package:keep_links/core/data/database/url_store.dart';
 import 'package:keep_links/features/link_form/bottom_sheets/tag_selection_sheet/bloc/tag_selection_bloc.dart';
 import 'package:keep_links/features/link_form/bottom_sheets/tag_selection_sheet/bloc/tag_selection_event.dart';
 import 'package:keep_links/features/link_form/bottom_sheets/tag_selection_sheet/view/widget/tag_selection_sheet_widget.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 Future<List<Tag>?> showTagSelectionSheet(
   BuildContext context, {
@@ -14,7 +15,7 @@ Future<List<Tag>?> showTagSelectionSheet(
 }) {
   return showModalBottomSheet<List<Tag>>(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: KeepLinksColors.current.surface,
     isScrollControlled: true,
     isDismissible: false,
     enableDrag: false,
@@ -27,11 +28,11 @@ Future<List<Tag>?> showTagSelectionSheet(
           urlStore: GetIt.instance.get<UrlStore>(),
           initialSelectedTags: selectedTags,
         )..add(const OnTagInit()),
-        child: PopScope(
+        child: const PopScope(
           canPop: false,
           child: AnimatedSize(
             duration: Duration(milliseconds: 250),
-            child: const TagSelectionSheetWidget(),
+            child: TagSelectionSheetWidget(),
           ),
         ),
       ),
