@@ -10,6 +10,8 @@ import 'package:keep_links/features/settings/bloc/app_settings_state.dart';
 import 'package:keep_links/features/settings/exception/corrupted_backup_exception.dart';
 import 'package:keep_links/features/settings/service/backup_export_service.dart';
 import 'package:keep_links/features/settings/service/backup_import_service.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class AppSettingsBloc extends Bloc<AppSettingsEvent, AppSettingsState> {
   AppSettingsBloc({
@@ -27,6 +29,8 @@ class AppSettingsBloc extends Bloc<AppSettingsEvent, AppSettingsState> {
     on<ShowExportDialogRequested>(_onShowExportDialogRequested);
     on<ExportRequested>(_onExportRequested);
     on<ImportRequested>(_onImportRequested);
+    on<AppVersionRequested>(_onAppVersionRequested);
+    on<OpenLinkRequested>(_onOpenLinkRequested);
     on<ActionHandled>(_onActionHandled);
   }
 
@@ -135,6 +139,34 @@ class AppSettingsBloc extends Bloc<AppSettingsEvent, AppSettingsState> {
     DuplicateTitleException() => 'Duplicate title found',
     _ => 'Error, something went wrong while importing.',
   };
+
+  Future<void> _onAppVersionRequested(
+    AppVersionRequested event,
+    Emitter<AppSettingsState> emit,
+  ) async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      emit(state.copyWith(appVersion: info.version));
+    } catch (e, st) {
+      logError('Failed to read the app version', e, stackTrace: st);
+    }
+  }
+
+  Future<void> _onOpenLinkRequested(
+    OpenLinkRequested event,
+    Emitter<AppSettingsState> emit,
+  ) async {
+    try {
+      final isOpened = await launchUrl(
+        Uri.parse(event.url),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!isOpened) throw StateError('No app could open ${event.url}');
+    } catch (e, st) {
+      logError('Failed to open ${event.url}', e, stackTrace: st);
+      emit(state.copyWith(action: const ShowToast('Could not open the link')));
+    }
+  }
 
   void _onActionHandled(ActionHandled event, Emitter<AppSettingsState> emit) {
     emit(state.copyWith(clearAction: true));
