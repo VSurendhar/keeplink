@@ -32,6 +32,21 @@ final class ImportRequested extends AppSettingsEvent {
   const ImportRequested();
 }
 
+/// Triggered when the page opens, to show which version this is.
+final class AppVersionRequested extends AppSettingsEvent {
+  const AppVersionRequested();
+}
+
+/// Triggered when the user taps a card that leads outside the app.
+final class OpenLinkRequested extends AppSettingsEvent {
+  const OpenLinkRequested(this.url);
+
+  final String url;
+
+  @override
+  List<Object?> get props => [url];
+}
+
 /// Triggered when a one-shot UI action has been consumed/handled by the view.
 final class ActionHandled extends AppSettingsEvent {
   const ActionHandled();

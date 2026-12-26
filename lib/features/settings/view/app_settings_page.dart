@@ -5,6 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
 import 'package:keep_links/core/data/files/downloads_storage.dart';
+import 'package:keep_links/core/utils/constants.dart';
 import 'package:keep_links/features/home/constants/constants.dart';
 import 'package:keep_links/features/privacy_policy/bloc/privacy_policy_bloc.dart';
 import 'package:keep_links/features/privacy_policy/bloc/privacy_policy_event.dart';
@@ -13,8 +14,11 @@ import 'package:keep_links/features/settings/bloc/app_settings_event.dart';
 import 'package:keep_links/features/settings/bloc/app_settings_state.dart';
 import 'package:keep_links/features/settings/service/backup_export_service.dart';
 import 'package:keep_links/features/settings/service/backup_import_service.dart';
+import 'package:keep_links/features/settings/view/backup_help_page.dart';
+import 'package:keep_links/features/settings/view/widgets/backup_card.dart';
 import 'package:keep_links/features/settings/view/widgets/erase_all_confirmation_widget.dart';
 import 'package:keep_links/features/settings/view/widgets/export_confirmation_widget.dart';
+import 'package:keep_links/features/settings/view/widgets/settings_card.dart';
 import 'package:keep_links/features/theme/colors.dart';
 import 'package:keep_links/features/theme/theme.dart';
 import 'package:keep_links/utils/utils.dart';
@@ -30,7 +34,7 @@ class AppSettingsPage extends StatelessWidget {
         backupExportService: GetIt.instance.get<BackupExportService>(),
         backupImportService: GetIt.instance.get<BackupImportService>(),
         downloadsStorage: GetIt.instance.get<DownloadsStorage>(),
-      ),
+      )..add(const AppVersionRequested()),
       child: AppSettingsView(),
     );
   }
@@ -95,8 +99,19 @@ class AppSettingsView extends StatelessWidget {
                   const SizedBox(height: 16),
                   _buildPrivacyPolicyCard(context),
                   const SizedBox(height: 16),
-                  if (defaultTargetPlatform == TargetPlatform.android)
-                    ..._buildBackupCards(context, state),
+                  if (defaultTargetPlatform == TargetPlatform.android) ...[
+                    _buildBackupCard(context, state),
+                    const SizedBox(height: 16),
+                  ],
+                  // The Play Store is only on Android.
+                  if (defaultTargetPlatform == TargetPlatform.android) ...[
+                    _buildRateAppCard(context),
+                    const SizedBox(height: 16),
+                  ],
+                  _buildGitHubCard(context),
+                  const SizedBox(height: 16),
+                  _buildVersionCard(state.appVersion),
+                  const SizedBox(height: 16),
                   _buildEraseDataCard(context, state.isErasing),
                   const SizedBox(height: paddingForBottomNavBar),
                 ],
@@ -119,51 +134,87 @@ class AppSettingsView extends StatelessWidget {
     );
   }
 
-  List<Widget> _buildBackupCards(BuildContext context, AppSettingsState state) {
+  Widget _buildBackupCard(BuildContext context, AppSettingsState state) {
     final bloc = context.read<AppSettingsBloc>();
-    return [
-      _buildActionCard(
-        icon: Symbols.upload,
-        title: 'Export',
-        onTap: () => bloc.add(const ShowExportDialogRequested()),
-      ),
-      const SizedBox(height: 16),
-      _buildActionCard(
-        icon: Symbols.download,
-        title: 'Import',
-        onTap: () => bloc.add(const ImportRequested()),
-      ),
-      const SizedBox(height: 16),
-      if (state.backupStatus == AppSettingsBackupStatus.importing) ...[
-        const LinearProgressIndicator(),
-        const SizedBox(height: 8),
-        Text(
-          'Import is processing.',
-          style: TextStyle(color: KeepLinksColors.headerSubTitleColor),
-        ),
-        const SizedBox(height: 16),
-      ],
-    ];
+    return BackupCard(
+      backupStatus: state.backupStatus,
+      isBusy: state.isBusy,
+      onExport: () => bloc.add(const ShowExportDialogRequested()),
+      onImport: () => bloc.add(const ImportRequested()),
+      onInfo: () {
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const BackupHelpPage()));
+      },
+    );
+  }
+
+  Widget _buildRateAppCard(BuildContext context) {
+    return _buildActionCard(
+      icon: Symbols.star_rate,
+      title: 'Rate App',
+      subtitle: 'Tell others what you think on the Play Store.',
+      trailingIcon: Symbols.open_in_new,
+      onTap: () {
+        context.read<AppSettingsBloc>().add(
+          const OpenLinkRequested(kPlayStoreUrl),
+        );
+      },
+    );
+  }
+
+  Widget _buildGitHubCard(BuildContext context) {
+    return _buildActionCard(
+      icon: Symbols.code,
+      title: 'Give us a star on GitHub',
+      subtitle: 'Keep Links is an open-source app on GitHub.',
+      trailingIcon: Symbols.open_in_new,
+      onTap: () {
+        context.read<AppSettingsBloc>().add(
+          const OpenLinkRequested(kGitHubUrl),
+        );
+      },
+    );
+  }
+
+  Widget _buildVersionCard(String? appVersion) {
+    return _buildActionCard(
+      icon: Symbols.info,
+      title: 'Keep Links version',
+      trailingText: appVersion,
+    );
   }
 
   Widget _buildActionCard({
     required IconData icon,
     required String title,
-    required VoidCallback onTap,
+    VoidCallback? onTap,
+    String? subtitle,
     IconData? trailingIcon,
+    String? trailingText,
   }) {
-    final borderRadius = BorderRadius.circular(24);
-
-    return Material(
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: borderRadius,
-        side: BorderSide(
-          color: KeepLinksColors.appBarTitleColor.withValues(alpha: 0.2),
+    Widget? trailing;
+    if (trailingIcon != null) {
+      trailing = Icon(
+        trailingIcon,
+        size: 20,
+        color: KeepLinksColors.headerSubTitleColor,
+      );
+    } else if (trailingText != null) {
+      trailing = Text(
+        trailingText,
+        style: TextStyle(
+          fontSize: 14,
+          color: KeepLinksColors.headerSubTitleColor,
         ),
-      ),
+      );
+    }
+
+    return SettingsCard(
       child: ListTile(
-        shape: RoundedRectangleBorder(borderRadius: borderRadius),
+        shape: const RoundedRectangleBorder(
+          borderRadius: SettingsCard.borderRadius,
+        ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         leading: Icon(icon, color: KeepLinksColors.appBarTitleColor),
         title: Text(
@@ -174,13 +225,16 @@ class AppSettingsView extends StatelessWidget {
             color: KeepLinksColors.headerTitleColor,
           ),
         ),
-        trailing: trailingIcon == null
+        subtitle: subtitle == null
             ? null
-            : Icon(
-                trailingIcon,
-                size: 20,
-                color: KeepLinksColors.headerSubTitleColor,
+            : Text(
+                subtitle,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: KeepLinksColors.headerSubTitleColor,
+                ),
               ),
+        trailing: trailing,
         onTap: onTap,
       ),
     );

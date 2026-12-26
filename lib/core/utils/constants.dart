@@ -11,3 +11,10 @@ const String kPrivacyPolicyUrl =
 /// Raise this whenever the published privacy policy changes, so users are
 /// asked to look at it again.
 const int kPrivacyPolicyVersion = 1;
+
+/// Keep Links' source code.
+const String kGitHubUrl = 'https://github.com/VSurendhar/keeplink';
+
+/// Keep Links' Play Store page, where it can be rated.
+const String kPlayStoreUrl =
+    'https://play.google.com/store/apps/details?id=com.voiddevelopers.keep_links';
