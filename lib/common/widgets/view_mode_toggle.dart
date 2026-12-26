@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/common/models/link_view_mode.dart';
-import 'package:keep_links/features/theme/colors.dart';
-import 'package:keep_links/features/theme/theme.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 /// Two icons to switch between the thumbnail and list views. The selected
@@ -20,7 +19,7 @@ class ViewModeToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: KeepLinksTheme.secondary,
+        color: KeepLinksColors.current.secondary,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Padding(
@@ -56,7 +55,9 @@ class ViewModeToggle extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: isSelected ? Colors.white : Colors.transparent,
+        color: isSelected
+            ? KeepLinksColors.current.surface
+            : Colors.transparent,
         borderRadius: radius,
         child: InkWell(
           onTap: () => onChanged(mode),
@@ -67,8 +68,8 @@ class ViewModeToggle extends StatelessWidget {
               icon,
               size: 20,
               color: isSelected
-                  ? KeepLinksColors.appBarTitleColor
-                  : const Color(0xFF857B74),
+                  ? KeepLinksColors.current.accent
+                  : KeepLinksColors.current.textMuted,
             ),
           ),
         ),

@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 class Utils {
   static void showToast(
@@ -11,8 +11,8 @@ class Utils {
     Fluttertoast.cancel();
     Fluttertoast.showToast(
       msg: msg,
-      backgroundColor: Colors.black.withValues(alpha: 0.7),
-      textColor: Colors.white,
+      backgroundColor: KeepLinksColors.current.overlay.withValues(alpha: 0.7),
+      textColor: KeepLinksColors.current.onAccent,
       fontSize: fontSize,
       toastLength: toastLength,
       gravity: gravity,

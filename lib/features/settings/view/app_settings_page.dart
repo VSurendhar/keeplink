@@ -19,8 +19,7 @@ import 'package:keep_links/features/settings/view/widgets/backup_card.dart';
 import 'package:keep_links/features/settings/view/widgets/erase_all_confirmation_widget.dart';
 import 'package:keep_links/features/settings/view/widgets/export_confirmation_widget.dart';
 import 'package:keep_links/features/settings/view/widgets/settings_card.dart';
-import 'package:keep_links/features/theme/colors.dart';
-import 'package:keep_links/features/theme/theme.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:keep_links/utils/utils.dart';
 
 class AppSettingsPage extends StatelessWidget {
@@ -35,7 +34,7 @@ class AppSettingsPage extends StatelessWidget {
         backupImportService: GetIt.instance.get<BackupImportService>(),
         downloadsStorage: GetIt.instance.get<DownloadsStorage>(),
       )..add(const AppVersionRequested()),
-      child: AppSettingsView(),
+      child: const AppSettingsView(),
     );
   }
 }
@@ -65,16 +64,16 @@ class AppSettingsView extends StatelessWidget {
       },
       builder: (context, state) {
         return Scaffold(
-          backgroundColor: KeepLinksTheme.secondaryLight,
+          backgroundColor: KeepLinksColors.current.background,
           appBar: AppBar(
-            backgroundColor: KeepLinksTheme.secondaryLight,
+            backgroundColor: KeepLinksColors.current.background,
             elevation: 0,
             scrolledUnderElevation: 0,
             centerTitle: true,
             title: Text(
               'Keep Links',
               style: TextStyle(
-                color: KeepLinksColors.appBarTitleColor,
+                color: KeepLinksColors.current.accent,
                 fontWeight: FontWeight.bold,
                 fontSize: 24,
               ),
@@ -93,7 +92,7 @@ class AppSettingsView extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w600,
-                      color: KeepLinksColors.headerTitleColor,
+                      color: KeepLinksColors.current.title,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -198,15 +197,12 @@ class AppSettingsView extends StatelessWidget {
       trailing = Icon(
         trailingIcon,
         size: 20,
-        color: KeepLinksColors.headerSubTitleColor,
+        color: KeepLinksColors.current.subtitle,
       );
     } else if (trailingText != null) {
       trailing = Text(
         trailingText,
-        style: TextStyle(
-          fontSize: 14,
-          color: KeepLinksColors.headerSubTitleColor,
-        ),
+        style: TextStyle(fontSize: 14, color: KeepLinksColors.current.subtitle),
       );
     }
 
@@ -216,13 +212,13 @@ class AppSettingsView extends StatelessWidget {
           borderRadius: SettingsCard.borderRadius,
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        leading: Icon(icon, color: KeepLinksColors.appBarTitleColor),
+        leading: Icon(icon, color: KeepLinksColors.current.accent),
         title: Text(
           title,
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w500,
-            color: KeepLinksColors.headerTitleColor,
+            color: KeepLinksColors.current.title,
           ),
         ),
         subtitle: subtitle == null
@@ -231,7 +227,7 @@ class AppSettingsView extends StatelessWidget {
                 subtitle,
                 style: TextStyle(
                   fontSize: 14,
-                  color: KeepLinksColors.headerSubTitleColor,
+                  color: KeepLinksColors.current.subtitle,
                 ),
               ),
         trailing: trailing,
@@ -241,8 +237,6 @@ class AppSettingsView extends StatelessWidget {
   }
 
   Widget _buildEraseDataCard(BuildContext context, bool isErasing) {
-    const dangerActionColor = Color(0xFFBA1A1A);
-
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -254,10 +248,10 @@ class AppSettingsView extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFFFFF5F3),
+            color: KeepLinksColors.current.dangerSurface,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: dangerActionColor.withValues(alpha: 0.2),
+              color: KeepLinksColors.current.error.withValues(alpha: 0.2),
               width: 1,
             ),
           ),
@@ -267,31 +261,31 @@ class AppSettingsView extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFDE4E1),
+                  color: KeepLinksColors.current.dangerFill,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 alignment: Alignment.center,
                 child: isErasing
-                    ? const SizedBox.square(
+                    ? SizedBox.square(
                         dimension: 16,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: dangerActionColor,
+                          color: KeepLinksColors.current.error,
                         ),
                       )
-                    : const Icon(
+                    : Icon(
                         Symbols.delete_forever,
-                        color: dangerActionColor,
+                        color: KeepLinksColors.current.error,
                         size: 18,
                       ),
               ),
               const SizedBox(width: 12),
-              const Text(
+              Text(
                 'Erase All Data',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
-                  color: dangerActionColor,
+                  color: KeepLinksColors.current.error,
                 ),
               ),
             ],
