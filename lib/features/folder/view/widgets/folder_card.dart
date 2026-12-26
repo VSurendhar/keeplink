@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/features/folder/bloc/folder_state.dart';
 import 'package:keep_links/features/folder/view/widgets/folder_preview.dart';
-import 'package:keep_links/features/theme/colors.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 /// A folder in the grid: its name, link count and link preview.
 class FolderCard extends StatelessWidget {
@@ -34,17 +34,17 @@ class FolderCard extends StatelessWidget {
         borderRadius: borderRadius,
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF2D2926).withValues(alpha: 0.04),
+            color: KeepLinksColors.current.shadow.withValues(alpha: 0.04),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Material(
-        color: Colors.white,
+        color: KeepLinksColors.current.surface,
         shape: RoundedRectangleBorder(
           borderRadius: borderRadius,
-          side: const BorderSide(color: Color(0xFFF5E1D3)),
+          side: BorderSide(color: KeepLinksColors.current.cardBorder),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -62,7 +62,7 @@ class FolderCard extends StatelessWidget {
                     fontSize: _titleFontSize,
                     height: _lineHeight,
                     fontWeight: FontWeight.w500,
-                    color: KeepLinksColors.headerTitleColor,
+                    color: KeepLinksColors.current.title,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -84,7 +84,7 @@ class FolderCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFF5E1D3)),
+        border: Border.all(color: KeepLinksColors.current.cardBorder),
       ),
       child: Text(
         totalUrl == 1 ? '1 link' : '$totalUrl links',
@@ -94,7 +94,7 @@ class FolderCard extends StatelessWidget {
           fontSize: _countFontSize,
           height: _lineHeight,
           fontWeight: FontWeight.w500,
-          color: KeepLinksColors.appBarTitleColor,
+          color: KeepLinksColors.current.accent,
         ),
       ),
     );

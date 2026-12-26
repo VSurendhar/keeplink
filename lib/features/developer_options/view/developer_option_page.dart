@@ -9,8 +9,7 @@ import 'package:keep_links/features/developer_options/cubit/developer_options_st
 import 'package:keep_links/features/home/constants/constants.dart';
 import 'package:keep_links/features/settings/service/app_settings_service.dart';
 import 'package:keep_links/features/settings/view/app_settings_page.dart';
-import 'package:keep_links/features/theme/colors.dart';
-import 'package:keep_links/features/theme/theme.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:keep_links/features/trash/view/trash_page.dart';
 import 'package:keep_links/utils/utils.dart';
 
@@ -57,9 +56,9 @@ class DeveloperOptionView extends StatelessWidget {
     final cubit = context.read<DeveloperOptionsCubit>();
 
     return Scaffold(
-      backgroundColor: KeepLinksTheme.secondaryLight,
+      backgroundColor: KeepLinksColors.current.background,
       appBar: AppBar(
-        backgroundColor: KeepLinksTheme.secondaryLight,
+        backgroundColor: KeepLinksColors.current.background,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
@@ -68,7 +67,7 @@ class DeveloperOptionView extends StatelessWidget {
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w600,
-            color: KeepLinksColors.headerTitleColor,
+            color: KeepLinksColors.current.title,
           ),
         ),
       ),
@@ -155,10 +154,10 @@ class DeveloperOptionView extends StatelessWidget {
         padding: const EdgeInsets.only(left: 4, bottom: 8),
         child: Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF9E8E85),
+            color: KeepLinksColors.current.textDisabled,
           ),
         ),
       ),
@@ -173,12 +172,12 @@ class DeveloperOptionView extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: KeepLinksColors.current.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFEDE5DF), width: 1),
+        border: Border.all(color: KeepLinksColors.current.divider, width: 1),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF2D2926).withValues(alpha: 0.04),
+            color: KeepLinksColors.current.shadow.withValues(alpha: 0.04),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -195,7 +194,7 @@ class DeveloperOptionView extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: KeepLinksColors.headerTitleColor,
+                    color: KeepLinksColors.current.title,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -206,7 +205,7 @@ class DeveloperOptionView extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w400,
-                    color: KeepLinksColors.headerSubTitleColor,
+                    color: KeepLinksColors.current.subtitle,
                   ),
                 ),
               ],
@@ -214,7 +213,7 @@ class DeveloperOptionView extends StatelessWidget {
           ),
           Switch(
             value: isMock,
-            activeThumbColor: KeepLinksTheme.primaryDark,
+            activeThumbColor: KeepLinksColors.current.primaryDark,
             onChanged: onChanged,
           ),
         ],
@@ -231,8 +230,8 @@ class DeveloperOptionView extends StatelessWidget {
       height: 48,
       child: FilledButton(
         style: FilledButton.styleFrom(
-          backgroundColor: KeepLinksTheme.primary,
-          foregroundColor: const Color(0xFF7A4326),
+          backgroundColor: KeepLinksColors.current.primary,
+          foregroundColor: KeepLinksColors.current.accentStrong,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),

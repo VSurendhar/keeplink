@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 /// A dialog asking the user to confirm a permanent deletion in the trash.
 ///
@@ -16,8 +17,6 @@ class TrashConfirmationDialog extends StatelessWidget {
   final String message;
   final String confirmLabel;
 
-  static const Color _dangerActionColor = Color(0xFFC83838);
-
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -28,7 +27,7 @@ class TrashConfirmationDialog extends StatelessWidget {
         }
       },
       child: Dialog(
-        backgroundColor: Colors.white,
+        backgroundColor: KeepLinksColors.current.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -38,16 +37,19 @@ class TrashConfirmationDialog extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: _dangerActionColor,
+                  color: KeepLinksColors.current.danger,
                 ),
               ),
               const SizedBox(height: 16),
               Text(
                 message,
-                style: const TextStyle(fontSize: 14, color: Color(0xFF7A4326)),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: KeepLinksColors.current.accentStrong,
+                ),
               ),
               const SizedBox(height: 8),
               Row(
@@ -55,16 +57,18 @@ class TrashConfirmationDialog extends StatelessWidget {
                   const Spacer(),
                   TextButton(
                     onPressed: () => Navigator.pop(context, false),
-                    child: const Text(
+                    child: Text(
                       'Cancel',
-                      style: TextStyle(color: Color(0xFF857B74)),
+                      style: TextStyle(
+                        color: KeepLinksColors.current.textMuted,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: _dangerActionColor,
-                      foregroundColor: Colors.white,
+                      backgroundColor: KeepLinksColors.current.danger,
+                      foregroundColor: KeepLinksColors.current.onAccent,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),

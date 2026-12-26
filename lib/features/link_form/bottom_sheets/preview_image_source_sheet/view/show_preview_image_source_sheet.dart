@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 /// Asks where the preview image should come from.
 ///
@@ -7,7 +8,7 @@ import 'package:image_picker/image_picker.dart';
 Future<ImageSource?> showPreviewImageSourceSheet(BuildContext context) {
   return showModalBottomSheet<ImageSource>(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: KeepLinksColors.current.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -44,13 +45,13 @@ Widget _buildOption(
 }) {
   return ListTile(
     contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-    leading: Icon(icon, color: const Color(0xFF7A4326)),
+    leading: Icon(icon, color: KeepLinksColors.current.accentStrong),
     title: Text(
       label,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 16,
         fontWeight: FontWeight.w500,
-        color: Colors.black,
+        color: KeepLinksColors.current.textStrong,
       ),
     ),
     onTap: () => Navigator.pop(context, source),

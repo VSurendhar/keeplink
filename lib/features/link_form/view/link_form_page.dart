@@ -19,8 +19,7 @@ import 'package:keep_links/features/link_form/bottom_sheets/preview_image_source
 import 'package:keep_links/features/link_form/view/widgets/preview_image_box.dart';
 import 'package:keep_links/features/link_form/view/widgets/tag_selection_widget.dart';
 import 'package:keep_links/features/home/constants/constants.dart';
-import 'package:keep_links/features/theme/colors.dart';
-import 'package:keep_links/features/theme/theme.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:keep_links/utils/utils.dart';
 
 /// Adds a new link, or edits the saved [url] when it is given.
@@ -82,13 +81,13 @@ class LinkFormView extends StatelessWidget {
       },
       builder: (context, state) {
         return Scaffold(
-          backgroundColor: KeepLinksTheme.secondaryLight,
+          backgroundColor: KeepLinksColors.current.background,
           appBar: _buildAppBar(context, state),
           body: SafeArea(
             child: switch (state) {
               LinkFormLoadingState() => Center(
                 child: CircularProgressIndicator(
-                  color: KeepLinksColors.appBarTitleColor,
+                  color: KeepLinksColors.current.accent,
                 ),
               ),
               LinkFormErrorState() => _buildErrorUi(context),
@@ -104,14 +103,14 @@ class LinkFormView extends StatelessWidget {
   /// saved or trashed while loading or after an error.
   PreferredSizeWidget _buildAppBar(BuildContext context, LinkFormState state) {
     return AppBar(
-      backgroundColor: KeepLinksTheme.secondaryLight,
+      backgroundColor: KeepLinksColors.current.background,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
       leading: IconButton(
         icon: Icon(
           Icons.arrow_back,
-          color: KeepLinksColors.headerTitleColor,
+          color: KeepLinksColors.current.title,
           size: 24,
         ),
         onPressed: () => Navigator.pop(context),
@@ -121,7 +120,7 @@ class LinkFormView extends StatelessWidget {
         style: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w600,
-          color: KeepLinksColors.headerTitleColor,
+          color: KeepLinksColors.current.title,
         ),
       ),
       actions: [
@@ -131,7 +130,7 @@ class LinkFormView extends StatelessWidget {
               tooltip: 'Move to Trash',
               icon: Icon(
                 Icons.delete_outline_rounded,
-                color: KeepLinksColors.headerTitleColor,
+                color: KeepLinksColors.current.title,
                 size: 24,
               ),
               onPressed: state.isMoveToTrashEnabled
@@ -165,13 +164,13 @@ class LinkFormView extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w400,
-              color: KeepLinksColors.headerSubTitleColor,
+              color: KeepLinksColors.current.subtitle,
             ),
           ),
           const SizedBox(height: 8),
           TextButton(
             style: TextButton.styleFrom(
-              foregroundColor: KeepLinksColors.appBarTitleColor,
+              foregroundColor: KeepLinksColors.current.accent,
             ),
             onPressed: () {
               context.read<LinkFormBloc>().add(const OnInitEvent());
@@ -195,10 +194,10 @@ class LinkFormView extends StatelessWidget {
               const Spacer(),
               Text(
                 '${state.urlTitle.characters.length}/${AppDefaults.linkNameMaxLength}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w400,
-                  color: Color(0xFF857B74),
+                  color: KeepLinksColors.current.textMuted,
                 ),
               ),
             ],
@@ -237,14 +236,14 @@ class LinkFormView extends StatelessWidget {
           if (isRequired)
             TextSpan(
               text: ' *',
-              style: TextStyle(color: KeepLinksColors.requiredMarkColor),
+              style: TextStyle(color: KeepLinksColors.current.error),
             ),
         ],
       ),
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        color: Color(0xFF9E8E85),
+        color: KeepLinksColors.current.textDisabled,
       ),
     );
   }
@@ -254,11 +253,11 @@ class LinkFormView extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: KeepLinksColors.current.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF2D2926).withValues(alpha: 0.04),
+            color: KeepLinksColors.current.shadow.withValues(alpha: 0.04),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -277,20 +276,20 @@ class LinkFormView extends StatelessWidget {
         style: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w400,
-          color: KeepLinksColors.headerTitleColor,
+          color: KeepLinksColors.current.title,
         ),
         onChanged: (value) {
           context.read<LinkFormBloc>().add(OnNameChanged(value));
         },
-        decoration: const InputDecoration(
+        decoration: InputDecoration(
           hintText: 'Enter the Name',
           hintStyle: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w400,
-            color: Color(0xFF857B74),
+            color: KeepLinksColors.current.textMuted,
           ),
           border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(vertical: 14),
+          contentPadding: const EdgeInsets.symmetric(vertical: 14),
         ),
       ),
     );
@@ -301,11 +300,11 @@ class LinkFormView extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: KeepLinksColors.current.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF2D2926).withValues(alpha: 0.04),
+            color: KeepLinksColors.current.shadow.withValues(alpha: 0.04),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -313,7 +312,11 @@ class LinkFormView extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.link_rounded, color: Color(0xFF52443D), size: 22),
+          Icon(
+            Icons.link_rounded,
+            color: KeepLinksColors.current.subtitle,
+            size: 22,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: TextField(
@@ -329,20 +332,20 @@ class LinkFormView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
-                color: Color(0xFF1E1B18),
+                color: KeepLinksColors.current.title,
               ),
               onChanged: (value) {
                 context.read<LinkFormBloc>().add(OnUrlChanged(value));
               },
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: 'Enter link URL',
                 hintStyle: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w400,
-                  color: Color(0xFF857B74),
+                  color: KeepLinksColors.current.textMuted,
                 ),
                 border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(vertical: 14),
+                contentPadding: const EdgeInsets.symmetric(vertical: 14),
               ),
             ),
           ),
@@ -366,15 +369,15 @@ class LinkFormView extends StatelessWidget {
                     child: Container(
                       width: 20,
                       height: 20,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFEDE5DF),
+                      decoration: BoxDecoration(
+                        color: KeepLinksColors.current.divider,
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
                       child: Icon(
                         Icons.close_rounded,
                         size: 12,
-                        color: Color(0xFF52443D),
+                        color: KeepLinksColors.current.subtitle,
                       ),
                     ),
                   ),
@@ -414,7 +417,7 @@ class LinkFormView extends StatelessWidget {
         _buildSectionHeader('Save To', isRequired: true),
         const SizedBox(height: 12),
         Material(
-          color: Colors.white,
+          color: KeepLinksColors.current.surface,
           borderRadius: BorderRadius.circular(16),
           child: InkWell(
             onTap: () {
@@ -430,7 +433,9 @@ class LinkFormView extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF2D2926).withValues(alpha: 0.04),
+                    color: KeepLinksColors.current.shadow.withValues(
+                      alpha: 0.04,
+                    ),
                     blurRadius: 16,
                     offset: const Offset(0, 4),
                   ),
@@ -442,13 +447,13 @@ class LinkFormView extends StatelessWidget {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFAF0E8),
+                      color: KeepLinksColors.current.selectedFill,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     alignment: Alignment.center,
                     child: Icon(
                       Icons.folder_outlined,
-                      color: KeepLinksColors.headerSubTitleColor,
+                      color: KeepLinksColors.current.subtitle,
                       size: 20,
                     ),
                   ),
@@ -461,13 +466,13 @@ class LinkFormView extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w400,
-                        color: Colors.black,
+                        color: KeepLinksColors.current.textStrong,
                       ),
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Symbols.unfold_more,
-                    color: Color(0xFFD7C2B9),
+                    color: KeepLinksColors.current.iconFaint,
                     size: 20,
                   ),
                 ],

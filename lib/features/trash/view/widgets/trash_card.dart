@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/common/widgets/delete_icon_button.dart';
 import 'package:keep_links/common/widgets/link_preview_image.dart';
 import 'package:keep_links/core/utils/constants.dart';
-import 'package:keep_links/features/theme/colors.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:keep_links/features/trash/bloc/trash_bloc.dart';
 
 /// A trashed link: its preview image, name, URL, and its folder and tags in
@@ -23,8 +23,6 @@ class TrashCard extends StatelessWidget {
   static const double _titleFontSize = 16;
   static const double _smallFontSize = 12;
   static const double _lineHeight = 1.5;
-  static const Color _borderColor = Color(0xFFF5E1D3);
-  static const Color _mutedColor = Color(0xFF857B74);
 
   final TrashedUrl trashedUrl;
 
@@ -58,17 +56,17 @@ class TrashCard extends StatelessWidget {
         borderRadius: borderRadius,
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF2D2926).withValues(alpha: 0.04),
+            color: KeepLinksColors.current.shadow.withValues(alpha: 0.04),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Material(
-        color: Colors.white,
+        color: KeepLinksColors.current.surface,
         shape: RoundedRectangleBorder(
           borderRadius: borderRadius,
-          side: const BorderSide(color: _borderColor),
+          side: BorderSide(color: KeepLinksColors.current.cardBorder),
         ),
         clipBehavior: Clip.antiAlias,
         child: Padding(
@@ -114,7 +112,7 @@ class TrashCard extends StatelessWidget {
             fontSize: _titleFontSize,
             height: _lineHeight,
             fontWeight: FontWeight.w500,
-            color: KeepLinksColors.headerTitleColor,
+            color: KeepLinksColors.current.title,
           ),
         ),
         const SizedBox(height: 2),
@@ -122,11 +120,11 @@ class TrashCard extends StatelessWidget {
           url.url,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: _smallFontSize,
             height: _lineHeight,
             fontWeight: FontWeight.w400,
-            color: _mutedColor,
+            color: KeepLinksColors.current.textMuted,
           ),
         ),
         const SizedBox(height: 8),
@@ -160,13 +158,13 @@ class TrashCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _borderColor),
+        border: Border.all(color: KeepLinksColors.current.cardBorder),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 14, color: KeepLinksColors.appBarTitleColor),
+            Icon(icon, size: 14, color: KeepLinksColors.current.accent),
             const SizedBox(width: 4),
           ],
           Text(
@@ -175,7 +173,7 @@ class TrashCard extends StatelessWidget {
               fontSize: _smallFontSize,
               height: _lineHeight,
               fontWeight: FontWeight.w500,
-              color: KeepLinksColors.appBarTitleColor,
+              color: KeepLinksColors.current.accent,
             ),
           ),
         ],
@@ -197,7 +195,7 @@ class TrashCard extends StatelessWidget {
               child: Icon(
                 Icons.restore_rounded,
                 size: 20,
-                color: KeepLinksColors.appBarTitleColor,
+                color: KeepLinksColors.current.accent,
               ),
             ),
           ),

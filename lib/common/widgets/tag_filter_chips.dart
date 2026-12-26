@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/core/data/database/entity/tag.dart';
-import 'package:keep_links/features/theme/colors.dart';
-import 'package:keep_links/features/theme/theme.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 /// "All Items", then one chip per tag, in a row that scrolls sideways. One
 /// chip is selected at a time.
@@ -53,12 +52,16 @@ class TagFilterChips extends StatelessWidget {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
       side: BorderSide(
-        color: isSelected ? const Color(0x66FFB38E) : Colors.transparent,
+        color: isSelected
+            ? KeepLinksColors.current.primary.withValues(alpha: 0.4)
+            : Colors.transparent,
       ),
     );
 
     return Material(
-      color: isSelected ? const Color(0x33FFB38E) : KeepLinksTheme.secondary,
+      color: isSelected
+          ? KeepLinksColors.current.primary.withValues(alpha: 0.2)
+          : KeepLinksColors.current.secondary,
       shape: shape,
       child: InkWell(
         onTap: onTap,
@@ -71,8 +74,8 @@ class TagFilterChips extends StatelessWidget {
               fontSize: 14,
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
               color: isSelected
-                  ? KeepLinksColors.headerTitleColor
-                  : const Color(0xFF857B74),
+                  ? KeepLinksColors.current.title
+                  : KeepLinksColors.current.textMuted,
             ),
           ),
         ),

@@ -5,10 +5,10 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:injectable/injectable.dart';
 import 'package:keep_links/core/utils/constants.dart';
-import 'package:keep_links/features/theme/theme.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 /// Picks, crops and stores links' preview images.
 ///
@@ -46,10 +46,10 @@ class PreviewImageStorage {
       uiSettings: [
         AndroidUiSettings(
           toolbarTitle: 'Crop image',
-          toolbarColor: KeepLinksTheme.secondaryLight,
-          toolbarWidgetColor: KeepLinksTheme.textPrimary,
+          toolbarColor: KeepLinksColors.current.background,
+          toolbarWidgetColor: KeepLinksColors.current.textPrimary,
           statusBarLight: true,
-          activeControlsWidgetColor: KeepLinksTheme.primaryDark,
+          activeControlsWidgetColor: KeepLinksColors.current.primaryDark,
           lockAspectRatio: true,
         ),
         IOSUiSettings(

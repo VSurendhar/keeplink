@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 /// A round, muted delete (trash) icon button, used on deletable list and
 /// grid items such as folders and tags.
@@ -22,10 +23,10 @@ class DeleteIconButton extends StatelessWidget {
       customBorder: const CircleBorder(),
       child: Padding(
         padding: padding,
-        child: const Icon(
+        child: Icon(
           Icons.delete_outline_rounded,
           size: 20,
-          color: Color(0xFF9E8E85),
+          color: KeepLinksColors.current.textDisabled,
         ),
       ),
     );

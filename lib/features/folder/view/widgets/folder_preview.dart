@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:keep_links/features/theme/colors.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 /// A stack of up to three layers previewing a folder's links.
 ///
@@ -34,19 +34,19 @@ class FolderPreview extends StatelessWidget {
           if (totalUrl > 2)
             _buildLayer(
               offset: _layerOffset * 2,
-              color: const Color(0xFFF8E3D0),
-              borderColor: const Color(0xFFF1D5BC),
+              color: KeepLinksColors.current.folderBackLayer,
+              borderColor: KeepLinksColors.current.folderLayerBorder,
             ),
           if (totalUrl > 1)
             _buildLayer(
               offset: _layerOffset,
-              color: const Color(0xFFFCEEDF),
-              borderColor: const Color(0xFFF1D5BC),
+              color: KeepLinksColors.current.folderMiddleLayer,
+              borderColor: KeepLinksColors.current.folderLayerBorder,
             ),
           _buildLayer(
             offset: 0,
-            color: Colors.white,
-            borderColor: const Color(0xFFE8C9A8),
+            color: KeepLinksColors.current.surface,
+            borderColor: KeepLinksColors.current.folderFrontBorder,
             child: _buildUrlText(),
           ),
         ],
@@ -88,8 +88,8 @@ class FolderPreview extends StatelessWidget {
         fontSize: 12,
         fontWeight: url == null ? FontWeight.w400 : FontWeight.w500,
         color: url == null
-            ? const Color(0xFF857B74)
-            : KeepLinksColors.appBarTitleColor,
+            ? KeepLinksColors.current.textMuted
+            : KeepLinksColors.current.accent,
       ),
     );
   }

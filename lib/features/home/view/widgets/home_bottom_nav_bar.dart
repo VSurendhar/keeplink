@@ -4,6 +4,8 @@ import 'package:keep_links/features/home/cubit/home_cubit.dart';
 
 import 'bottom_nav_icon.dart';
 
+import 'package:keep_links/features/theme/keep_links_colors.dart';
+
 class HomeBottomNavBar extends StatelessWidget {
   const HomeBottomNavBar({super.key});
 
@@ -24,10 +26,12 @@ class HomeBottomNavBar extends StatelessWidget {
             Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(32),
-                color: Colors.white,
+                color: KeepLinksColors.current.surface,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
+                    color: KeepLinksColors.current.overlay.withValues(
+                      alpha: 0.05,
+                    ),
                     blurRadius: 20,
                     spreadRadius: 1,
                     offset: const Offset(0, 16),

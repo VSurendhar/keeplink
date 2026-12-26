@@ -1,6 +1,6 @@
 import 'package:keep_links/features/settings/bloc/app_settings_state.dart';
 import 'package:keep_links/features/settings/view/widgets/settings_card.dart';
-import 'package:keep_links/features/theme/colors.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -64,7 +64,7 @@ class BackupCard extends StatelessWidget {
       children: [
         Icon(
           Symbols.settings_backup_restore,
-          color: KeepLinksColors.appBarTitleColor,
+          color: KeepLinksColors.current.accent,
         ),
         const SizedBox(width: 16),
         Expanded(
@@ -76,14 +76,14 @@ class BackupCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
-                  color: KeepLinksColors.headerTitleColor,
+                  color: KeepLinksColors.current.title,
                 ),
               ),
               Text(
                 'Save your data to a file or bring it back.',
                 style: TextStyle(
                   fontSize: 14,
-                  color: KeepLinksColors.headerSubTitleColor,
+                  color: KeepLinksColors.current.subtitle,
                 ),
               ),
             ],
@@ -92,14 +92,14 @@ class BackupCard extends StatelessWidget {
         IconButton(
           tooltip: 'How backup works',
           onPressed: onInfo,
-          icon: Icon(Symbols.info, color: KeepLinksColors.appBarTitleColor),
+          icon: Icon(Symbols.info, color: KeepLinksColors.current.accent),
         ),
       ],
     );
   }
 
   Widget _buildButtons() {
-    final accentColor = KeepLinksColors.appBarTitleColor;
+    final accentColor = KeepLinksColors.current.accent;
 
     return Row(
       children: [
@@ -107,7 +107,7 @@ class BackupCard extends StatelessWidget {
           child: FilledButton.icon(
             style: FilledButton.styleFrom(
               backgroundColor: accentColor,
-              foregroundColor: Colors.white,
+              foregroundColor: KeepLinksColors.current.onAccent,
             ),
             onPressed: isBusy ? null : onExport,
             icon: const Icon(Symbols.upload, size: 18),
@@ -133,7 +133,7 @@ class BackupCard extends StatelessWidget {
   }
 
   Widget _buildProgress(String label) {
-    final accentColor = KeepLinksColors.appBarTitleColor;
+    final accentColor = KeepLinksColors.current.accent;
 
     return Padding(
       padding: const EdgeInsets.only(top: 16),
@@ -152,7 +152,7 @@ class BackupCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12,
-              color: KeepLinksColors.headerSubTitleColor,
+              color: KeepLinksColors.current.subtitle,
             ),
           ),
         ],

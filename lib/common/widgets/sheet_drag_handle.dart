@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 /// The small bar at the top of a bottom sheet.
 class SheetDragHandle extends StatelessWidget {
@@ -11,7 +12,7 @@ class SheetDragHandle extends StatelessWidget {
         width: 32,
         height: 4,
         decoration: BoxDecoration(
-          color: const Color(0xFFE0D5CE),
+          color: KeepLinksColors.current.border,
           borderRadius: BorderRadius.circular(2),
         ),
       ),

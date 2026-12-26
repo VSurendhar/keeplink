@@ -9,8 +9,7 @@ import 'package:keep_links/features/folder/bottom_sheets/create_folder_sheet/vie
 import 'package:keep_links/features/folder/view/widgets/folder_card.dart';
 import 'package:keep_links/features/home/constants/constants.dart';
 import 'package:keep_links/features/show_url/view/show_url_page.dart';
-import 'package:keep_links/features/theme/colors.dart';
-import 'package:keep_links/features/theme/theme.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:keep_links/features/trash/view/trash_page.dart';
 
 /// Lists the folders, with each folder's URL count and first URL.
@@ -39,7 +38,7 @@ class FolderView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: KeepLinksTheme.secondaryLight,
+      backgroundColor: KeepLinksColors.current.background,
       appBar: _buildAppBar(context),
       floatingActionButton: _buildFab(context),
       body: SafeArea(
@@ -59,7 +58,7 @@ class FolderView extends StatelessWidget {
             return switch (state) {
               FolderLoadingState() => Center(
                 child: CircularProgressIndicator(
-                  color: KeepLinksColors.appBarTitleColor,
+                  color: KeepLinksColors.current.accent,
                 ),
               ),
               FolderErrorState() => _buildError(context),
@@ -77,14 +76,14 @@ class FolderView extends StatelessWidget {
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     return AppBar(
-      backgroundColor: KeepLinksTheme.secondaryLight,
+      backgroundColor: KeepLinksColors.current.background,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
       title: Text(
         'Keep Links',
         style: TextStyle(
-          color: KeepLinksColors.appBarTitleColor,
+          color: KeepLinksColors.current.accent,
           fontWeight: FontWeight.bold,
           fontSize: 24,
         ),
@@ -120,7 +119,7 @@ class FolderView extends StatelessWidget {
   }) {
     return IconButton(
       tooltip: tooltip,
-      icon: Icon(icon, size: 24, color: KeepLinksColors.appBarTitleColor),
+      icon: Icon(icon, size: 24, color: KeepLinksColors.current.accent),
       onPressed: onPressed,
     );
   }
@@ -134,8 +133,8 @@ class FolderView extends StatelessWidget {
           // No hero: the home tabs share one route (IndexedStack), so their
           // FABs would share the default hero tag and crash on navigation.
           heroTag: null,
-          backgroundColor: KeepLinksColors.appBarTitleColor,
-          foregroundColor: Colors.white,
+          backgroundColor: KeepLinksColors.current.accent,
+          foregroundColor: KeepLinksColors.current.onAccent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -158,13 +157,13 @@ class FolderView extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w400,
-              color: KeepLinksColors.headerSubTitleColor,
+              color: KeepLinksColors.current.subtitle,
             ),
           ),
           const SizedBox(height: 8),
           TextButton(
             style: TextButton.styleFrom(
-              foregroundColor: KeepLinksColors.appBarTitleColor,
+              foregroundColor: KeepLinksColors.current.accent,
             ),
             onPressed: () {
               context.read<FolderBloc>().add(const OnInitEvent());
@@ -246,15 +245,15 @@ class FolderView extends StatelessWidget {
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w600,
-            color: KeepLinksColors.headerTitleColor,
+            color: KeepLinksColors.current.title,
           ),
         ),
         Text(
           '$totalFolders $folders • $totalUrls $links',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w400,
-            color: Color(0xFF857B74),
+            color: KeepLinksColors.current.textMuted,
           ),
         ),
       ],

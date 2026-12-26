@@ -8,8 +8,8 @@ import 'package:keep_links/core/data/database/entity/tag.dart';
 import 'package:keep_links/features/link_form/bottom_sheets/tag_selection_sheet/bloc/tag_selection_bloc.dart';
 import 'package:keep_links/features/link_form/bottom_sheets/tag_selection_sheet/bloc/tag_selection_event.dart';
 import 'package:keep_links/features/link_form/bottom_sheets/tag_selection_sheet/bloc/tag_selection_state.dart';
-import 'package:keep_links/features/theme/theme.dart';
 import 'package:keep_links/utils/utils.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 class TagSelectionSheetWidget extends StatelessWidget {
   const TagSelectionSheetWidget({super.key});
@@ -125,12 +125,12 @@ class TagSelectionSheetWidget extends StatelessWidget {
 
     return Row(
       children: [
-        const Text(
+        Text(
           'Select Tags',
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF1E1B18),
+            color: KeepLinksColors.current.title,
           ),
         ),
         if (selectedCount > 0) ...[
@@ -138,15 +138,15 @@ class TagSelectionSheetWidget extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: KeepLinksTheme.primary,
+              color: KeepLinksColors.current.primary,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Text(
               '$selectedCount Selected',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF7A4326),
+                color: KeepLinksColors.current.accentStrong,
               ),
             ),
           ),
@@ -159,14 +159,14 @@ class TagSelectionSheetWidget extends StatelessWidget {
               context.read<TagSelectionBloc>().add(const OnClearAllRequested());
             },
             behavior: HitTestBehavior.opaque,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Text(
                 'Clear',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF857B74),
+                  color: KeepLinksColors.current.textMuted,
                 ),
               ),
             ),
@@ -180,7 +180,7 @@ class TagSelectionSheetWidget extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xFFE0D5CE), width: 1),
+        border: Border.all(color: KeepLinksColors.current.border, width: 1),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Material(
@@ -199,13 +199,13 @@ class TagSelectionSheetWidget extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: KeepLinksTheme.primary,
+                    color: KeepLinksColors.current.primary,
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
-                  child: const Icon(
+                  child: Icon(
                     Icons.add_rounded,
-                    color: Color(0xFF7A4326),
+                    color: KeepLinksColors.current.accentStrong,
                     size: 20,
                   ),
                 ),
@@ -219,7 +219,7 @@ class TagSelectionSheetWidget extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF1E1B18),
+                          color: KeepLinksColors.current.title,
                         ),
                       ),
                       if (state.isCreating) ...[
@@ -230,10 +230,10 @@ class TagSelectionSheetWidget extends StatelessWidget {
                               child: Container(
                                 height: 38,
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: KeepLinksColors.current.surface,
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
-                                    color: const Color(0xFFE0D5CE),
+                                    color: KeepLinksColors.current.border,
                                     width: 1,
                                   ),
                                 ),
@@ -244,20 +244,21 @@ class TagSelectionSheetWidget extends StatelessWidget {
                                 child: TextField(
                                   controller: bloc.createTagController,
                                   focusNode: bloc.createTagFocusNode,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14,
-                                    color: Color(0xFF1E1B18),
+                                    color: KeepLinksColors.current.title,
                                   ),
                                   textInputAction: TextInputAction.done,
                                   onSubmitted: (_) {
                                     bloc.createTagFocusNode.unfocus();
                                     bloc.add(const OnSaveTagClicked());
                                   },
-                                  decoration: const InputDecoration(
+                                  decoration: InputDecoration(
                                     hintText: 'Enter tag name...',
                                     hintStyle: TextStyle(
                                       fontSize: 14,
-                                      color: Color(0xFF9E8E85),
+                                      color:
+                                          KeepLinksColors.current.textDisabled,
                                     ),
                                     border: InputBorder.none,
                                     isDense: true,
@@ -268,7 +269,7 @@ class TagSelectionSheetWidget extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Material(
-                              color: const Color(0xFF7A4326),
+                              color: KeepLinksColors.current.accentStrong,
                               borderRadius: BorderRadius.circular(12),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(12),
@@ -285,7 +286,7 @@ class TagSelectionSheetWidget extends StatelessWidget {
                                   child: Text(
                                     'Save',
                                     style: TextStyle(
-                                      color: Colors.white,
+                                      color: KeepLinksColors.current.onAccent,
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -310,21 +311,21 @@ class TagSelectionSheetWidget extends StatelessWidget {
   Widget _buildLibraryHeader(int totalTagCount) {
     return Row(
       children: [
-        const Text(
+        Text(
           'Available Tags',
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF9E8E85),
+            color: KeepLinksColors.current.textDisabled,
           ),
         ),
         const Spacer(),
         Text(
           '$totalTagCount Tags',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: Color(0xFF9E8E85),
+            color: KeepLinksColors.current.textDisabled,
           ),
         ),
       ],
@@ -333,12 +334,15 @@ class TagSelectionSheetWidget extends StatelessWidget {
 
   Widget _buildTagGrid(BuildContext context, TagSelectionState state) {
     if (state.tags.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 24),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24),
         child: Center(
           child: Text(
             'No tags found',
-            style: TextStyle(fontSize: 14, color: Color(0xFF9E8E85)),
+            style: TextStyle(
+              fontSize: 14,
+              color: KeepLinksColors.current.textDisabled,
+            ),
           ),
         ),
       );
@@ -374,7 +378,9 @@ class TagSelectionSheetWidget extends StatelessWidget {
     final isSelected = _isTagSelected(selectedTags, tag);
 
     return Material(
-      color: isSelected ? const Color(0xFFFAF0E8) : Colors.white,
+      color: isSelected
+          ? KeepLinksColors.current.selectedFill
+          : KeepLinksColors.current.surface,
       borderRadius: BorderRadius.circular(16),
       elevation: 0,
       child: InkWell(
@@ -389,8 +395,8 @@ class TagSelectionSheetWidget extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isSelected
-                  ? KeepLinksTheme.primary
-                  : const Color(0xFFF0E8E2),
+                  ? KeepLinksColors.current.primary
+                  : KeepLinksColors.current.chipBorder,
               width: 1,
             ),
           ),
@@ -416,8 +422,8 @@ class TagSelectionSheetWidget extends StatelessWidget {
                               ? FontWeight.w600
                               : FontWeight.w500,
                           color: isSelected
-                              ? const Color(0xFF7A4326)
-                              : const Color(0xFF1E1B18),
+                              ? KeepLinksColors.current.accentStrong
+                              : KeepLinksColors.current.title,
                         ),
                       ),
                     ),
@@ -426,11 +432,11 @@ class TagSelectionSheetWidget extends StatelessWidget {
                       '${item.linkCount} links',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: _linkCountFontSize,
                         height: _tagTextLineHeight,
                         fontWeight: FontWeight.w400,
-                        color: Color(0xFF857B74),
+                        color: KeepLinksColors.current.textMuted,
                       ),
                     ),
                   ],
@@ -459,19 +465,23 @@ class TagSelectionSheetWidget extends StatelessWidget {
       return Container(
         width: 20,
         height: 20,
-        decoration: const BoxDecoration(
-          color: Color(0xFF7A4326),
+        decoration: BoxDecoration(
+          color: KeepLinksColors.current.accentStrong,
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,
-        child: const Icon(Icons.check_rounded, color: Colors.white, size: 12),
+        child: Icon(
+          Icons.check_rounded,
+          color: KeepLinksColors.current.onAccent,
+          size: 12,
+        ),
       );
     }
     return Container(
       width: 20,
       height: 20,
-      decoration: const BoxDecoration(
-        color: Color(0xFFF5EDE8),
+      decoration: BoxDecoration(
+        color: KeepLinksColors.current.placeholderFill,
         shape: BoxShape.circle,
       ),
     );
@@ -485,8 +495,8 @@ class TagSelectionSheetWidget extends StatelessWidget {
       height: 48,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF7A4326),
-          foregroundColor: Colors.white,
+          backgroundColor: KeepLinksColors.current.accentStrong,
+          foregroundColor: KeepLinksColors.current.onAccent,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),

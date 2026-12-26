@@ -13,8 +13,7 @@ import 'package:keep_links/features/link_form/view/link_form_page.dart';
 import 'package:keep_links/features/show_url/bloc/show_url_bloc.dart';
 import 'package:keep_links/features/show_url/bloc/show_url_event.dart';
 import 'package:keep_links/features/show_url/bloc/show_url_state.dart';
-import 'package:keep_links/features/theme/colors.dart';
-import 'package:keep_links/features/theme/theme.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 
 /// The links of one folder, filtered by one tag and a search, in a thumbnail
 /// grid or a list. Opened by tapping a folder.
@@ -54,7 +53,7 @@ class ShowUrlView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: KeepLinksTheme.secondaryLight,
+      backgroundColor: KeepLinksColors.current.background,
       appBar: _buildAppBar(context),
       body: SafeArea(
         top: false,
@@ -63,7 +62,7 @@ class ShowUrlView extends StatelessWidget {
             return switch (state) {
               ShowUrlLoadingState() => Center(
                 child: CircularProgressIndicator(
-                  color: KeepLinksColors.appBarTitleColor,
+                  color: KeepLinksColors.current.accent,
                 ),
               ),
               ShowUrlErrorState() => _buildErrorUi(context),
@@ -77,7 +76,7 @@ class ShowUrlView extends StatelessWidget {
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     return AppBar(
-      backgroundColor: KeepLinksTheme.secondaryLight,
+      backgroundColor: KeepLinksColors.current.background,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
@@ -86,12 +85,12 @@ class ShowUrlView extends StatelessWidget {
         child: IconButton(
           tooltip: 'Back',
           style: IconButton.styleFrom(
-            backgroundColor: KeepLinksTheme.secondary,
+            backgroundColor: KeepLinksColors.current.secondary,
           ),
           icon: Icon(
             Icons.arrow_back_rounded,
             size: 24,
-            color: KeepLinksColors.appBarTitleColor,
+            color: KeepLinksColors.current.accent,
           ),
           onPressed: () => Navigator.pop(context),
         ),
@@ -103,7 +102,7 @@ class ShowUrlView extends StatelessWidget {
         style: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w600,
-          color: KeepLinksColors.headerTitleColor,
+          color: KeepLinksColors.current.title,
         ),
       ),
     );
@@ -119,13 +118,13 @@ class ShowUrlView extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w400,
-              color: KeepLinksColors.headerSubTitleColor,
+              color: KeepLinksColors.current.subtitle,
             ),
           ),
           const SizedBox(height: 8),
           TextButton(
             style: TextButton.styleFrom(
-              foregroundColor: KeepLinksColors.appBarTitleColor,
+              foregroundColor: KeepLinksColors.current.accent,
             ),
             onPressed: () {
               context.read<ShowUrlBloc>().add(const OnInitEvent());
@@ -216,7 +215,7 @@ class ShowUrlView extends StatelessWidget {
         style: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w400,
-          color: KeepLinksColors.headerSubTitleColor,
+          color: KeepLinksColors.current.subtitle,
         ),
       ),
     );

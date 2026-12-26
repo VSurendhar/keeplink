@@ -14,8 +14,7 @@ import 'package:keep_links/common/widgets/tag_filter_chips.dart';
 import 'package:keep_links/common/widgets/link_sort_button.dart';
 import 'package:keep_links/common/widgets/view_mode_toggle.dart';
 import 'package:keep_links/features/home/constants/constants.dart';
-import 'package:keep_links/features/theme/colors.dart';
-import 'package:keep_links/features/theme/theme.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:keep_links/features/trash/view/trash_page.dart';
 
 /// The Home tab: every saved link, filtered by one tag and a search, in a
@@ -48,7 +47,7 @@ class DashboardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: KeepLinksTheme.secondaryLight,
+      backgroundColor: KeepLinksColors.current.background,
       appBar: _buildAppBar(context),
       floatingActionButton: _buildFab(context),
       body: SafeArea(
@@ -58,7 +57,7 @@ class DashboardView extends StatelessWidget {
             return switch (state) {
               DashboardLoadingState() => Center(
                 child: CircularProgressIndicator(
-                  color: KeepLinksColors.appBarTitleColor,
+                  color: KeepLinksColors.current.accent,
                 ),
               ),
               DashboardErrorState() => _buildError(context),
@@ -72,14 +71,14 @@ class DashboardView extends StatelessWidget {
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     return AppBar(
-      backgroundColor: KeepLinksTheme.secondaryLight,
+      backgroundColor: KeepLinksColors.current.background,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
       title: Text(
         'Keep Links',
         style: TextStyle(
-          color: KeepLinksColors.appBarTitleColor,
+          color: KeepLinksColors.current.accent,
           fontWeight: FontWeight.bold,
           fontSize: 24,
         ),
@@ -92,7 +91,7 @@ class DashboardView extends StatelessWidget {
             icon: Icon(
               Icons.delete_outline_rounded,
               size: 24,
-              color: KeepLinksColors.appBarTitleColor,
+              color: KeepLinksColors.current.accent,
             ),
             onPressed: () {
               Navigator.of(context).push(
@@ -118,8 +117,8 @@ class DashboardView extends StatelessWidget {
           // FABs would share the default hero tag and crash on navigation.
           heroTag: null,
           tooltip: 'Add link',
-          backgroundColor: KeepLinksColors.appBarTitleColor,
-          foregroundColor: Colors.white,
+          backgroundColor: KeepLinksColors.current.accent,
+          foregroundColor: KeepLinksColors.current.onAccent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -140,13 +139,13 @@ class DashboardView extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w400,
-              color: KeepLinksColors.headerSubTitleColor,
+              color: KeepLinksColors.current.subtitle,
             ),
           ),
           const SizedBox(height: 8),
           TextButton(
             style: TextButton.styleFrom(
-              foregroundColor: KeepLinksColors.appBarTitleColor,
+              foregroundColor: KeepLinksColors.current.accent,
             ),
             onPressed: () {
               context.read<DashboardBloc>().add(const OnInitEvent());
@@ -244,7 +243,7 @@ class DashboardView extends StatelessWidget {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w400,
-            color: KeepLinksColors.headerSubTitleColor,
+            color: KeepLinksColors.current.subtitle,
           ),
         ),
       ),

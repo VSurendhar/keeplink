@@ -1,6 +1,5 @@
 import 'package:keep_links/features/settings/view/widgets/settings_card.dart';
-import 'package:keep_links/features/theme/colors.dart';
-import 'package:keep_links/features/theme/theme.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,16 +11,16 @@ class BackupHelpPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: KeepLinksTheme.secondaryLight,
+      backgroundColor: KeepLinksColors.current.background,
       appBar: AppBar(
-        backgroundColor: KeepLinksTheme.secondaryLight,
+        backgroundColor: KeepLinksColors.current.background,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
         title: Text(
           'About Backup',
           style: TextStyle(
-            color: KeepLinksColors.appBarTitleColor,
+            color: KeepLinksColors.current.accent,
             fontWeight: FontWeight.bold,
             fontSize: 24,
           ),
@@ -112,7 +111,7 @@ class BackupHelpPage extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, color: KeepLinksColors.appBarTitleColor),
+                Icon(icon, color: KeepLinksColors.current.accent),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Text(
@@ -120,7 +119,7 @@ class BackupHelpPage extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
-                      color: KeepLinksColors.headerTitleColor,
+                      color: KeepLinksColors.current.title,
                     ),
                   ),
                 ),
@@ -129,19 +128,19 @@ class BackupHelpPage extends StatelessWidget {
             ..._buildPoints(
               heading: 'How it works',
               icon: Symbols.arrow_right,
-              iconColor: KeepLinksColors.appBarTitleColor,
+              iconColor: KeepLinksColors.current.accent,
               points: howItWorks,
             ),
             ..._buildPoints(
               heading: 'When it works',
               icon: Symbols.check_circle,
-              iconColor: const Color(0xFF2E7D32),
+              iconColor: KeepLinksColors.current.success,
               points: worksWhen,
             ),
             ..._buildPoints(
               heading: 'When it can fail',
               icon: Symbols.error,
-              iconColor: KeepLinksColors.requiredMarkColor,
+              iconColor: KeepLinksColors.current.error,
               points: failsWhen,
             ),
             if (failureNote != null) ...[
@@ -151,7 +150,7 @@ class BackupHelpPage extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: KeepLinksColors.headerTitleColor,
+                  color: KeepLinksColors.current.title,
                 ),
               ),
             ],
@@ -174,7 +173,7 @@ class BackupHelpPage extends StatelessWidget {
         style: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w600,
-          color: KeepLinksColors.headerTitleColor,
+          color: KeepLinksColors.current.title,
         ),
       ),
       for (final point in points)
@@ -190,7 +189,7 @@ class BackupHelpPage extends StatelessWidget {
                   point,
                   style: TextStyle(
                     fontSize: 14,
-                    color: KeepLinksColors.headerSubTitleColor,
+                    color: KeepLinksColors.current.subtitle,
                   ),
                 ),
               ),
