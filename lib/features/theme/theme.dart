@@ -5,14 +5,13 @@ import 'package:material_ui/material_ui.dart';
 class KeepLinksTheme {
   /// Paints the Android navigation bar in the app background colour. It needs
   /// dark icons, because that colour is light.
-  static SystemUiOverlayStyle get systemOverlayStyle => SystemUiOverlayStyle(
-    systemNavigationBarColor: KeepLinksColors.current.background,
-    systemNavigationBarIconBrightness: Brightness.dark,
-  );
+  static SystemUiOverlayStyle systemOverlayStyle(KeepLinksColors colors) =>
+      SystemUiOverlayStyle(
+        systemNavigationBarColor: colors.background,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      );
 
-  static ThemeData get light {
-    final colors = KeepLinksColors.current;
-
+  static ThemeData light(KeepLinksColors colors) {
     return ThemeData(
       useMaterial3: true,
 
@@ -32,6 +31,7 @@ class KeepLinksTheme {
       ),
 
       scaffoldBackgroundColor: colors.background,
+      extensions: [colors],
     );
   }
 }

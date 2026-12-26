@@ -3,15 +3,12 @@ import 'package:keep_links/core/data/hive/models/app_settings.dart';
 import 'package:keep_links/features/logger/logger.dart';
 import 'package:keep_links/features/settings/service/app_settings_service.dart';
 import 'package:keep_links/features/skin/cubit/skin_state.dart';
-import 'package:keep_links/features/theme/keep_links_colors.dart';
 
-/// Owns the selected skin and keeps [KeepLinksColors.current] in step with it.
+/// Owns the selected skin, which the app builds its theme from.
 class SkinCubit extends Cubit<SkinState> {
   SkinCubit({required AppSettingsService appSettingsService})
     : _appSettingsService = appSettingsService,
-      super(SkinState(skin: appSettingsService.appSkin)) {
-    KeepLinksColors.current = KeepLinksColors.of(state.skin);
-  }
+      super(SkinState(skin: appSettingsService.appSkin));
 
   final AppSettingsService _appSettingsService;
 
@@ -19,7 +16,6 @@ class SkinCubit extends Cubit<SkinState> {
     if (skin == state.skin) return;
     try {
       await _appSettingsService.saveAppSkin(skin);
-      KeepLinksColors.current = KeepLinksColors.of(skin);
       emit(state.copyWith(skin: skin));
     } catch (e, st) {
       logError('Failed to save the skin', e, stackTrace: st);

@@ -19,19 +19,19 @@ class LinkSortButton extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: KeepLinksColors.current.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(8),
       ),
       child: PopupMenuButton<LinkSortOption>(
         tooltip: 'Sort links',
         onSelected: onChanged,
-        color: KeepLinksColors.current.surface,
+        color: context.colors.surface,
         elevation: 0,
         shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: KeepLinksColors.current.cardBorder),
+          side: BorderSide(color: context.colors.cardBorder),
         ),
         offset: const Offset(0, 40),
         padding: const EdgeInsets.all(8),
@@ -45,19 +45,20 @@ class LinkSortButton extends StatelessWidget {
         ),
         itemBuilder: (context) => [
           for (final option in LinkSortOption.values)
-            _buildMenuItem(option, isSelected: option == sortOption),
+            _buildMenuItem(context, option, isSelected: option == sortOption),
         ],
         icon: Icon(
           Icons.sort_rounded,
           color: isCustomSort
-              ? KeepLinksColors.current.accent
-              : KeepLinksColors.current.textMuted,
+              ? context.colors.accent
+              : context.colors.textMuted,
         ),
       ),
     );
   }
 
   PopupMenuItem<LinkSortOption> _buildMenuItem(
+    BuildContext context,
     LinkSortOption option, {
     required bool isSelected,
   }) {
@@ -72,8 +73,8 @@ class LinkSortButton extends StatelessWidget {
                 fontSize: 14,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                 color: isSelected
-                    ? KeepLinksColors.current.accent
-                    : KeepLinksColors.current.title,
+                    ? context.colors.accent
+                    : context.colors.title,
               ),
             ),
           ),
@@ -81,9 +82,7 @@ class LinkSortButton extends StatelessWidget {
           Icon(
             Icons.check_rounded,
             size: 18,
-            color: isSelected
-                ? KeepLinksColors.current.accent
-                : Colors.transparent,
+            color: isSelected ? context.colors.accent : Colors.transparent,
           ),
         ],
       ),

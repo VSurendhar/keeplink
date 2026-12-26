@@ -23,11 +23,11 @@ class UrlSearchBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
       decoration: BoxDecoration(
-        color: KeepLinksColors.current.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: KeepLinksColors.current.shadow.withValues(alpha: 0.04),
+            color: context.colors.shadow.withValues(alpha: 0.04),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -35,11 +35,7 @@ class UrlSearchBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.search_rounded,
-            size: 24,
-            color: KeepLinksColors.current.textMuted,
-          ),
+          Icon(Icons.search_rounded, size: 24, color: context.colors.textMuted),
           const SizedBox(width: 12),
           Expanded(
             child: TextField(
@@ -48,7 +44,7 @@ class UrlSearchBar extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
-                color: KeepLinksColors.current.title,
+                color: context.colors.title,
               ),
               onChanged: onChanged,
               decoration: InputDecoration(
@@ -56,7 +52,7 @@ class UrlSearchBar extends StatelessWidget {
                 hintStyle: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w400,
-                  color: KeepLinksColors.current.textMuted,
+                  color: context.colors.textMuted,
                 ),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),

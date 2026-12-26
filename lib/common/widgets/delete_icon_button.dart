@@ -26,7 +26,7 @@ class DeleteIconButton extends StatelessWidget {
         child: Icon(
           Icons.delete_outline_rounded,
           size: 20,
-          color: KeepLinksColors.current.textDisabled,
+          color: context.colors.textDisabled,
         ),
       ),
     );

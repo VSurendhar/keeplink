@@ -11,8 +11,8 @@ class Utils {
     Fluttertoast.cancel();
     Fluttertoast.showToast(
       msg: msg,
-      backgroundColor: KeepLinksColors.current.overlay.withValues(alpha: 0.7),
-      textColor: KeepLinksColors.current.onAccent,
+      backgroundColor: KeepLinksColors.peach.overlay.withValues(alpha: 0.7),
+      textColor: KeepLinksColors.peach.onAccent,
       fontSize: fontSize,
       toastLength: toastLength,
       gravity: gravity,

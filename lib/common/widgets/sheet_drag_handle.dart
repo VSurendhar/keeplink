@@ -12,7 +12,7 @@ class SheetDragHandle extends StatelessWidget {
         width: 32,
         height: 4,
         decoration: BoxDecoration(
-          color: KeepLinksColors.current.border,
+          color: context.colors.border,
           borderRadius: BorderRadius.circular(2),
         ),
       ),

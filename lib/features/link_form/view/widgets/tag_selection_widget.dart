@@ -20,17 +20,17 @@ class TagSelectionWidget extends StatelessWidget {
       spacing: 6,
       runSpacing: 8,
       children: [
-        ...tags.map((tag) => _buildTagChip(tag)),
-        _buildAddTagButton(),
+        ...tags.map((tag) => _buildTagChip(context, tag)),
+        _buildAddTagButton(context),
       ],
     );
   }
 
-  Widget _buildTagChip(Tag tag) {
+  Widget _buildTagChip(BuildContext context, Tag tag) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: KeepLinksColors.current.primary.withValues(alpha: 0.2),
+        color: context.colors.primary.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -41,7 +41,7 @@ class TagSelectionWidget extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: KeepLinksColors.current.title,
+              color: context.colors.title,
             ),
           ),
           const SizedBox(width: 6),
@@ -51,7 +51,7 @@ class TagSelectionWidget extends StatelessWidget {
             child: Icon(
               Icons.close_rounded,
               size: 14,
-              color: KeepLinksColors.current.subtitle,
+              color: context.colors.subtitle,
             ),
           ),
         ],
@@ -59,7 +59,7 @@ class TagSelectionWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildAddTagButton() {
+  Widget _buildAddTagButton(BuildContext context) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -69,10 +69,7 @@ class TagSelectionWidget extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: KeepLinksColors.current.dashedBorder,
-              width: 1,
-            ),
+            border: Border.all(color: context.colors.dashedBorder, width: 1),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -82,7 +79,7 @@ class TagSelectionWidget extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: KeepLinksColors.current.textMuted,
+                  color: context.colors.textMuted,
                 ),
               ),
             ],

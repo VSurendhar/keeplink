@@ -1,3 +1,4 @@
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/common/widgets/url_card_frame.dart';
 
@@ -23,7 +24,7 @@ class LinkCardTexts extends StatelessWidget {
             title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: UrlCardFrame.titleStyle,
+            style: UrlCardFrame.titleStyle(context.colors),
           ),
         ),
         const SizedBox(height: UrlCardFrame.textGap),
@@ -31,7 +32,7 @@ class LinkCardTexts extends StatelessWidget {
           url,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: UrlCardFrame.urlStyle,
+          style: UrlCardFrame.urlStyle(context.colors),
         ),
       ],
     );

@@ -65,16 +65,16 @@ class AppSettingsView extends StatelessWidget {
       },
       builder: (context, state) {
         return Scaffold(
-          backgroundColor: KeepLinksColors.current.background,
+          backgroundColor: context.colors.background,
           appBar: AppBar(
-            backgroundColor: KeepLinksColors.current.background,
+            backgroundColor: context.colors.background,
             elevation: 0,
             scrolledUnderElevation: 0,
             centerTitle: true,
             title: Text(
               'Keep Links',
               style: TextStyle(
-                color: KeepLinksColors.current.accent,
+                color: context.colors.accent,
                 fontWeight: FontWeight.bold,
                 fontSize: 24,
               ),
@@ -93,7 +93,7 @@ class AppSettingsView extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w600,
-                      color: KeepLinksColors.current.title,
+                      color: context.colors.title,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -112,7 +112,7 @@ class AppSettingsView extends StatelessWidget {
                   const SizedBox(height: 16),
                   _buildPrivacyPolicyCard(context),
                   const SizedBox(height: 16),
-                  _buildVersionCard(state.appVersion),
+                  _buildVersionCard(context, state.appVersion),
                   const SizedBox(height: 16),
                   _buildEraseDataCard(context, state.isErasing),
                   const SizedBox(height: paddingForBottomNavBar),
@@ -127,6 +127,7 @@ class AppSettingsView extends StatelessWidget {
 
   Widget _buildPrivacyPolicyCard(BuildContext context) {
     return _buildActionCard(
+      context,
       icon: Symbols.privacy_tip,
       title: 'Privacy Policy',
       trailingIcon: Symbols.open_in_new,
@@ -153,6 +154,7 @@ class AppSettingsView extends StatelessWidget {
 
   Widget _buildRateAppCard(BuildContext context) {
     return _buildActionCard(
+      context,
       icon: Symbols.star_rate,
       title: 'Rate App',
       subtitle: 'Tell others what you think on the Play Store.',
@@ -167,6 +169,7 @@ class AppSettingsView extends StatelessWidget {
 
   Widget _buildGitHubCard(BuildContext context) {
     return _buildActionCard(
+      context,
       icon: Symbols.code,
       title: 'Give us a star on GitHub',
       subtitle: 'Keep Links is an open-source app on GitHub.',
@@ -179,15 +182,17 @@ class AppSettingsView extends StatelessWidget {
     );
   }
 
-  Widget _buildVersionCard(String? appVersion) {
+  Widget _buildVersionCard(BuildContext context, String? appVersion) {
     return _buildActionCard(
+      context,
       icon: Symbols.info,
       title: 'Keep Links version',
       trailingText: appVersion,
     );
   }
 
-  Widget _buildActionCard({
+  Widget _buildActionCard(
+    BuildContext context, {
     required IconData icon,
     required String title,
     VoidCallback? onTap,
@@ -197,15 +202,11 @@ class AppSettingsView extends StatelessWidget {
   }) {
     Widget? trailing;
     if (trailingIcon != null) {
-      trailing = Icon(
-        trailingIcon,
-        size: 20,
-        color: KeepLinksColors.current.subtitle,
-      );
+      trailing = Icon(trailingIcon, size: 20, color: context.colors.subtitle);
     } else if (trailingText != null) {
       trailing = Text(
         trailingText,
-        style: TextStyle(fontSize: 14, color: KeepLinksColors.current.subtitle),
+        style: TextStyle(fontSize: 14, color: context.colors.subtitle),
       );
     }
 
@@ -215,23 +216,20 @@ class AppSettingsView extends StatelessWidget {
           borderRadius: SettingsCard.borderRadius,
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        leading: Icon(icon, color: KeepLinksColors.current.accent),
+        leading: Icon(icon, color: context.colors.accent),
         title: Text(
           title,
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w500,
-            color: KeepLinksColors.current.title,
+            color: context.colors.title,
           ),
         ),
         subtitle: subtitle == null
             ? null
             : Text(
                 subtitle,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: KeepLinksColors.current.subtitle,
-                ),
+                style: TextStyle(fontSize: 14, color: context.colors.subtitle),
               ),
         trailing: trailing,
         onTap: onTap,
@@ -251,10 +249,10 @@ class AppSettingsView extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: KeepLinksColors.current.dangerSurface,
+            color: context.colors.dangerSurface,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: KeepLinksColors.current.error.withValues(alpha: 0.2),
+              color: context.colors.error.withValues(alpha: 0.2),
               width: 1,
             ),
           ),
@@ -264,7 +262,7 @@ class AppSettingsView extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: KeepLinksColors.current.dangerFill,
+                  color: context.colors.dangerFill,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 alignment: Alignment.center,
@@ -273,12 +271,12 @@ class AppSettingsView extends StatelessWidget {
                         dimension: 16,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: KeepLinksColors.current.error,
+                          color: context.colors.error,
                         ),
                       )
                     : Icon(
                         Symbols.delete_forever,
-                        color: KeepLinksColors.current.error,
+                        color: context.colors.error,
                         size: 18,
                       ),
               ),
@@ -288,7 +286,7 @@ class AppSettingsView extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
-                  color: KeepLinksColors.current.error,
+                  color: context.colors.error,
                 ),
               ),
             ],

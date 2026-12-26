@@ -53,7 +53,7 @@ class ShowUrlView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: KeepLinksColors.current.background,
+      backgroundColor: context.colors.background,
       appBar: _buildAppBar(context),
       body: SafeArea(
         top: false,
@@ -61,9 +61,7 @@ class ShowUrlView extends StatelessWidget {
           builder: (context, state) {
             return switch (state) {
               ShowUrlLoadingState() => Center(
-                child: CircularProgressIndicator(
-                  color: KeepLinksColors.current.accent,
-                ),
+                child: CircularProgressIndicator(color: context.colors.accent),
               ),
               ShowUrlErrorState() => _buildErrorUi(context),
               ShowUrlSuccessState() => _buildContent(context, state),
@@ -76,7 +74,7 @@ class ShowUrlView extends StatelessWidget {
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     return AppBar(
-      backgroundColor: KeepLinksColors.current.background,
+      backgroundColor: context.colors.background,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
@@ -85,12 +83,12 @@ class ShowUrlView extends StatelessWidget {
         child: IconButton(
           tooltip: 'Back',
           style: IconButton.styleFrom(
-            backgroundColor: KeepLinksColors.current.secondary,
+            backgroundColor: context.colors.secondary,
           ),
           icon: Icon(
             Icons.arrow_back_rounded,
             size: 24,
-            color: KeepLinksColors.current.accent,
+            color: context.colors.accent,
           ),
           onPressed: () => Navigator.pop(context),
         ),
@@ -102,7 +100,7 @@ class ShowUrlView extends StatelessWidget {
         style: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w600,
-          color: KeepLinksColors.current.title,
+          color: context.colors.title,
         ),
       ),
     );
@@ -118,14 +116,12 @@ class ShowUrlView extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w400,
-              color: KeepLinksColors.current.subtitle,
+              color: context.colors.subtitle,
             ),
           ),
           const SizedBox(height: 8),
           TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: KeepLinksColors.current.accent,
-            ),
+            style: TextButton.styleFrom(foregroundColor: context.colors.accent),
             onPressed: () {
               context.read<ShowUrlBloc>().add(const OnInitEvent());
             },
@@ -215,7 +211,7 @@ class ShowUrlView extends StatelessWidget {
         style: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w400,
-          color: KeepLinksColors.current.subtitle,
+          color: context.colors.subtitle,
         ),
       ),
     );

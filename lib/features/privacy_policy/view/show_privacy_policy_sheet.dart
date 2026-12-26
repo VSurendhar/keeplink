@@ -9,7 +9,7 @@ import 'package:keep_links/features/theme/keep_links_colors.dart';
 Future<bool?> showPrivacyPolicySheet(BuildContext context) {
   return showModalBottomSheet<bool>(
     context: context,
-    backgroundColor: KeepLinksColors.current.surface,
+    backgroundColor: context.colors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -29,14 +29,14 @@ Future<bool?> showPrivacyPolicySheet(BuildContext context) {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
-                color: KeepLinksColors.current.title,
+                color: context.colors.title,
               ),
             ),
             const SizedBox(height: 16),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: KeepLinksColors.current.primary,
-                foregroundColor: KeepLinksColors.current.accentStrong,
+                backgroundColor: context.colors.primary,
+                foregroundColor: context.colors.accentStrong,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),

@@ -53,15 +53,13 @@ class TrashView extends StatelessWidget {
       },
       builder: (context, state) {
         return Scaffold(
-          backgroundColor: KeepLinksColors.current.background,
+          backgroundColor: context.colors.background,
           appBar: _buildAppBar(context, state),
           body: SafeArea(
             top: false,
             child: switch (state) {
               TrashLoadingState() => Center(
-                child: CircularProgressIndicator(
-                  color: KeepLinksColors.current.accent,
-                ),
+                child: CircularProgressIndicator(color: context.colors.accent),
               ),
               TrashErrorState() => _buildError(context),
               TrashSuccessState() => _buildTrash(context, state),
@@ -82,7 +80,7 @@ class TrashView extends StatelessWidget {
     final isProcessing = state is TrashSuccessState && state.isProcessing;
 
     return AppBar(
-      backgroundColor: KeepLinksColors.current.background,
+      backgroundColor: context.colors.background,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
@@ -93,7 +91,7 @@ class TrashView extends StatelessWidget {
           icon: Icon(
             Icons.arrow_back_rounded,
             size: 24,
-            color: KeepLinksColors.current.accent,
+            color: context.colors.accent,
           ),
           onPressed: () => Navigator.pop(context),
         ),
@@ -103,7 +101,7 @@ class TrashView extends StatelessWidget {
         style: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w600,
-          color: KeepLinksColors.current.title,
+          color: context.colors.title,
         ),
       ),
       actions: [
@@ -115,7 +113,7 @@ class TrashView extends StatelessWidget {
                 dimension: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: KeepLinksColors.current.accent,
+                  color: context.colors.accent,
                 ),
               ),
             ),
@@ -126,13 +124,13 @@ class TrashView extends StatelessWidget {
             child: PopupMenuButton<TrashMenuAction>(
               tooltip: 'More options',
               enabled: !isProcessing,
-              color: KeepLinksColors.current.surface,
+              color: context.colors.surface,
               elevation: 0,
               shadowColor: Colors.transparent,
               surfaceTintColor: Colors.transparent,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: KeepLinksColors.current.cardBorder),
+                side: BorderSide(color: context.colors.cardBorder),
               ),
               offset: const Offset(0, 40),
               style: const ButtonStyle(
@@ -142,7 +140,7 @@ class TrashView extends StatelessWidget {
               icon: Icon(
                 Icons.more_vert_rounded,
                 size: 24,
-                color: KeepLinksColors.current.accent,
+                color: context.colors.accent,
               ),
               onSelected: (action) {
                 switch (action) {
@@ -160,7 +158,7 @@ class TrashView extends StatelessWidget {
                       Icon(
                         Icons.restore_rounded,
                         size: 20,
-                        color: KeepLinksColors.current.accent,
+                        color: context.colors.accent,
                       ),
                       const SizedBox(width: 12),
                       Text(
@@ -168,7 +166,7 @@ class TrashView extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
-                          color: KeepLinksColors.current.title,
+                          color: context.colors.title,
                         ),
                       ),
                     ],
@@ -181,7 +179,7 @@ class TrashView extends StatelessWidget {
                       Icon(
                         Icons.delete_forever_outlined,
                         size: 20,
-                        color: KeepLinksColors.current.danger,
+                        color: context.colors.danger,
                       ),
                       const SizedBox(width: 12),
                       Text(
@@ -189,7 +187,7 @@ class TrashView extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
-                          color: KeepLinksColors.current.danger,
+                          color: context.colors.danger,
                         ),
                       ),
                     ],
@@ -212,14 +210,12 @@ class TrashView extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w400,
-              color: KeepLinksColors.current.subtitle,
+              color: context.colors.subtitle,
             ),
           ),
           const SizedBox(height: 8),
           TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: KeepLinksColors.current.accent,
-            ),
+            style: TextButton.styleFrom(foregroundColor: context.colors.accent),
             onPressed: () {
               context.read<TrashBloc>().add(const OnInitEvent());
             },
@@ -311,7 +307,7 @@ class TrashView extends StatelessWidget {
         style: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w400,
-          color: KeepLinksColors.current.subtitle,
+          color: context.colors.subtitle,
         ),
       ),
     );

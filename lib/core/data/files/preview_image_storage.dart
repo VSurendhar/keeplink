@@ -29,11 +29,14 @@ class PreviewImageStorage {
   String? _directoryPath;
 
   /// Lets the user pick an image from [source] and crop it to
-  /// [kPreviewImageAspectRatio] (locked).
+  /// [kPreviewImageAspectRatio] (locked). The cropper is painted with [colors].
   ///
   /// Returns the cropped file, still in a temporary location, or `null` if
   /// the user cancelled the picker or the cropper. Store it with [store].
-  Future<CroppedFile?> pickAndCrop(ImageSource source) async {
+  Future<CroppedFile?> pickAndCrop(
+    ImageSource source,
+    KeepLinksColors colors,
+  ) async {
     final picked = await _picker.pickImage(source: source);
     if (picked == null) return null;
 
@@ -46,10 +49,10 @@ class PreviewImageStorage {
       uiSettings: [
         AndroidUiSettings(
           toolbarTitle: 'Crop image',
-          toolbarColor: KeepLinksColors.current.background,
-          toolbarWidgetColor: KeepLinksColors.current.textPrimary,
+          toolbarColor: colors.background,
+          toolbarWidgetColor: colors.textPrimary,
           statusBarLight: true,
-          activeControlsWidgetColor: KeepLinksColors.current.primaryDark,
+          activeControlsWidgetColor: colors.primaryDark,
           lockAspectRatio: true,
         ),
         IOSUiSettings(

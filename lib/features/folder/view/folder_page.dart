@@ -38,7 +38,7 @@ class FolderView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: KeepLinksColors.current.background,
+      backgroundColor: context.colors.background,
       appBar: _buildAppBar(context),
       floatingActionButton: _buildFab(context),
       body: SafeArea(
@@ -57,9 +57,7 @@ class FolderView extends StatelessWidget {
           builder: (context, state) {
             return switch (state) {
               FolderLoadingState() => Center(
-                child: CircularProgressIndicator(
-                  color: KeepLinksColors.current.accent,
-                ),
+                child: CircularProgressIndicator(color: context.colors.accent),
               ),
               FolderErrorState() => _buildError(context),
               FolderSuccessState() => _buildFolders(context, state),
@@ -76,20 +74,21 @@ class FolderView extends StatelessWidget {
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     return AppBar(
-      backgroundColor: KeepLinksColors.current.background,
+      backgroundColor: context.colors.background,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
       title: Text(
         'Keep Links',
         style: TextStyle(
-          color: KeepLinksColors.current.accent,
+          color: context.colors.accent,
           fontWeight: FontWeight.bold,
           fontSize: 24,
         ),
       ),
       actions: [
         _buildAppBarIcon(
+          context,
           tooltip: 'Trash',
           icon: Icons.delete_outline_rounded,
           onPressed: () {
@@ -101,6 +100,7 @@ class FolderView extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(right: 8),
           child: _buildAppBarIcon(
+            context,
             tooltip: 'Refresh',
             icon: Icons.refresh_rounded,
             onPressed: () {
@@ -112,14 +112,15 @@ class FolderView extends StatelessWidget {
     );
   }
 
-  Widget _buildAppBarIcon({
+  Widget _buildAppBarIcon(
+    BuildContext context, {
     required String tooltip,
     required IconData icon,
     required VoidCallback onPressed,
   }) {
     return IconButton(
       tooltip: tooltip,
-      icon: Icon(icon, size: 24, color: KeepLinksColors.current.accent),
+      icon: Icon(icon, size: 24, color: context.colors.accent),
       onPressed: onPressed,
     );
   }
@@ -133,8 +134,8 @@ class FolderView extends StatelessWidget {
           // No hero: the home tabs share one route (IndexedStack), so their
           // FABs would share the default hero tag and crash on navigation.
           heroTag: null,
-          backgroundColor: KeepLinksColors.current.accent,
-          foregroundColor: KeepLinksColors.current.onAccent,
+          backgroundColor: context.colors.accent,
+          foregroundColor: context.colors.onAccent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -157,14 +158,12 @@ class FolderView extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w400,
-              color: KeepLinksColors.current.subtitle,
+              color: context.colors.subtitle,
             ),
           ),
           const SizedBox(height: 8),
           TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: KeepLinksColors.current.accent,
-            ),
+            style: TextButton.styleFrom(foregroundColor: context.colors.accent),
             onPressed: () {
               context.read<FolderBloc>().add(const OnInitEvent());
             },
@@ -184,6 +183,7 @@ class FolderView extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           sliver: SliverToBoxAdapter(
             child: _buildHeader(
+              context,
               totalFolders: items.length,
               totalUrls: state.totalAvailableUrl,
             ),
@@ -230,7 +230,11 @@ class FolderView extends StatelessWidget {
 
   /// A [Wrap], so the totals move below the title when they don't fit next
   /// to it.
-  Widget _buildHeader({required int totalFolders, required int totalUrls}) {
+  Widget _buildHeader(
+    BuildContext context, {
+    required int totalFolders,
+    required int totalUrls,
+  }) {
     final folders = totalFolders == 1 ? 'Folder' : 'Folders';
     final links = totalUrls == 1 ? 'Link' : 'Links';
 
@@ -245,7 +249,7 @@ class FolderView extends StatelessWidget {
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w600,
-            color: KeepLinksColors.current.title,
+            color: context.colors.title,
           ),
         ),
         Text(
@@ -253,7 +257,7 @@ class FolderView extends StatelessWidget {
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w400,
-            color: KeepLinksColors.current.textMuted,
+            color: context.colors.textMuted,
           ),
         ),
       ],

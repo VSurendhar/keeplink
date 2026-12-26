@@ -55,17 +55,15 @@ class SaveButton extends StatelessWidget {
     // While loading, keep the enabled look even though taps are blocked.
     final looksEnabled = isEnabled || isLoading;
     final textColor = looksEnabled
-        ? KeepLinksColors.current.accentStrong
-        : KeepLinksColors.current.textDisabled;
+        ? context.colors.accentStrong
+        : context.colors.textDisabled;
 
     return FilledButton(
       style: FilledButton.styleFrom(
         backgroundColor: looksEnabled
-            ? KeepLinksColors.current.primary
-            : KeepLinksColors.current.border,
-        disabledBackgroundColor: isLoading
-            ? KeepLinksColors.current.primary
-            : null,
+            ? context.colors.primary
+            : context.colors.border,
+        disabledBackgroundColor: isLoading ? context.colors.primary : null,
         foregroundColor: textColor,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -97,7 +95,7 @@ class SaveButton extends StatelessWidget {
               height: _indicatorSize,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: KeepLinksColors.current.accentStrong,
+                color: context.colors.accentStrong,
               ),
             ),
         ],

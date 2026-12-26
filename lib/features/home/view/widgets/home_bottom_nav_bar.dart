@@ -26,12 +26,10 @@ class HomeBottomNavBar extends StatelessWidget {
             Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(32),
-                color: KeepLinksColors.current.surface,
+                color: context.colors.surface,
                 boxShadow: [
                   BoxShadow(
-                    color: KeepLinksColors.current.overlay.withValues(
-                      alpha: 0.05,
-                    ),
+                    color: context.colors.overlay.withValues(alpha: 0.05),
                     blurRadius: 20,
                     spreadRadius: 1,
                     offset: const Offset(0, 16),

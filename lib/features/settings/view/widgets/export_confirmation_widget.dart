@@ -9,11 +9,11 @@ class ExportConfirmationWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: KeepLinksColors.current.surface,
+      backgroundColor: context.colors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       content: Text(
         'Export all data to Downloads?',
-        style: TextStyle(fontSize: 16, color: KeepLinksColors.current.title),
+        style: TextStyle(fontSize: 16, color: context.colors.title),
       ),
       actions: [
         TextButton(

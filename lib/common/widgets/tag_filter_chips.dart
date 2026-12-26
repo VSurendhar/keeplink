@@ -27,6 +27,7 @@ class TagFilterChips extends StatelessWidget {
       child: Row(
         children: [
           _buildChip(
+            context,
             label: 'All Items',
             isSelected: selectedTagId == null,
             onTap: () => onSelected(null),
@@ -34,6 +35,7 @@ class TagFilterChips extends StatelessWidget {
           for (final tag in tags) ...[
             const SizedBox(width: 8),
             _buildChip(
+              context,
               label: tag.tagName,
               isSelected: tag.id == selectedTagId,
               onTap: () => onSelected(tag.id),
@@ -44,7 +46,8 @@ class TagFilterChips extends StatelessWidget {
     );
   }
 
-  Widget _buildChip({
+  Widget _buildChip(
+    BuildContext context, {
     required String label,
     required bool isSelected,
     required VoidCallback onTap,
@@ -53,15 +56,15 @@ class TagFilterChips extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       side: BorderSide(
         color: isSelected
-            ? KeepLinksColors.current.primary.withValues(alpha: 0.4)
+            ? context.colors.primary.withValues(alpha: 0.4)
             : Colors.transparent,
       ),
     );
 
     return Material(
       color: isSelected
-          ? KeepLinksColors.current.primary.withValues(alpha: 0.2)
-          : KeepLinksColors.current.secondary,
+          ? context.colors.primary.withValues(alpha: 0.2)
+          : context.colors.secondary,
       shape: shape,
       child: InkWell(
         onTap: onTap,
@@ -74,8 +77,8 @@ class TagFilterChips extends StatelessWidget {
               fontSize: 14,
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
               color: isSelected
-                  ? KeepLinksColors.current.title
-                  : KeepLinksColors.current.textMuted,
+                  ? context.colors.title
+                  : context.colors.textMuted,
             ),
           ),
         ),

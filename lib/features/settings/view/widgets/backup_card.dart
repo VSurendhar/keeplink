@@ -41,9 +41,9 @@ class BackupCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildHeader(),
+            _buildHeader(context),
             const SizedBox(height: 16),
-            _buildButtons(),
+            _buildButtons(context),
             // The card grows to make room for the progress bar.
             AnimatedSize(
               duration: const Duration(milliseconds: 200),
@@ -51,7 +51,7 @@ class BackupCard extends StatelessWidget {
               alignment: Alignment.topCenter,
               child: progressLabel == null
                   ? const SizedBox(width: double.infinity)
-                  : _buildProgress(progressLabel),
+                  : _buildProgress(context, progressLabel),
             ),
           ],
         ),
@@ -59,13 +59,10 @@ class BackupCard extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Row(
       children: [
-        Icon(
-          Symbols.settings_backup_restore,
-          color: KeepLinksColors.current.accent,
-        ),
+        Icon(Symbols.settings_backup_restore, color: context.colors.accent),
         const SizedBox(width: 16),
         Expanded(
           child: Column(
@@ -76,15 +73,12 @@ class BackupCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
-                  color: KeepLinksColors.current.title,
+                  color: context.colors.title,
                 ),
               ),
               Text(
                 'Save your data to a file or bring it back.',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: KeepLinksColors.current.subtitle,
-                ),
+                style: TextStyle(fontSize: 14, color: context.colors.subtitle),
               ),
             ],
           ),
@@ -92,14 +86,14 @@ class BackupCard extends StatelessWidget {
         IconButton(
           tooltip: 'How backup works',
           onPressed: onInfo,
-          icon: Icon(Symbols.info, color: KeepLinksColors.current.accent),
+          icon: Icon(Symbols.info, color: context.colors.accent),
         ),
       ],
     );
   }
 
-  Widget _buildButtons() {
-    final accentColor = KeepLinksColors.current.accent;
+  Widget _buildButtons(BuildContext context) {
+    final accentColor = context.colors.accent;
 
     return Row(
       children: [
@@ -107,7 +101,7 @@ class BackupCard extends StatelessWidget {
           child: FilledButton.icon(
             style: FilledButton.styleFrom(
               backgroundColor: accentColor,
-              foregroundColor: KeepLinksColors.current.onAccent,
+              foregroundColor: context.colors.onAccent,
             ),
             onPressed: isBusy ? null : onExport,
             icon: const Icon(Symbols.upload, size: 18),
@@ -132,8 +126,8 @@ class BackupCard extends StatelessWidget {
     );
   }
 
-  Widget _buildProgress(String label) {
-    final accentColor = KeepLinksColors.current.accent;
+  Widget _buildProgress(BuildContext context, String label) {
+    final accentColor = context.colors.accent;
 
     return Padding(
       padding: const EdgeInsets.only(top: 16),
@@ -150,10 +144,7 @@ class BackupCard extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 12,
-              color: KeepLinksColors.current.subtitle,
-            ),
+            style: TextStyle(fontSize: 12, color: context.colors.subtitle),
           ),
         ],
       ),

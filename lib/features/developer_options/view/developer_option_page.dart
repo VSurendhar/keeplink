@@ -56,9 +56,9 @@ class DeveloperOptionView extends StatelessWidget {
     final cubit = context.read<DeveloperOptionsCubit>();
 
     return Scaffold(
-      backgroundColor: KeepLinksColors.current.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: KeepLinksColors.current.background,
+        backgroundColor: context.colors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
@@ -67,7 +67,7 @@ class DeveloperOptionView extends StatelessWidget {
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w600,
-            color: KeepLinksColors.current.title,
+            color: context.colors.title,
           ),
         ),
       ),
@@ -82,17 +82,19 @@ class DeveloperOptionView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              _buildSectionHeader('Data Store'),
+              _buildSectionHeader(context, 'Data Store'),
               BlocSelector<DeveloperOptionsCubit, DeveloperOptionsState, bool>(
                 selector: (state) => state.isMockStore,
                 builder: (context, isMock) => _buildStoreToggleCard(
+                  context,
                   isMock: isMock,
                   onChanged: cubit.setMockStore,
                 ),
               ),
               const SizedBox(height: 24),
-              _buildSectionHeader('Pages'),
+              _buildSectionHeader(context, 'Pages'),
               _buildButton(
+                context,
                 title: 'Settings page',
                 onPressed: () {
                   Navigator.of(context).push(
@@ -104,6 +106,7 @@ class DeveloperOptionView extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               _buildButton(
+                context,
                 title: 'Add Link URL Page',
                 onPressed: () {
                   Navigator.of(context).push(
@@ -115,6 +118,7 @@ class DeveloperOptionView extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               _buildButton(
+                context,
                 title: 'Trash Page',
                 onPressed: () {
                   Navigator.of(context).push(
@@ -123,19 +127,22 @@ class DeveloperOptionView extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 24),
-              _buildSectionHeader('Setup & Seeding'),
+              _buildSectionHeader(context, 'Setup & Seeding'),
               _buildButton(
+                context,
                 title: 'Initialize Database Setup',
                 onPressed: cubit.initialDatabaseSetup,
               ),
               const SizedBox(height: 12),
               _buildButton(
+                context,
                 title: 'Initialize App Settings',
                 onPressed: cubit.initialAppSettings,
               ),
               const SizedBox(height: 24),
-              _buildSectionHeader('Analytics'),
+              _buildSectionHeader(context, 'Analytics'),
               _buildButton(
+                context,
                 title: 'Trigger a Test Analytics',
                 onPressed: cubit.onTestAnalyticsClicked,
               ),
@@ -147,7 +154,7 @@ class DeveloperOptionView extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
+  Widget _buildSectionHeader(BuildContext context, String title) {
     return Align(
       alignment: Alignment.centerLeft,
       child: Padding(
@@ -157,14 +164,15 @@ class DeveloperOptionView extends StatelessWidget {
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: KeepLinksColors.current.textDisabled,
+            color: context.colors.textDisabled,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildStoreToggleCard({
+  Widget _buildStoreToggleCard(
+    BuildContext context, {
     required bool isMock,
     required ValueChanged<bool> onChanged,
   }) {
@@ -172,12 +180,12 @@ class DeveloperOptionView extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: KeepLinksColors.current.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: KeepLinksColors.current.divider, width: 1),
+        border: Border.all(color: context.colors.divider, width: 1),
         boxShadow: [
           BoxShadow(
-            color: KeepLinksColors.current.shadow.withValues(alpha: 0.04),
+            color: context.colors.shadow.withValues(alpha: 0.04),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -194,7 +202,7 @@ class DeveloperOptionView extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: KeepLinksColors.current.title,
+                    color: context.colors.title,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -205,7 +213,7 @@ class DeveloperOptionView extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w400,
-                    color: KeepLinksColors.current.subtitle,
+                    color: context.colors.subtitle,
                   ),
                 ),
               ],
@@ -213,7 +221,7 @@ class DeveloperOptionView extends StatelessWidget {
           ),
           Switch(
             value: isMock,
-            activeThumbColor: KeepLinksColors.current.primaryDark,
+            activeThumbColor: context.colors.primaryDark,
             onChanged: onChanged,
           ),
         ],
@@ -221,7 +229,8 @@ class DeveloperOptionView extends StatelessWidget {
     );
   }
 
-  Widget _buildButton({
+  Widget _buildButton(
+    BuildContext context, {
     required String title,
     required VoidCallback onPressed,
   }) {
@@ -230,8 +239,8 @@ class DeveloperOptionView extends StatelessWidget {
       height: 48,
       child: FilledButton(
         style: FilledButton.styleFrom(
-          backgroundColor: KeepLinksColors.current.primary,
-          foregroundColor: KeepLinksColors.current.accentStrong,
+          backgroundColor: context.colors.primary,
+          foregroundColor: context.colors.accentStrong,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),

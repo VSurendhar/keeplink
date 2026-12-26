@@ -56,17 +56,17 @@ class TrashCard extends StatelessWidget {
         borderRadius: borderRadius,
         boxShadow: [
           BoxShadow(
-            color: KeepLinksColors.current.shadow.withValues(alpha: 0.04),
+            color: context.colors.shadow.withValues(alpha: 0.04),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Material(
-        color: KeepLinksColors.current.surface,
+        color: context.colors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: borderRadius,
-          side: BorderSide(color: KeepLinksColors.current.cardBorder),
+          side: BorderSide(color: context.colors.cardBorder),
         ),
         clipBehavior: Clip.antiAlias,
         child: Padding(
@@ -75,9 +75,9 @@ class TrashCard extends StatelessWidget {
             children: [
               _buildImage(),
               const SizedBox(width: 16),
-              Expanded(child: _buildDetails()),
+              Expanded(child: _buildDetails(context)),
               const SizedBox(width: 8),
-              _buildButtons(),
+              _buildButtons(context),
             ],
           ),
         ),
@@ -98,7 +98,7 @@ class TrashCard extends StatelessWidget {
     );
   }
 
-  Widget _buildDetails() {
+  Widget _buildDetails(BuildContext context) {
     final url = trashedUrl.url;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,7 +112,7 @@ class TrashCard extends StatelessWidget {
             fontSize: _titleFontSize,
             height: _lineHeight,
             fontWeight: FontWeight.w500,
-            color: KeepLinksColors.current.title,
+            color: context.colors.title,
           ),
         ),
         const SizedBox(height: 2),
@@ -124,47 +124,52 @@ class TrashCard extends StatelessWidget {
             fontSize: _smallFontSize,
             height: _lineHeight,
             fontWeight: FontWeight.w400,
-            color: KeepLinksColors.current.textMuted,
+            color: context.colors.textMuted,
           ),
         ),
         const SizedBox(height: 8),
-        _buildFolderAndTags(),
+        _buildFolderAndTags(context),
       ],
     );
   }
 
   /// The folder and tags the link returns to when restored, in one line that
   /// scrolls sideways.
-  Widget _buildFolderAndTags() {
+  Widget _buildFolderAndTags(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
           _buildChip(
+            context,
             icon: Icons.folder_outlined,
             label: trashedUrl.folder.folderName,
           ),
           for (final tag in trashedUrl.tags) ...[
             const SizedBox(width: 4),
-            _buildChip(label: tag.tagName),
+            _buildChip(context, label: tag.tagName),
           ],
         ],
       ),
     );
   }
 
-  Widget _buildChip({required String label, IconData? icon}) {
+  Widget _buildChip(
+    BuildContext context, {
+    required String label,
+    IconData? icon,
+  }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: KeepLinksColors.current.cardBorder),
+        border: Border.all(color: context.colors.cardBorder),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 14, color: KeepLinksColors.current.accent),
+            Icon(icon, size: 14, color: context.colors.accent),
             const SizedBox(width: 4),
           ],
           Text(
@@ -173,7 +178,7 @@ class TrashCard extends StatelessWidget {
               fontSize: _smallFontSize,
               height: _lineHeight,
               fontWeight: FontWeight.w500,
-              color: KeepLinksColors.current.accent,
+              color: context.colors.accent,
             ),
           ),
         ],
@@ -181,7 +186,7 @@ class TrashCard extends StatelessWidget {
     );
   }
 
-  Widget _buildButtons() {
+  Widget _buildButtons(BuildContext context) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -195,7 +200,7 @@ class TrashCard extends StatelessWidget {
               child: Icon(
                 Icons.restore_rounded,
                 size: 20,
-                color: KeepLinksColors.current.accent,
+                color: context.colors.accent,
               ),
             ),
           ),

@@ -27,16 +27,13 @@ class SkinSelectionSheetWidget extends StatelessWidget {
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w600,
-                color: KeepLinksColors.current.title,
+                color: context.colors.title,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               "The whole app is recoloured from the skin's seed colour.",
-              style: TextStyle(
-                fontSize: 14,
-                color: KeepLinksColors.current.subtitle,
-              ),
+              style: TextStyle(fontSize: 14, color: context.colors.subtitle),
             ),
             const SizedBox(height: 8),
             for (final skin in AppSkin.values)

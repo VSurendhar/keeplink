@@ -15,7 +15,7 @@ Future<Folder?> showFolderSelectionSheet(
 }) {
   return showModalBottomSheet<Folder>(
     context: context,
-    backgroundColor: KeepLinksColors.current.surface,
+    backgroundColor: context.colors.surface,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),

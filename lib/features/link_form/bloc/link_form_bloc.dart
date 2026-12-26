@@ -213,7 +213,10 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
 
     final CroppedFile? croppedFile;
     try {
-      croppedFile = await previewImageStorage.pickAndCrop(event.source);
+      croppedFile = await previewImageStorage.pickAndCrop(
+        event.source,
+        event.colors,
+      );
     } catch (e, st) {
       logError('Failed to pick or crop preview image', e, stackTrace: st);
       _updateSuccessState(

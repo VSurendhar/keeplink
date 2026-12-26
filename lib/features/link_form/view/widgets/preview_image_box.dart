@@ -40,7 +40,7 @@ class PreviewImageBox extends StatelessWidget {
         borderRadius: BorderRadius.circular(_radius),
         child: Stack(
           children: [
-            Positioned.fill(child: _buildContent()),
+            Positioned.fill(child: _buildContent(context)),
             Positioned.fill(
               child: Material(
                 type: MaterialType.transparency,
@@ -53,31 +53,31 @@ class PreviewImageBox extends StatelessWidget {
     );
   }
 
-  Widget _buildContent() {
+  Widget _buildContent(BuildContext context) {
     if (isSaving) {
       return _buildDashedFrame(
-        child: CircularProgressIndicator(
-          color: KeepLinksColors.current.accentStrong,
-        ),
+        context,
+        child: CircularProgressIndicator(color: context.colors.accentStrong),
       );
     }
     final path = imagePath;
-    if (path == null) return _buildEmpty();
+    if (path == null) return _buildEmpty(context);
     return Image.file(
       File(path),
       fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => _buildEmpty(),
+      errorBuilder: (context, error, stackTrace) => _buildEmpty(context),
     );
   }
 
-  Widget _buildEmpty() {
+  Widget _buildEmpty(BuildContext context) {
     return _buildDashedFrame(
+      context,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             Icons.photo_camera_outlined,
-            color: KeepLinksColors.current.accentStrong,
+            color: context.colors.accentStrong,
             size: _iconSize,
           ),
           const SizedBox(height: 8),
@@ -86,7 +86,7 @@ class PreviewImageBox extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              color: KeepLinksColors.current.textMuted,
+              color: context.colors.textMuted,
             ),
           ),
         ],
@@ -94,15 +94,15 @@ class PreviewImageBox extends StatelessWidget {
     );
   }
 
-  Widget _buildDashedFrame({required Widget child}) {
+  Widget _buildDashedFrame(BuildContext context, {required Widget child}) {
     return CustomPaint(
       foregroundPainter: DashedBorderPainter(
-        color: KeepLinksColors.current.border,
+        color: context.colors.border,
         strokeWidth: _borderWidth,
         radius: _radius,
       ),
       child: ColoredBox(
-        color: KeepLinksColors.current.placeholderFill,
+        color: context.colors.placeholderFill,
         child: Center(child: child),
       ),
     );

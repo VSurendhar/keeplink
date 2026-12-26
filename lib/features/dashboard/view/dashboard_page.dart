@@ -47,7 +47,7 @@ class DashboardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: KeepLinksColors.current.background,
+      backgroundColor: context.colors.background,
       appBar: _buildAppBar(context),
       floatingActionButton: _buildFab(context),
       body: SafeArea(
@@ -56,9 +56,7 @@ class DashboardView extends StatelessWidget {
           builder: (context, state) {
             return switch (state) {
               DashboardLoadingState() => Center(
-                child: CircularProgressIndicator(
-                  color: KeepLinksColors.current.accent,
-                ),
+                child: CircularProgressIndicator(color: context.colors.accent),
               ),
               DashboardErrorState() => _buildError(context),
               DashboardSuccessState() => _buildContent(context, state),
@@ -71,14 +69,14 @@ class DashboardView extends StatelessWidget {
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     return AppBar(
-      backgroundColor: KeepLinksColors.current.background,
+      backgroundColor: context.colors.background,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
       title: Text(
         'Keep Links',
         style: TextStyle(
-          color: KeepLinksColors.current.accent,
+          color: context.colors.accent,
           fontWeight: FontWeight.bold,
           fontSize: 24,
         ),
@@ -91,7 +89,7 @@ class DashboardView extends StatelessWidget {
             icon: Icon(
               Icons.delete_outline_rounded,
               size: 24,
-              color: KeepLinksColors.current.accent,
+              color: context.colors.accent,
             ),
             onPressed: () {
               Navigator.of(context).push(
@@ -117,8 +115,8 @@ class DashboardView extends StatelessWidget {
           // FABs would share the default hero tag and crash on navigation.
           heroTag: null,
           tooltip: 'Add link',
-          backgroundColor: KeepLinksColors.current.accent,
-          foregroundColor: KeepLinksColors.current.onAccent,
+          backgroundColor: context.colors.accent,
+          foregroundColor: context.colors.onAccent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -139,14 +137,12 @@ class DashboardView extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w400,
-              color: KeepLinksColors.current.subtitle,
+              color: context.colors.subtitle,
             ),
           ),
           const SizedBox(height: 8),
           TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: KeepLinksColors.current.accent,
-            ),
+            style: TextButton.styleFrom(foregroundColor: context.colors.accent),
             onPressed: () {
               context.read<DashboardBloc>().add(const OnInitEvent());
             },
@@ -243,7 +239,7 @@ class DashboardView extends StatelessWidget {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w400,
-            color: KeepLinksColors.current.subtitle,
+            color: context.colors.subtitle,
           ),
         ),
       ),

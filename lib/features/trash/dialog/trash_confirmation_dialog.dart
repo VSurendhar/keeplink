@@ -27,7 +27,7 @@ class TrashConfirmationDialog extends StatelessWidget {
         }
       },
       child: Dialog(
-        backgroundColor: KeepLinksColors.current.surface,
+        backgroundColor: context.colors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -40,7 +40,7 @@ class TrashConfirmationDialog extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: KeepLinksColors.current.danger,
+                  color: context.colors.danger,
                 ),
               ),
               const SizedBox(height: 16),
@@ -48,7 +48,7 @@ class TrashConfirmationDialog extends StatelessWidget {
                 message,
                 style: TextStyle(
                   fontSize: 14,
-                  color: KeepLinksColors.current.accentStrong,
+                  color: context.colors.accentStrong,
                 ),
               ),
               const SizedBox(height: 8),
@@ -59,16 +59,14 @@ class TrashConfirmationDialog extends StatelessWidget {
                     onPressed: () => Navigator.pop(context, false),
                     child: Text(
                       'Cancel',
-                      style: TextStyle(
-                        color: KeepLinksColors.current.textMuted,
-                      ),
+                      style: TextStyle(color: context.colors.textMuted),
                     ),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: KeepLinksColors.current.danger,
-                      foregroundColor: KeepLinksColors.current.onAccent,
+                      backgroundColor: context.colors.danger,
+                      foregroundColor: context.colors.onAccent,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),

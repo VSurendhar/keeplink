@@ -34,17 +34,17 @@ class FolderCard extends StatelessWidget {
         borderRadius: borderRadius,
         boxShadow: [
           BoxShadow(
-            color: KeepLinksColors.current.shadow.withValues(alpha: 0.04),
+            color: context.colors.shadow.withValues(alpha: 0.04),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Material(
-        color: KeepLinksColors.current.surface,
+        color: context.colors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: borderRadius,
-          side: BorderSide(color: KeepLinksColors.current.cardBorder),
+          side: BorderSide(color: context.colors.cardBorder),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -62,11 +62,11 @@ class FolderCard extends StatelessWidget {
                     fontSize: _titleFontSize,
                     height: _lineHeight,
                     fontWeight: FontWeight.w500,
-                    color: KeepLinksColors.current.title,
+                    color: context.colors.title,
                   ),
                 ),
                 const SizedBox(height: 4),
-                _buildCountChip(),
+                _buildCountChip(context),
                 const Spacer(),
                 FolderPreview(totalUrl: item.totalUrl, firstUrl: item.firstUrl),
               ],
@@ -77,14 +77,14 @@ class FolderCard extends StatelessWidget {
     );
   }
 
-  Widget _buildCountChip() {
+  Widget _buildCountChip(BuildContext context) {
     final totalUrl = item.totalUrl;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: KeepLinksColors.current.cardBorder),
+        border: Border.all(color: context.colors.cardBorder),
       ),
       child: Text(
         totalUrl == 1 ? '1 link' : '$totalUrl links',
@@ -94,7 +94,7 @@ class FolderCard extends StatelessWidget {
           fontSize: _countFontSize,
           height: _lineHeight,
           fontWeight: FontWeight.w500,
-          color: KeepLinksColors.current.accent,
+          color: context.colors.accent,
         ),
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:equatable/equatable.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:keep_links/core/data/database/entity/folder.dart';
@@ -84,14 +85,15 @@ final class OnShowPreviewImageSourceSheetRequested extends LinkFormEvent {
 }
 
 /// Triggered when an image [source] (gallery or camera) is chosen for the
-/// preview image.
+/// preview image. The image cropper is painted with [colors].
 final class OnPickPreviewImageRequested extends LinkFormEvent {
-  const OnPickPreviewImageRequested(this.source);
+  const OnPickPreviewImageRequested(this.source, this.colors);
 
   final ImageSource source;
+  final KeepLinksColors colors;
 
   @override
-  List<Object?> get props => [source];
+  List<Object?> get props => [source, colors];
 }
 
 /// Triggered when the Save button is clicked.

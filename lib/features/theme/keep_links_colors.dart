@@ -1,8 +1,9 @@
-import 'package:flutter/painting.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/core/data/hive/models/app_settings.dart';
 
-/// Every colour used by the app, one instance per [AppSkin].
-class KeepLinksColors {
+/// Every colour used by the app, one instance per [AppSkin]. Read the
+/// selected skin's colours with `context.colors`.
+class KeepLinksColors extends ThemeExtension<KeepLinksColors> {
   const KeepLinksColors({
     required this.primary,
     required this.primaryDark,
@@ -41,9 +42,6 @@ class KeepLinksColors {
     required this.shadow,
     required this.overlay,
   });
-
-  /// The skin the whole app is painted with. Set by `SkinCubit`.
-  static KeepLinksColors current = peach;
 
   static KeepLinksColors of(AppSkin skin) => switch (skin) {
     AppSkin.peach => peach,
@@ -219,4 +217,134 @@ class KeepLinksColors {
   // Drawn with transparency.
   final Color shadow;
   final Color overlay;
+
+  @override
+  KeepLinksColors copyWith({
+    Color? primary,
+    Color? primaryDark,
+    Color? secondary,
+    Color? background,
+    Color? surface,
+    Color? accent,
+    Color? accentStrong,
+    Color? onAccent,
+    Color? textPrimary,
+    Color? textSecondary,
+    Color? textStrong,
+    Color? title,
+    Color? subtitle,
+    Color? textMuted,
+    Color? textDisabled,
+    Color? iconFaint,
+    Color? border,
+    Color? cardBorder,
+    Color? divider,
+    Color? chipBorder,
+    Color? dashedBorder,
+    Color? placeholderFill,
+    Color? selectedFill,
+    Color? selectedIconFill,
+    Color? folderBackLayer,
+    Color? folderMiddleLayer,
+    Color? folderLayerBorder,
+    Color? folderFrontBorder,
+    Color? error,
+    Color? themeError,
+    Color? danger,
+    Color? dangerSurface,
+    Color? dangerFill,
+    Color? success,
+    Color? shadow,
+    Color? overlay,
+  }) {
+    return KeepLinksColors(
+      primary: primary ?? this.primary,
+      primaryDark: primaryDark ?? this.primaryDark,
+      secondary: secondary ?? this.secondary,
+      background: background ?? this.background,
+      surface: surface ?? this.surface,
+      accent: accent ?? this.accent,
+      accentStrong: accentStrong ?? this.accentStrong,
+      onAccent: onAccent ?? this.onAccent,
+      textPrimary: textPrimary ?? this.textPrimary,
+      textSecondary: textSecondary ?? this.textSecondary,
+      textStrong: textStrong ?? this.textStrong,
+      title: title ?? this.title,
+      subtitle: subtitle ?? this.subtitle,
+      textMuted: textMuted ?? this.textMuted,
+      textDisabled: textDisabled ?? this.textDisabled,
+      iconFaint: iconFaint ?? this.iconFaint,
+      border: border ?? this.border,
+      cardBorder: cardBorder ?? this.cardBorder,
+      divider: divider ?? this.divider,
+      chipBorder: chipBorder ?? this.chipBorder,
+      dashedBorder: dashedBorder ?? this.dashedBorder,
+      placeholderFill: placeholderFill ?? this.placeholderFill,
+      selectedFill: selectedFill ?? this.selectedFill,
+      selectedIconFill: selectedIconFill ?? this.selectedIconFill,
+      folderBackLayer: folderBackLayer ?? this.folderBackLayer,
+      folderMiddleLayer: folderMiddleLayer ?? this.folderMiddleLayer,
+      folderLayerBorder: folderLayerBorder ?? this.folderLayerBorder,
+      folderFrontBorder: folderFrontBorder ?? this.folderFrontBorder,
+      error: error ?? this.error,
+      themeError: themeError ?? this.themeError,
+      danger: danger ?? this.danger,
+      dangerSurface: dangerSurface ?? this.dangerSurface,
+      dangerFill: dangerFill ?? this.dangerFill,
+      success: success ?? this.success,
+      shadow: shadow ?? this.shadow,
+      overlay: overlay ?? this.overlay,
+    );
+  }
+
+  @override
+  KeepLinksColors lerp(KeepLinksColors? other, double t) {
+    if (other == null) return this;
+    Color mix(Color from, Color to) => Color.lerp(from, to, t) ?? to;
+
+    return KeepLinksColors(
+      primary: mix(primary, other.primary),
+      primaryDark: mix(primaryDark, other.primaryDark),
+      secondary: mix(secondary, other.secondary),
+      background: mix(background, other.background),
+      surface: mix(surface, other.surface),
+      accent: mix(accent, other.accent),
+      accentStrong: mix(accentStrong, other.accentStrong),
+      onAccent: mix(onAccent, other.onAccent),
+      textPrimary: mix(textPrimary, other.textPrimary),
+      textSecondary: mix(textSecondary, other.textSecondary),
+      textStrong: mix(textStrong, other.textStrong),
+      title: mix(title, other.title),
+      subtitle: mix(subtitle, other.subtitle),
+      textMuted: mix(textMuted, other.textMuted),
+      textDisabled: mix(textDisabled, other.textDisabled),
+      iconFaint: mix(iconFaint, other.iconFaint),
+      border: mix(border, other.border),
+      cardBorder: mix(cardBorder, other.cardBorder),
+      divider: mix(divider, other.divider),
+      chipBorder: mix(chipBorder, other.chipBorder),
+      dashedBorder: mix(dashedBorder, other.dashedBorder),
+      placeholderFill: mix(placeholderFill, other.placeholderFill),
+      selectedFill: mix(selectedFill, other.selectedFill),
+      selectedIconFill: mix(selectedIconFill, other.selectedIconFill),
+      folderBackLayer: mix(folderBackLayer, other.folderBackLayer),
+      folderMiddleLayer: mix(folderMiddleLayer, other.folderMiddleLayer),
+      folderLayerBorder: mix(folderLayerBorder, other.folderLayerBorder),
+      folderFrontBorder: mix(folderFrontBorder, other.folderFrontBorder),
+      error: mix(error, other.error),
+      themeError: mix(themeError, other.themeError),
+      danger: mix(danger, other.danger),
+      dangerSurface: mix(dangerSurface, other.dangerSurface),
+      dangerFill: mix(dangerFill, other.dangerFill),
+      success: mix(success, other.success),
+      shadow: mix(shadow, other.shadow),
+      overlay: mix(overlay, other.overlay),
+    );
+  }
+}
+
+extension KeepLinksColorsContext on BuildContext {
+  /// The colours of the selected skin.
+  KeepLinksColors get colors =>
+      Theme.of(this).extension<KeepLinksColors>() ?? KeepLinksColors.peach;
 }

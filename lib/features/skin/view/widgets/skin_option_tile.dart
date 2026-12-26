@@ -18,7 +18,7 @@ class SkinOptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final current = KeepLinksColors.current;
+    final current = context.colors;
 
     return ListTile(
       contentPadding: EdgeInsets.zero,

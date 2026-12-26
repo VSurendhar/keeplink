@@ -34,20 +34,20 @@ class FolderPreview extends StatelessWidget {
           if (totalUrl > 2)
             _buildLayer(
               offset: _layerOffset * 2,
-              color: KeepLinksColors.current.folderBackLayer,
-              borderColor: KeepLinksColors.current.folderLayerBorder,
+              color: context.colors.folderBackLayer,
+              borderColor: context.colors.folderLayerBorder,
             ),
           if (totalUrl > 1)
             _buildLayer(
               offset: _layerOffset,
-              color: KeepLinksColors.current.folderMiddleLayer,
-              borderColor: KeepLinksColors.current.folderLayerBorder,
+              color: context.colors.folderMiddleLayer,
+              borderColor: context.colors.folderLayerBorder,
             ),
           _buildLayer(
             offset: 0,
-            color: KeepLinksColors.current.surface,
-            borderColor: KeepLinksColors.current.folderFrontBorder,
-            child: _buildUrlText(),
+            color: context.colors.surface,
+            borderColor: context.colors.folderFrontBorder,
+            child: _buildUrlText(context),
           ),
         ],
       ),
@@ -78,7 +78,7 @@ class FolderPreview extends StatelessWidget {
     );
   }
 
-  Widget _buildUrlText() {
+  Widget _buildUrlText(BuildContext context) {
     final url = firstUrl;
     return Text(
       url ?? 'No links yet',
@@ -87,9 +87,7 @@ class FolderPreview extends StatelessWidget {
       style: TextStyle(
         fontSize: 12,
         fontWeight: url == null ? FontWeight.w400 : FontWeight.w500,
-        color: url == null
-            ? KeepLinksColors.current.textMuted
-            : KeepLinksColors.current.accent,
+        color: url == null ? context.colors.textMuted : context.colors.accent,
       ),
     );
   }

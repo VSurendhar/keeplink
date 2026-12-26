@@ -27,18 +27,18 @@ class UrlCardFrame extends StatelessWidget {
     return titleHeight + textGap + urlHeight;
   }
 
-  static TextStyle get titleStyle => TextStyle(
+  static TextStyle titleStyle(KeepLinksColors colors) => TextStyle(
     fontSize: titleFontSize,
     height: lineHeight,
     fontWeight: FontWeight.w600,
-    color: KeepLinksColors.current.title,
+    color: colors.title,
   );
 
-  static TextStyle get urlStyle => TextStyle(
+  static TextStyle urlStyle(KeepLinksColors colors) => TextStyle(
     fontSize: urlFontSize,
     height: lineHeight,
     fontWeight: FontWeight.w400,
-    color: KeepLinksColors.current.textMuted,
+    color: colors.textMuted,
   );
 
   final VoidCallback onTap;
@@ -53,17 +53,17 @@ class UrlCardFrame extends StatelessWidget {
         borderRadius: radius,
         boxShadow: [
           BoxShadow(
-            color: KeepLinksColors.current.shadow.withValues(alpha: 0.04),
+            color: context.colors.shadow.withValues(alpha: 0.04),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Material(
-        color: KeepLinksColors.current.surface,
+        color: context.colors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
-          side: BorderSide(color: KeepLinksColors.current.cardBorder),
+          side: BorderSide(color: context.colors.cardBorder),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(onTap: onTap, child: child),

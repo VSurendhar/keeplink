@@ -10,7 +10,7 @@ import 'package:keep_links/features/theme/keep_links_colors.dart';
 Future<void> showCreateFolderSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
-    backgroundColor: KeepLinksColors.current.surface,
+    backgroundColor: context.colors.surface,
     isScrollControlled: true,
     useSafeArea: true,
     shape: const RoundedRectangleBorder(

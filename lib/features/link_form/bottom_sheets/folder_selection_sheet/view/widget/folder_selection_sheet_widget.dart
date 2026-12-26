@@ -54,7 +54,7 @@ class FolderSelectionSheetWidget extends StatelessWidget {
                   children: [
                     const SheetDragHandle(),
                     const SizedBox(height: 16),
-                    _buildHeader(),
+                    _buildHeader(context),
                     const SizedBox(height: 16),
                     _buildCreateNewFolderRow(context, state),
                     const SizedBox(height: 12),
@@ -82,13 +82,13 @@ class FolderSelectionSheetWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Text(
       'Save to Folder',
       style: TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.w700,
-        color: KeepLinksColors.current.title,
+        color: context.colors.title,
       ),
     );
   }
@@ -101,7 +101,7 @@ class FolderSelectionSheetWidget extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: KeepLinksColors.current.border, width: 1),
+        border: Border.all(color: context.colors.border, width: 1),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Material(
@@ -120,13 +120,13 @@ class FolderSelectionSheetWidget extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: KeepLinksColors.current.primary,
+                    color: context.colors.primary,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   alignment: Alignment.center,
                   child: Icon(
                     Icons.create_new_folder_outlined,
-                    color: KeepLinksColors.current.accentStrong,
+                    color: context.colors.accentStrong,
                     size: 20,
                   ),
                 ),
@@ -140,7 +140,7 @@ class FolderSelectionSheetWidget extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: KeepLinksColors.current.title,
+                          color: context.colors.title,
                         ),
                       ),
                       if (state.isCreating) ...[
@@ -151,10 +151,10 @@ class FolderSelectionSheetWidget extends StatelessWidget {
                               child: Container(
                                 height: 38,
                                 decoration: BoxDecoration(
-                                  color: KeepLinksColors.current.surface,
+                                  color: context.colors.surface,
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
-                                    color: KeepLinksColors.current.border,
+                                    color: context.colors.border,
                                     width: 1,
                                   ),
                                 ),
@@ -167,7 +167,7 @@ class FolderSelectionSheetWidget extends StatelessWidget {
                                   focusNode: bloc.createFolderFocusNode,
                                   style: TextStyle(
                                     fontSize: 14,
-                                    color: KeepLinksColors.current.textStrong,
+                                    color: context.colors.textStrong,
                                   ),
                                   textInputAction: TextInputAction.done,
                                   onSubmitted: (_) {
@@ -178,8 +178,7 @@ class FolderSelectionSheetWidget extends StatelessWidget {
                                     hintText: 'Enter folder name...',
                                     hintStyle: TextStyle(
                                       fontSize: 14,
-                                      color:
-                                          KeepLinksColors.current.textDisabled,
+                                      color: context.colors.textDisabled,
                                     ),
                                     border: InputBorder.none,
                                     isDense: true,
@@ -190,7 +189,7 @@ class FolderSelectionSheetWidget extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Material(
-                              color: KeepLinksColors.current.accentStrong,
+                              color: context.colors.accentStrong,
                               borderRadius: BorderRadius.circular(12),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(12),
@@ -207,7 +206,7 @@ class FolderSelectionSheetWidget extends StatelessWidget {
                                   child: Text(
                                     'Save',
                                     style: TextStyle(
-                                      color: KeepLinksColors.current.onAccent,
+                                      color: context.colors.onAccent,
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -237,10 +236,7 @@ class FolderSelectionSheetWidget extends StatelessWidget {
           heightFactor: 1.0,
           child: Text(
             'No folders found',
-            style: TextStyle(
-              fontSize: 14,
-              color: KeepLinksColors.current.textDisabled,
-            ),
+            style: TextStyle(fontSize: 14, color: context.colors.textDisabled),
           ),
         ),
       );
@@ -271,9 +267,7 @@ class FolderSelectionSheetWidget extends StatelessWidget {
         selectedFolder.id == folder.id;
 
     return Material(
-      color: isSelected
-          ? KeepLinksColors.current.selectedFill
-          : Colors.transparent,
+      color: isSelected ? context.colors.selectedFill : Colors.transparent,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: () {
@@ -290,8 +284,8 @@ class FolderSelectionSheetWidget extends StatelessWidget {
                 height: 36,
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? KeepLinksColors.current.selectedIconFill
-                      : KeepLinksColors.current.placeholderFill,
+                      ? context.colors.selectedIconFill
+                      : context.colors.placeholderFill,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 alignment: Alignment.center,
@@ -299,8 +293,8 @@ class FolderSelectionSheetWidget extends StatelessWidget {
                   isSelected ? Icons.folder_rounded : Icons.folder_outlined,
                   size: 20,
                   color: isSelected
-                      ? KeepLinksColors.current.accentStrong
-                      : KeepLinksColors.current.textDisabled,
+                      ? context.colors.accentStrong
+                      : context.colors.textDisabled,
                 ),
               ),
               const SizedBox(width: 12),
@@ -316,7 +310,7 @@ class FolderSelectionSheetWidget extends StatelessWidget {
                         fontWeight: isSelected
                             ? FontWeight.w600
                             : FontWeight.w400,
-                        color: KeepLinksColors.current.title,
+                        color: context.colors.title,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -325,7 +319,7 @@ class FolderSelectionSheetWidget extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w400,
-                        color: KeepLinksColors.current.textMuted,
+                        color: context.colors.textMuted,
                       ),
                     ),
                   ],
@@ -334,7 +328,7 @@ class FolderSelectionSheetWidget extends StatelessWidget {
               if (!context.read<FolderSelectionBloc>().isDefaultFolder(folder))
                 _buildDeleteButton(context, folder),
               const SizedBox(width: 8),
-              _buildSelectionIndicator(isSelected),
+              _buildSelectionIndicator(context, isSelected),
             ],
           ),
         ),
@@ -351,19 +345,19 @@ class FolderSelectionSheetWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildSelectionIndicator(bool isSelected) {
+  Widget _buildSelectionIndicator(BuildContext context, bool isSelected) {
     if (isSelected) {
       return Container(
         width: 20,
         height: 20,
         decoration: BoxDecoration(
-          color: KeepLinksColors.current.accentStrong,
+          color: context.colors.accentStrong,
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,
         child: Icon(
           Icons.check_rounded,
-          color: KeepLinksColors.current.onAccent,
+          color: context.colors.onAccent,
           size: 12,
         ),
       );
@@ -372,7 +366,7 @@ class FolderSelectionSheetWidget extends StatelessWidget {
       width: 20,
       height: 20,
       decoration: BoxDecoration(
-        color: KeepLinksColors.current.placeholderFill,
+        color: context.colors.placeholderFill,
         shape: BoxShape.circle,
       ),
     );

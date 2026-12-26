@@ -19,7 +19,7 @@ class ViewModeToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: KeepLinksColors.current.secondary,
+        color: context.colors.secondary,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Padding(
@@ -28,12 +28,14 @@ class ViewModeToggle extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             _buildOption(
+              context,
               mode: LinkViewMode.thumbnail,
               icon: Symbols.tile_small,
               tooltip: 'Thumbnail view',
             ),
             const SizedBox(width: 4),
             _buildOption(
+              context,
               mode: LinkViewMode.list,
               icon: Icons.view_list,
               tooltip: 'List view',
@@ -44,7 +46,8 @@ class ViewModeToggle extends StatelessWidget {
     );
   }
 
-  Widget _buildOption({
+  Widget _buildOption(
+    BuildContext context, {
     required LinkViewMode mode,
     required IconData icon,
     required String tooltip,
@@ -55,9 +58,7 @@ class ViewModeToggle extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: isSelected
-            ? KeepLinksColors.current.surface
-            : Colors.transparent,
+        color: isSelected ? context.colors.surface : Colors.transparent,
         borderRadius: radius,
         child: InkWell(
           onTap: () => onChanged(mode),
@@ -68,8 +69,8 @@ class ViewModeToggle extends StatelessWidget {
               icon,
               size: 20,
               color: isSelected
-                  ? KeepLinksColors.current.accent
-                  : KeepLinksColors.current.textMuted,
+                  ? context.colors.accent
+                  : context.colors.textMuted,
             ),
           ),
         ),

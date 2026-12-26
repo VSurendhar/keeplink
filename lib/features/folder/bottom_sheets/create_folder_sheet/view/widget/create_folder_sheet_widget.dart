@@ -68,7 +68,7 @@ class CreateFolderSheetWidget extends StatelessWidget {
       style: TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.w700,
-        color: KeepLinksColors.current.title,
+        color: context.colors.title,
       ),
     );
   }
@@ -87,32 +87,26 @@ class CreateFolderSheetWidget extends StatelessWidget {
       style: TextStyle(
         fontSize: 16,
         fontWeight: FontWeight.w400,
-        color: KeepLinksColors.current.title,
+        color: context.colors.title,
       ),
       decoration: InputDecoration(
         hintText: 'Folder name',
         hintStyle: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w400,
-          color: KeepLinksColors.current.textDisabled,
+          color: context.colors.textDisabled,
         ),
         prefixIcon: Icon(
           Icons.folder_outlined,
           size: 20,
-          color: KeepLinksColors.current.subtitle,
+          color: context.colors.subtitle,
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 14,
         ),
-        enabledBorder: _buildFieldBorder(
-          KeepLinksColors.current.border,
-          width: 1,
-        ),
-        focusedBorder: _buildFieldBorder(
-          KeepLinksColors.current.primary,
-          width: 1,
-        ),
+        enabledBorder: _buildFieldBorder(context.colors.border, width: 1),
+        focusedBorder: _buildFieldBorder(context.colors.primary, width: 1),
       ),
     );
   }
@@ -127,12 +121,10 @@ class CreateFolderSheetWidget extends StatelessWidget {
   Widget _buildCreateButton(BuildContext context, CreateFolderState state) {
     return FilledButton.icon(
       style: FilledButton.styleFrom(
-        backgroundColor: KeepLinksColors.current.primary,
-        foregroundColor: KeepLinksColors.current.accentStrong,
-        disabledBackgroundColor: KeepLinksColors.current.primary.withValues(
-          alpha: 0.5,
-        ),
-        disabledForegroundColor: KeepLinksColors.current.textDisabled,
+        backgroundColor: context.colors.primary,
+        foregroundColor: context.colors.accentStrong,
+        disabledBackgroundColor: context.colors.primary.withValues(alpha: 0.5),
+        disabledForegroundColor: context.colors.textDisabled,
         elevation: 0,
         minimumSize: const Size.fromHeight(48),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -145,7 +137,7 @@ class CreateFolderSheetWidget extends StatelessWidget {
               dimension: 20,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: KeepLinksColors.current.accentStrong,
+                color: context.colors.accentStrong,
               ),
             )
           : const Icon(Icons.create_new_folder_outlined, size: 20),

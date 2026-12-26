@@ -8,7 +8,7 @@ import 'package:keep_links/features/theme/keep_links_colors.dart';
 Future<ImageSource?> showPreviewImageSourceSheet(BuildContext context) {
   return showModalBottomSheet<ImageSource>(
     context: context,
-    backgroundColor: KeepLinksColors.current.surface,
+    backgroundColor: context.colors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -45,13 +45,13 @@ Widget _buildOption(
 }) {
   return ListTile(
     contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-    leading: Icon(icon, color: KeepLinksColors.current.accentStrong),
+    leading: Icon(icon, color: context.colors.accentStrong),
     title: Text(
       label,
       style: TextStyle(
         fontSize: 16,
         fontWeight: FontWeight.w500,
-        color: KeepLinksColors.current.textStrong,
+        color: context.colors.textStrong,
       ),
     ),
     onTap: () => Navigator.pop(context, source),

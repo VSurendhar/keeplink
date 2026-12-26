@@ -11,6 +11,7 @@ import 'package:keep_links/features/skin/cubit/skin_state.dart';
 import 'package:keep_links/utils/utils.dart';
 import 'package:keep_links/features/link_form/view/link_form_page.dart';
 import 'package:keep_links/features/logger/logger.dart';
+import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:keep_links/features/theme/theme.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
@@ -84,29 +85,21 @@ class _AppState extends State<App> {
         appSettingsService: GetIt.instance.get<AppSettingsService>(),
       ),
       child: BlocListener<SkinCubit, SkinState>(
-        listener: _onSkinStateChanged,
+        listenWhen: (previous, current) =>
+            current.action != null && previous.action != current.action,
+        listener: _onSkinAction,
         child: AppView(navigatorKey: _navigatorKey),
       ),
     );
   }
 
-  void _onSkinStateChanged(BuildContext context, SkinState state) {
+  void _onSkinAction(BuildContext context, SkinState state) {
     final action = state.action;
-    if (action is ShowToast) {
-      Utils.showToast(action.message);
-      context.read<SkinCubit>().onActionHandled();
-      return;
-    }
-    _rebuildAll(context as Element);
-  }
-}
+    if (action == null) return;
 
-/// Colours are read from a global rather than inherited, so a new skin doesn't
-/// reach `const` widgets by itself. This rebuilds them all without losing the
-/// navigation stack or their state.
-void _rebuildAll(Element element) {
-  element.markNeedsBuild();
-  element.visitChildren(_rebuildAll);
+    if (action is ShowToast) Utils.showToast(action.message);
+    context.read<SkinCubit>().onActionHandled();
+  }
 }
 
 class AppView extends StatelessWidget {
@@ -116,11 +109,13 @@ class AppView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final skin = context.select((SkinCubit cubit) => cubit.state.skin);
+
     return MaterialApp(
       navigatorKey: navigatorKey,
-      theme: KeepLinksTheme.light,
+      theme: KeepLinksTheme.light(KeepLinksColors.of(skin)),
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: KeepLinksTheme.systemOverlayStyle,
+        value: KeepLinksTheme.systemOverlayStyle(context.colors),
         child: child ?? const SizedBox.shrink(),
       ),
       home: const HomePage(),

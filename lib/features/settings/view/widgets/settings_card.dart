@@ -14,12 +14,10 @@ class SettingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: KeepLinksColors.current.surface,
+      color: context.colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: borderRadius,
-        side: BorderSide(
-          color: KeepLinksColors.current.accent.withValues(alpha: 0.2),
-        ),
+        side: BorderSide(color: context.colors.accent.withValues(alpha: 0.2)),
       ),
       child: child,
     );

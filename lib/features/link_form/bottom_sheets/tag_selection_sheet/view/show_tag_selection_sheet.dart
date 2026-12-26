@@ -15,7 +15,7 @@ Future<List<Tag>?> showTagSelectionSheet(
 }) {
   return showModalBottomSheet<List<Tag>>(
     context: context,
-    backgroundColor: KeepLinksColors.current.surface,
+    backgroundColor: context.colors.surface,
     isScrollControlled: true,
     isDismissible: false,
     enableDrag: false,

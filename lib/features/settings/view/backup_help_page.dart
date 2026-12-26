@@ -11,16 +11,16 @@ class BackupHelpPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: KeepLinksColors.current.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: KeepLinksColors.current.background,
+        backgroundColor: context.colors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
         title: Text(
           'About Backup',
           style: TextStyle(
-            color: KeepLinksColors.current.accent,
+            color: context.colors.accent,
             fontWeight: FontWeight.bold,
             fontSize: 24,
           ),
@@ -32,6 +32,7 @@ class BackupHelpPage extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           children: [
             _buildSection(
+              context,
               icon: Symbols.upload,
               title: 'Export: save a copy',
               howItWorks: const [
@@ -58,6 +59,7 @@ class BackupHelpPage extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             _buildSection(
+              context,
               icon: Symbols.download,
               title: 'Import: bring it back',
               howItWorks: const [
@@ -95,7 +97,8 @@ class BackupHelpPage extends StatelessWidget {
     );
   }
 
-  Widget _buildSection({
+  Widget _buildSection(
+    BuildContext context, {
     required IconData icon,
     required String title,
     required List<String> howItWorks,
@@ -111,7 +114,7 @@ class BackupHelpPage extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, color: KeepLinksColors.current.accent),
+                Icon(icon, color: context.colors.accent),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Text(
@@ -119,28 +122,31 @@ class BackupHelpPage extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
-                      color: KeepLinksColors.current.title,
+                      color: context.colors.title,
                     ),
                   ),
                 ),
               ],
             ),
             ..._buildPoints(
+              context,
               heading: 'How it works',
               icon: Symbols.arrow_right,
-              iconColor: KeepLinksColors.current.accent,
+              iconColor: context.colors.accent,
               points: howItWorks,
             ),
             ..._buildPoints(
+              context,
               heading: 'When it works',
               icon: Symbols.check_circle,
-              iconColor: KeepLinksColors.current.success,
+              iconColor: context.colors.success,
               points: worksWhen,
             ),
             ..._buildPoints(
+              context,
               heading: 'When it can fail',
               icon: Symbols.error,
-              iconColor: KeepLinksColors.current.error,
+              iconColor: context.colors.error,
               points: failsWhen,
             ),
             if (failureNote != null) ...[
@@ -150,7 +156,7 @@ class BackupHelpPage extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: KeepLinksColors.current.title,
+                  color: context.colors.title,
                 ),
               ),
             ],
@@ -160,7 +166,8 @@ class BackupHelpPage extends StatelessWidget {
     );
   }
 
-  List<Widget> _buildPoints({
+  List<Widget> _buildPoints(
+    BuildContext context, {
     required String heading,
     required IconData icon,
     required Color iconColor,
@@ -173,7 +180,7 @@ class BackupHelpPage extends StatelessWidget {
         style: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w600,
-          color: KeepLinksColors.current.title,
+          color: context.colors.title,
         ),
       ),
       for (final point in points)
@@ -189,7 +196,7 @@ class BackupHelpPage extends StatelessWidget {
                   point,
                   style: TextStyle(
                     fontSize: 14,
-                    color: KeepLinksColors.current.subtitle,
+                    color: context.colors.subtitle,
                   ),
                 ),
               ),
