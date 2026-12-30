@@ -10,13 +10,10 @@ final class CreateFolderState extends Equatable {
     this.action,
   });
 
-  /// The folder name as typed.
   final String name;
 
-  /// Whether the folder is being saved.
   final bool isCreating;
 
-  /// One-shot UI action for the view to perform, or `null` if there is none.
   final CreateFolderAction? action;
 
   bool get isCreateEnabled => name.trim().isNotEmpty && !isCreating;

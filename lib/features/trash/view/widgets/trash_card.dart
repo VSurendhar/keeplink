@@ -5,11 +5,6 @@ import 'package:keep_links/core/utils/constants.dart';
 import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:keep_links/features/trash/bloc/trash_bloc.dart';
 
-/// A trashed link: its preview image, name, URL, and its folder and tags in
-/// one scrollable line, with restore and delete buttons.
-///
-/// It can't be opened: a trashed link can only be restored or deleted. Every
-/// card has the height [heightOf] returns.
 class TrashCard extends StatelessWidget {
   const TrashCard({
     super.key,
@@ -26,7 +21,6 @@ class TrashCard extends StatelessWidget {
 
   final TrashedUrl trashedUrl;
 
-  /// Full path of the link's preview image, or `null` to show a placeholder.
   final String? imagePath;
 
   final VoidCallback onRestore;
@@ -38,9 +32,7 @@ class TrashCard extends StatelessWidget {
         (textScaler.scale(_titleFontSize) +
             textScaler.scale(_smallFontSize) * 2) *
         _lineHeight;
-    // Gaps between the texts, and the chips' paddings and borders.
     const textSpacing = 16.0;
-    // Paddings and borders around the content.
     const cardSpacing = 34.0;
     final contentHeight = textHeight + textSpacing;
     return cardSpacing +
@@ -133,8 +125,6 @@ class TrashCard extends StatelessWidget {
     );
   }
 
-  /// The folder and tags the link returns to when restored, in one line that
-  /// scrolls sideways.
   Widget _buildFolderAndTags(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,

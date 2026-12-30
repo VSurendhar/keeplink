@@ -4,11 +4,10 @@ import 'package:keep_links/features/logger/logger.dart';
 import 'package:mixpanel_flutter/mixpanel_flutter.dart';
 
 class MixPanelAnalytics extends Analytics {
-  /// `null` until [init] succeeds; until then every call only logs an error,
-  /// so a failed or skipped [init] leaves analytics off.
+  /// `null` until [init] succeeds, so a failed or skipped [init] leaves
+  /// analytics off instead of crashing.
   Mixpanel? _mixpanel;
 
-  /// Throws a [StateError] when `MIXPANEL_TOKEN` was not provided at build time.
   @override
   Future<void> init() async {
     if (BuildConfig.mixpanelToken.isEmpty) {
@@ -42,8 +41,6 @@ class MixPanelAnalytics extends Analytics {
         ?.track(eventName, properties: properties);
   }
 
-  /// Returns [_mixpanel], or logs that [operation] was skipped when it is
-  /// `null` (no toast).
   Mixpanel? _requireMixpanel(String operation) {
     final mixpanel = _mixpanel;
     if (mixpanel == null) {

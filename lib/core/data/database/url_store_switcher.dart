@@ -9,8 +9,6 @@ class UrlStoreSwitcher {
   static final StreamController<void> _storeChangesController =
       StreamController<void>.broadcast();
 
-  /// Emits after the registered [UrlStore] is replaced, so long-lived listeners
-  /// can move to the new store.
   static Stream<void> get storeChanges => _storeChangesController.stream;
 
   static bool get isMock {

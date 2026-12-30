@@ -34,7 +34,6 @@ class AppSettingsService {
     await _box.put(SettingsKeys.seenPrivacyPolicyVersion, version);
   }
 
-  /// The privacy policy version the user last opened, or `null` if none.
   int? get seenPrivacyPolicyVersion {
     final value = _box.get(SettingsKeys.seenPrivacyPolicyVersion);
     return value is int ? value : null;

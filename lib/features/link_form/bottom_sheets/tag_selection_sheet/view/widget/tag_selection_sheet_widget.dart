@@ -19,13 +19,8 @@ class TagSelectionSheetWidget extends StatelessWidget {
   static const double _tagTextLineHeight = 1.5;
   static const double _tagTextGap = 2;
 
-  /// Height of a tag card at the current text size: its vertical padding
-  /// (8 + 8) and border (1 + 1), around the taller of the two texts and the
-  /// delete button (4 + 20 + 4).
-  ///
-  /// Each text's height is rounded up to a whole pixel, as Flutter does when
-  /// it lays out text. A fixed width-to-height ratio ignored the text size,
-  /// so the texts overflowed at some sizes.
+  /// Computed from the text size, because a fixed aspect ratio overflowed at
+  /// some sizes. Line heights are rounded up as Flutter does.
   static double _tagItemHeightOf(BuildContext context) {
     final textScaler = MediaQuery.textScalerOf(context);
     final nameHeight = (textScaler.scale(_tagNameFontSize) * _tagTextLineHeight)
@@ -63,8 +58,8 @@ class TagSelectionSheetWidget extends StatelessWidget {
         return GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           behavior: HitTestBehavior.translucent,
-          // Lift the content above the keyboard; isScrollControlled sheets
-          // don't do this on their own.
+          // isScrollControlled sheets don't lift content above the keyboard on
+          // their own.
           child: Padding(
             padding: EdgeInsets.only(
               bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -404,9 +399,8 @@ class TagSelectionSheetWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // Flexible, so the name can lose a pixel when the card's
-                    // computed height is slightly short for the device's
-                    // font, instead of the card overflowing.
+                    // Flexible, so a slightly short card height trims the name
+                    // instead of overflowing.
                     Flexible(
                       child: Text(
                         tag.tagName,
@@ -499,8 +493,8 @@ class TagSelectionSheetWidget extends StatelessWidget {
             borderRadius: BorderRadius.circular(24),
           ),
         ),
-        // Always enabled so an empty selection (e.g. after "Clear") can be
-        // applied to remove all tags from the link.
+        // Always enabled, so an empty selection can be applied to remove all
+        // tags.
         onPressed: () {
           context.read<TagSelectionBloc>().createTagFocusNode.unfocus();
           Navigator.pop(context, selectedTags);

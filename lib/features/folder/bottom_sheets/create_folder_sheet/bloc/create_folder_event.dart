@@ -7,7 +7,6 @@ sealed class CreateFolderEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Triggered when the folder name is edited.
 final class OnNameChanged extends CreateFolderEvent {
   const OnNameChanged(this.name);
 
@@ -17,13 +16,10 @@ final class OnNameChanged extends CreateFolderEvent {
   List<Object?> get props => [name];
 }
 
-/// Triggered when the "Create Folder" button, or done on the keyboard, is
-/// tapped.
 final class OnCreateClicked extends CreateFolderEvent {
   const OnCreateClicked();
 }
 
-/// Triggered when a one-shot UI action has been consumed by the view.
 final class OnActionHandled extends CreateFolderEvent {
   const OnActionHandled();
 }

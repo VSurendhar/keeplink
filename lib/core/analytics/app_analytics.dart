@@ -4,10 +4,8 @@ import 'package:keep_links/core/analytics/firebase_analytics.dart';
 import 'package:keep_links/core/analytics/mixpanel_analytics.dart';
 import 'package:keep_links/features/logger/logger.dart';
 
-/// App-wide analytics entry point. Resolve it from GetIt.
-///
-/// Every call goes to each client in [_analyticsList], each in its own
-/// `try/catch`, so one failing client never stops the others.
+/// Each client runs in its own `try/catch`, so one failing client never stops
+/// the others.
 @lazySingleton
 class AppAnalytics {
   final List<Analytics> _analyticsList = [
@@ -15,7 +13,6 @@ class AppAnalytics {
     FirebaseAnalytics(),
   ];
 
-  /// A client whose init fails just doesn't track.
   Future<void> init() async {
     for (final analytics in _analyticsList) {
       try {
@@ -31,7 +28,6 @@ class AppAnalytics {
     }
   }
 
-  /// Sends queued events now instead of waiting for the next batch upload.
   void flush() {
     for (final analytics in _analyticsList) {
       try {

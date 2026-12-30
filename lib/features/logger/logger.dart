@@ -13,7 +13,6 @@ bool isLoggingInitiated = false;
 enum LogLevel { info, debug, error }
 
 extension LogLevelValue on LogLevel {
-  /// Source of the values - [https://github.com/dart-lang/core/blob/main/pkgs/logging/lib/src/level.dart)
   int get value {
     switch (this) {
       case LogLevel.debug:

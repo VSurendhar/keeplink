@@ -336,7 +336,6 @@ class FolderSelectionSheetWidget extends StatelessWidget {
     );
   }
 
-  /// Deletes [folder] on tap; its links move to the default folder.
   Widget _buildDeleteButton(BuildContext context, Folder folder) {
     return DeleteIconButton(
       onTap: () {

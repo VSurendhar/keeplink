@@ -60,7 +60,6 @@ void main() {
     UrlTag(urlId: 1, tagId: 11),
     UrlTag(urlId: 2, tagId: 12),
     UrlTag(urlId: 3, tagId: 13),
-    // Row for a link not in `urls` (e.g. trashed or in another folder).
     UrlTag(urlId: 99, tagId: 14),
   ];
 

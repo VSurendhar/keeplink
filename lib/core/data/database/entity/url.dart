@@ -15,8 +15,8 @@ import 'package:keep_links/core/data/database/entity/folder.dart';
   indices: [
     // `url` and `title` are unique among saved URLs only. Floor can't declare
     // partial indexes, so `urlDatabaseCallback` creates them.
-    // Speeds up finding a folder's URLs and the foreign-key check when a
-    // folder is deleted.
+    // The `folder_id` index speeds up finding a folder's URLs and the
+    // foreign-key check.
     Index(value: ['folder_id']),
   ],
 )
@@ -54,12 +54,10 @@ class Url {
   @ColumnInfo(name: 'updated_at')
   final int updatedAt;
 
-  /// File name (not the full path) of the user's preview image, stored in
-  /// `PreviewImageStorage`'s folder, or `null` if the link has none.
+  /// Only the file name is stored, because the app's folder path can change.
   @ColumnInfo(name: 'preview_image_name')
   final String? previewImageName;
 
-  /// Whether this URL is marked to be deleted.
   @ColumnInfo(name: 'trash')
   final bool trash;
 

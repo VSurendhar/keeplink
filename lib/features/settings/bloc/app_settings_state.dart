@@ -3,7 +3,6 @@ import 'package:keep_links/features/settings/bloc/app_settings_action.dart';
 
 export 'package:keep_links/features/settings/bloc/app_settings_action.dart';
 
-/// The backup work in progress. Only one runs at a time.
 enum AppSettingsBackupStatus { idle, exporting, pickingFile, importing }
 
 final class AppSettingsState extends Equatable {
@@ -16,13 +15,11 @@ final class AppSettingsState extends Equatable {
 
   final AppSettingsAction? action;
 
-  /// `null` until it has been read.
   final String? appVersion;
   final AppSettingsBackupStatus backupStatus;
 
   final bool isErasing;
 
-  /// Erasing, exporting and importing can't run at the same time.
   bool get isBusy => isErasing || backupStatus != AppSettingsBackupStatus.idle;
 
   AppSettingsState copyWith({

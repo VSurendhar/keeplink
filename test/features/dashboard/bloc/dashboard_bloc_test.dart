@@ -85,7 +85,6 @@ void main() {
         'Alpha Guide',
       ]);
 
-      // Sort Title A-Z.
       bloc.add(const OnSortOptionChanged(LinkSortOption.titleAscending));
       final sortedAsc = await bloc.stream.firstWhere(
         (s) =>
@@ -99,7 +98,6 @@ void main() {
         'Zebra Docs',
       ]);
 
-      // Switch to list view: sort order stays the same.
       bloc.add(const OnViewModeChanged(LinkViewMode.list));
       final listView = await bloc.stream.firstWhere(
         (s) => s is DashboardSuccessState && s.viewMode == LinkViewMode.list,
@@ -110,7 +108,6 @@ void main() {
         'Zebra Docs',
       ]);
 
-      // Filter by tag keeps A-Z order.
       bloc.add(OnTagClicked(devTagId));
       final tagFiltered = await bloc.stream.firstWhere(
         (s) =>
@@ -123,7 +120,6 @@ void main() {
         'Zebra Docs',
       ]);
 
-      // Reset tag filter, then search keeps A-Z order on matching results.
       bloc.add(const OnTagClicked(null));
       await bloc.stream.firstWhere(
         (s) =>

@@ -7,7 +7,6 @@ sealed class TrashAction extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Triggered when the view should show a toast with [message].
 final class ShowToast extends TrashAction {
   const ShowToast(this.message);
 

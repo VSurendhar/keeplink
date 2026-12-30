@@ -4,9 +4,7 @@ import 'dart:io';
 
 import 'link_validator.dart';
 
-/// Each entry maps an input to whether it should be accepted.
 const _cases = <String, bool>{
-  // Absolute web URLs
   'https://example.com/page': true,
   'http://example.com': true,
   'HTTPS://Example.COM/Path': true,
@@ -20,7 +18,6 @@ const _cases = <String, bool>{
   'wss://socket.example.com': true,
   '  https://example.com  ': true,
 
-  // Bare domains
   'example.com': true,
   'babies.com': true,
   'www.example.com/page': true,
@@ -31,7 +28,6 @@ const _cases = <String, bool>{
   '192.168.1.1': true,
   'münchen.de': true,
 
-  // Hosts without a dot
   'https://localhost': true,
   'https://localhost/user/1234': true,
   'http://localhost:3000/api': true,
@@ -42,7 +38,6 @@ const _cases = <String, bool>{
   'notes': false, // A bare word without a scheme is not a link.
   'intranet/wiki': false,
 
-  // Invalid domains
   'example .com': false,
   'https://example .com': false,
   'a..b.com': false,
@@ -51,7 +46,6 @@ const _cases = <String, bool>{
   'http://': false,
   'https://': false,
 
-  // Windows paths
   r'C:\ProgramData\vsure\Postman\packages\SquirrelTemp': true,
   r'c:\Users\me': true,
   'D:/Projects/app': true,
@@ -64,7 +58,6 @@ const _cases = <String, bool>{
   r'\\server\': false,
   r'\\server\share\a|b': false,
 
-  // Mac and Linux paths
   '/home/me/notes.md': true,
   '/Users/me/Documents/report.pdf': true,
   '/path': true, // Also a website-relative URL; accepted as a file path.
@@ -74,7 +67,6 @@ const _cases = <String, bool>{
   '~/': false,
   '/home/me\x0Bnotes': false,
 
-  // file links
   'file:///sdcard/a.txt': true,
   'file://server/share/a.txt': true,
   'file:///home/me/notes.md': true,
@@ -84,10 +76,8 @@ const _cases = <String, bool>{
   'C:Users': false,
   'C:': false,
   r'C:\a|b': false,
-  // Control character, e.g. from a non-raw `\v`.
   'C:\\ProgramData\x0Bsure': false,
 
-  // Relative URLs
   'path/to/page': false,
   './page': false,
   '../x': false,
@@ -95,11 +85,9 @@ const _cases = <String, bool>{
   '#frag': false,
   '//example.com/x': false,
 
-  // Empty input
   '': false,
   '   ': false,
 
-  // Data, Blob and JavaScript URLs
   'data:text/html,hi': false,
   'data:image/png;base64,iVBORw0KGgo=': false,
   'DATA:x': false,
@@ -110,13 +98,11 @@ const _cases = <String, bool>{
   'java\tscript:alert(1)': false,
   'java\nscript:alert(1)': false,
 
-  // Device-local links
   'content://media/external/images/1': false,
   'asset:///flutter_assets/a.png': false,
   'resource://foo': false,
   'android.resource://com.example/raw/a': false,
 
-  // Deep links
   'myapp://open/item/1': true,
   'intent://scan/#Intent;scheme=zxing;end': true,
   'whatsapp://send?text=hi': true,
@@ -125,7 +111,6 @@ const _cases = <String, bool>{
   'com.example.app://callback': true,
   'myapp:': false,
 
-  // mailto, tel, sms, geo
   'mailto:someone@example.com': true,
   'mailto:someone': false,
   'tel:+1 (555) 123-4567': true,
@@ -147,6 +132,5 @@ void main() {
   if (failures > 0) exitCode = 1;
 }
 
-/// Makes tabs and newlines in [text] visible in the output.
 String _show(String text) =>
     "'${text.replaceAll('\t', r'\t').replaceAll('\n', r'\n')}'";

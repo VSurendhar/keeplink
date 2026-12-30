@@ -28,7 +28,7 @@ class DeveloperOptionsCubit extends Cubit<DeveloperOptionsState> {
   final AppSettingsService _appSettingsService;
   final AppAnalytics _appAnalytics;
 
-  /// Resolved on every use so the store picked by [setMockStore] is used.
+  /// Resolved on every use, so the store picked by [setMockStore] is used.
   final UrlStore Function() _urlStoreProvider;
 
   void setMockStore(bool useMock) {
@@ -49,10 +49,8 @@ class DeveloperOptionsCubit extends Cubit<DeveloperOptionsState> {
     );
   }
 
-  /// Seeds initial database records, then prints the database state.
   Future<void> initialDatabaseSetup() async {
     final urlStore = _urlStoreProvider();
-    // Names of the seeded folders and tags by id, for the not-found toasts.
     final folderNames = <int, String>{};
     final tagNames = <int, String>{};
     try {
@@ -76,14 +74,8 @@ class DeveloperOptionsCubit extends Cubit<DeveloperOptionsState> {
     await _printDatabase(urlStore);
   }
 
-  /// Clears the store and fills it with development records.
-  ///
-  /// `createUrl` only accepts existing folder and tag ids, so the folders and
-  /// tags are inserted first, and their names recorded in [folderNames] and
-  /// [tagNames]. The default folder and tags are restored at the end, since
-  /// clearing removes them.
-  ///
-  /// Each seeded URL is randomly marked as trash or not.
+  /// Folders and tags are inserted first because `createUrl` only accepts
+  /// existing ids.
   Future<void> _seedDatabase(
     UrlStore urlStore,
     Map<int, String> folderNames,
@@ -130,7 +122,6 @@ class DeveloperOptionsCubit extends Cubit<DeveloperOptionsState> {
             updatedAt: createdAt,
             trash: random.nextBool(),
           ),
-          // Between 0 and 3 tags per link.
           tagIds: List.generate(
             index % 4,
             (offset) => tagIds[(index + offset) % tagIds.length],
@@ -152,7 +143,6 @@ class DeveloperOptionsCubit extends Cubit<DeveloperOptionsState> {
     emit(state.copyWith(action: ShowToast(message)));
   }
 
-  /// Sets default app theme, language, and retention period.
   Future<void> initialAppSettings() async {
     try {
       await _appSettingsService.saveAppTheme(AppDefaults.appTheme);
@@ -169,18 +159,12 @@ class DeveloperOptionsCubit extends Cubit<DeveloperOptionsState> {
     }
   }
 
-  /// Sends a test event to every analytics client.
-  ///
-  /// [AppAnalytics] catches and logs each client's errors itself.
   Future<void> onTestAnalyticsClicked() async {
     _appAnalytics.onTestAnalyticsClicked();
   }
 
   void actionHandled() => emit(state.copyWith(clearAction: true));
 
-  /// Prints current database contents to the debug console.
-  ///
-  /// Debug-console output only, so failures show a debug-only toast.
   Future<void> _printDatabase(UrlStore urlStore) async {
     try {
       final folders = await urlStore.findAllFolders().first;

@@ -5,7 +5,6 @@ import 'package:keep_links/features/settings/models/backup_tag.dart';
 
 part 'backup_data.g.dart';
 
-/// The content of `backup.json`. See `spec/data-backup.md`.
 @JsonSerializable(explicitToJson: true)
 class BackupData {
   const BackupData({

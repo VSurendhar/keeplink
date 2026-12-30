@@ -5,9 +5,6 @@ import 'package:keep_links/common/widgets/url_card_frame.dart';
 import 'package:keep_links/common/widgets/url_card_texts.dart';
 import 'package:keep_links/common/widgets/link_preview_image.dart';
 
-/// A link in the thumbnail view's grid: the preview image across the top at
-/// [kPreviewImageAspectRatio], then the title and URL. Every card has the
-/// height [heightOf] returns, so a one-line title leaves room below it.
 class LinkThumbnailCard extends StatelessWidget {
   const LinkThumbnailCard({
     super.key,
@@ -20,12 +17,10 @@ class LinkThumbnailCard extends StatelessWidget {
 
   final Url url;
 
-  /// Full path of the link's preview image, or `null` to show a placeholder.
   final String? imagePath;
 
   final VoidCallback onTap;
 
-  /// Height of a card that is [width] wide.
   static double heightOf(BuildContext context, double width) {
     return width / kPreviewImageAspectRatio +
         _padding * 2 +
@@ -43,9 +38,8 @@ class LinkThumbnailCard extends StatelessWidget {
             aspectRatio: kPreviewImageAspectRatio,
             child: LinkPreviewImage(imagePath: imagePath),
           ),
-          // Expanded, so the texts get the space left under the image. If
-          // heightOf is a pixel short on some font, the title gives up that
-          // pixel instead of the card overflowing.
+          // Expanded, so a slightly short card height trims the title instead
+          // of overflowing.
           Expanded(
             child: Padding(
               padding: const EdgeInsets.all(_padding),

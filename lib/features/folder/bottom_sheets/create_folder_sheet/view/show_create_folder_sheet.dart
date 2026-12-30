@@ -6,7 +6,6 @@ import 'package:keep_links/features/folder/bottom_sheets/create_folder_sheet/blo
 import 'package:keep_links/features/folder/bottom_sheets/create_folder_sheet/view/widget/create_folder_sheet_widget.dart';
 import 'package:keep_links/features/theme/keep_links_colors.dart';
 
-/// Lets the user create a folder.
 Future<void> showCreateFolderSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,

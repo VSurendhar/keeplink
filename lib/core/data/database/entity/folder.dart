@@ -15,7 +15,6 @@ class Folder {
   @ColumnInfo(name: 'folder_name')
   final String folderName;
 
-  /// Whether the user deleted this folder while a trashed URL still uses it.
   @ColumnInfo(name: 'trash')
   final bool trash;
 

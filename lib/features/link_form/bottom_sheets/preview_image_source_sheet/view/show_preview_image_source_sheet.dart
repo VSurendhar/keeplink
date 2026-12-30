@@ -2,9 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:keep_links/features/theme/keep_links_colors.dart';
 
-/// Asks where the preview image should come from.
-///
-/// Returns the chosen [ImageSource], or `null` if the sheet was dismissed.
 Future<ImageSource?> showPreviewImageSourceSheet(BuildContext context) {
   return showModalBottomSheet<ImageSource>(
     context: context,

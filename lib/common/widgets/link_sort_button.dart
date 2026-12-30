@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/common/models/link_sort_option.dart';
 import 'package:keep_links/features/theme/keep_links_colors.dart';
 
-/// A compact sort icon button that opens a popup menu of [LinkSortOption]s.
 class LinkSortButton extends StatelessWidget {
   const LinkSortButton({
     super.key,

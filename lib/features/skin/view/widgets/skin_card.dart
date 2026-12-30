@@ -6,7 +6,6 @@ import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The settings row that names the current skin and opens the picker.
 class SkinCard extends StatelessWidget {
   const SkinCard({super.key});
 
@@ -55,7 +54,6 @@ class SkinCard extends StatelessWidget {
     );
   }
 
-  /// Three overlapping samples of the skin.
   Widget _buildDots(KeepLinksColors colors) {
     const size = 16.0;
     const step = 12.0;

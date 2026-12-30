@@ -1,5 +1,3 @@
-// Builds the Play Store feature graphic (1024x500).
-// Run: node play_store/v1/feature_graphic/build.js
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -53,7 +51,6 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'keep-links-feature-'));
 const html = path.join(tmp, 'feature.html');
 const raw = path.join(tmp, 'feature.png');
 fs.writeFileSync(html, page);
-// The window is taller than the graphic, then cropped, so browser chrome can't shorten it.
 execFileSync(CHROME, [
   '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
   '--allow-file-access-from-files', `--user-data-dir=${path.join(tmp, 'profile')}`,

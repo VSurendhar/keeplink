@@ -3,8 +3,6 @@ import 'package:keep_links/core/data/database/entity/tag.dart';
 import 'package:keep_links/core/data/database/entity/url.dart';
 import 'package:keep_links/core/data/database/entity/url_tag.dart';
 
-/// All folders, tags, URLs and URL-tag links, saved and trashed. Used to export
-/// and import them together.
 class DatabaseSnapshot {
   const DatabaseSnapshot({
     required this.folders,

@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/features/theme/keep_links_colors.dart';
 
-/// The white, rounded, tappable frame shared by the thumbnail and list cards
-/// on the links screens, with the text sizes and styles both use.
 class UrlCardFrame extends StatelessWidget {
   const UrlCardFrame({super.key, required this.onTap, required this.child});
 
@@ -12,12 +10,8 @@ class UrlCardFrame extends StatelessWidget {
   static const double textGap = 4;
   static const double borderRadius = 16;
 
-  /// Height of a two-line title, the gap and a one-line URL, at the current
-  /// text size.
-  ///
-  /// Each text's height is rounded up to a whole pixel, as Flutter does when
-  /// it lays out text. Without this, a text size such as 1.15 makes the texts
-  /// about 1 px taller than this height, and the card overflows.
+  /// Line heights are rounded up as Flutter does when laying out text;
+  /// otherwise the card overflows at some text sizes.
   static double textHeightOf(BuildContext context) {
     final textScaler = MediaQuery.textScalerOf(context);
     final titleHeight = (textScaler.scale(titleFontSize) * lineHeight * 2)

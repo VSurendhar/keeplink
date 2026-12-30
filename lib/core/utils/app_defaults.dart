@@ -16,12 +16,10 @@ class AppDefaults {
   static const int linkNameMaxLength = 40;
   static const int folderNameMaxLength = 40;
 
-  /// Whether [folder] is a default folder, which can't be deleted or trashed.
   static bool isDefaultFolder(Folder folder) => defaultFolders.any(
     (defaultFolder) => defaultFolder.folderName == folder.folderName,
   );
 
-  /// Whether [tag] is a default tag, which can't be deleted or trashed.
   static bool isDefaultTag(Tag tag) =>
       defaultTags.any((defaultTag) => defaultTag.tagName == tag.tagName);
 }

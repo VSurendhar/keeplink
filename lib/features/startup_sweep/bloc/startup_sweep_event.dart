@@ -7,7 +7,6 @@ sealed class StartupSweepEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Deletes the stored preview images that no link, saved or trashed, uses.
 final class OnSweepRequested extends StartupSweepEvent {
   const OnSweepRequested();
 }

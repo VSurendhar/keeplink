@@ -12,23 +12,17 @@ import 'package:keep_links/core/data/files/preview_image_storage.dart';
 import 'package:keep_links/features/logger/logger.dart';
 import 'package:keep_links/features/settings/service/backup_archive.dart';
 
-/// Imports a backup ZIP, all of it or nothing.
-///
-/// Errors are thrown to the business layer. The only ones caught here are for
-/// deleting the copied images again.
+/// All or nothing: the whole file is checked before anything is written. Errors
+/// are only caught here to delete copied images.
 @lazySingleton
 class BackupImportService {
   BackupImportService(this._previewImageStorage);
 
   final PreviewImageStorage _previewImageStorage;
 
-  /// Imports the backup file at [path] into [urlStore].
-  ///
-  /// The whole file is checked before anything is written.
   Future<void> import(UrlStore urlStore, String path) async {
     final archive = await _decode(await File(path).readAsBytes());
 
-    // Name in the backup to the name it was stored under.
     final storedNames = <String, String>{};
     try {
       for (final MapEntry(:key, :value) in archive.images.entries) {
@@ -45,7 +39,6 @@ class BackupImportService {
   static Future<BackupArchive> _decode(Uint8List bytes) =>
       Isolate.run(() => BackupArchive.decode(bytes));
 
-  /// Uses the backup's counter ids; the store assigns the real ones.
   DatabaseSnapshot _toSnapshot(
     BackupArchive archive,
     Map<String, String> storedNames,
@@ -54,7 +47,6 @@ class BackupImportService {
     final urls = <Url>[];
     final urlTags = <UrlTag>[];
     for (final link in data.links) {
-      // Only ties the tag links to their URL.
       final urlId = urls.length + 1;
       urls.add(
         Url(
@@ -89,8 +81,8 @@ class BackupImportService {
     );
   }
 
-  /// Failures are only logged, so the import's own error isn't replaced. The
-  /// startup sweep removes what is left.
+  /// Only logged, so the import's own error isn't replaced. The startup sweep
+  /// removes what is left.
   Future<void> _deleteImages(Iterable<String> fileNames) async {
     for (final fileName in fileNames) {
       try {

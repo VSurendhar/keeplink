@@ -2,14 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Limits a bottom sheet's height to [heightFactor] of the screen, and lets
-/// it grow by the keyboard's height while the keyboard is open, up to the
-/// status bar.
-///
-/// The sheets lift their content above the keyboard with a bottom padding
-/// inside this box. Without the extra height, that padding would be taken
-/// from the content, and the fixed parts (title, create row, buttons) would
-/// overflow.
+/// Grows the sheet by the keyboard's height, so the bottom padding that lifts
+/// the content doesn't squeeze it into an overflow.
 class SheetHeightLimit extends StatelessWidget {
   const SheetHeightLimit({
     super.key,
@@ -23,8 +17,8 @@ class SheetHeightLimit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
-    // Bottom sheets remove the top padding from their MediaQuery, so the
-    // status bar height is read from the view.
+    // Bottom sheets remove the top padding from their MediaQuery, so the status
+    // bar height is read from the view.
     final statusBarHeight = MediaQueryData.fromView(View.of(context))
         .padding
         .top;

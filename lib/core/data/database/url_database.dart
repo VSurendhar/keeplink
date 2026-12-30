@@ -16,10 +16,8 @@ abstract class UrlDatabase extends FloorDatabase {
   UrlDao get urlDao;
 }
 
-/// Creates the unique indexes on `url` and `title` that cover saved URLs only,
-/// so a trashed URL doesn't reserve its address or title.
-///
-/// Floor's `Index` can't declare a partial index (one with a `WHERE` clause).
+/// Partial indexes, so a trashed URL doesn't reserve its address or title.
+/// Floor's `Index` can't declare them.
 final urlDatabaseCallback = Callback(
   onCreate: (database, version) async {
     await database.execute(

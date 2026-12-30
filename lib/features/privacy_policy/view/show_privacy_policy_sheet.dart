@@ -2,10 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/common/widgets/sheet_drag_handle.dart';
 import 'package:keep_links/features/theme/keep_links_colors.dart';
 
-/// Tells the user that the privacy policy has changed.
-///
-/// Returns `true` when "Visit" was tapped, or `null` if the sheet was
-/// dismissed.
 Future<bool?> showPrivacyPolicySheet(BuildContext context) {
   return showModalBottomSheet<bool>(
     context: context,

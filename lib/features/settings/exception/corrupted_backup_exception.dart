@@ -1,4 +1,3 @@
-/// The chosen file isn't a readable backup.
 class CorruptedBackupException implements Exception {
   const CorruptedBackupException(this.reason);
 

@@ -5,17 +5,6 @@ import 'package:keep_links/common/widgets/dashed_border_painter.dart';
 import 'package:keep_links/core/utils/constants.dart';
 import 'package:keep_links/features/theme/keep_links_colors.dart';
 
-/// The link's preview image box, shaped to [kPreviewImageAspectRatio].
-///
-/// States:
-/// - **Empty** ([imagePath] is `null`): dashed border, camera icon and
-///   "Add preview image".
-/// - **Saving** ([isSaving]): same box with a centred spinner; taps are
-///   ignored.
-/// - **Image**: the file at [imagePath], cropped to fill the box. Falls back
-///   to the empty state if the file can't be read.
-///
-/// Tapping the box (except while saving) calls [onTap].
 class PreviewImageBox extends StatelessWidget {
   const PreviewImageBox({
     super.key,

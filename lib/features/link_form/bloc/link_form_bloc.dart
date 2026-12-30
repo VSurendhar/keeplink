@@ -17,7 +17,6 @@ import 'package:keep_links/features/logger/logger.dart';
 import 'package:keep_links/utils/link_validator.dart';
 
 class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
-  /// Adds a new link, or edits the saved [savedUrl] when it is given or receive the Link text in initialUrlString.
   LinkFormBloc({
     required this.urlStore,
     required this.previewImageStorage,
@@ -48,7 +47,6 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
   final UrlStore urlStore;
   final PreviewImageStorage previewImageStorage;
 
-  /// The saved link to edit, or `null` to add a new one.
   final Url? savedUrl;
   late final TextEditingController nameController;
   late final TextEditingController urlController;
@@ -56,8 +54,6 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
 
   final String? initialUrlString;
 
-  /// Whether the page edits a saved link; known before the form is loaded,
-  /// for the page title.
   bool get isEditing => savedUrl != null;
 
   @override
@@ -68,8 +64,6 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
     return super.close();
   }
 
-  /// Loads what the form needs: the default folder when adding, or the edited
-  /// link's folder and tags when editing. Also sent by the Retry button.
   Future<void> _onInit(OnInitEvent event, Emitter<LinkFormState> emit) async {
     emit(const LinkFormLoadingState());
     final url = savedUrl;
@@ -86,8 +80,8 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
     }
   }
 
-  /// An empty form, with the default folder from the database, so a link
-  /// saved without opening the folder sheet has a folder id.
+  /// Takes the default folder from the database, so a link saved without
+  /// opening the folder sheet has a folder id.
   Future<LinkFormSuccessState> _loadNewLinkForm() async {
     final folderName = AppDefaults.defaultFolders.first.folderName;
     final folder = await urlStore.findFolderByName(folderName);
@@ -100,8 +94,6 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
     );
   }
 
-  /// A form filled with [url], with its folder and tags, which the link has
-  /// only as ids.
   Future<LinkFormSuccessState> _loadSavedLinkForm(Url url) async {
     final urlId = url.id;
     if (urlId == null) {
@@ -115,8 +107,6 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
     return LinkFormSuccessState.forSavedLink(url, folder: folder, tags: tags);
   }
 
-  /// Emits [update] applied to the form. Does nothing unless the form is
-  /// shown.
   void _updateSuccessState(
     Emitter<LinkFormState> emit,
     LinkFormSuccessState Function(LinkFormSuccessState state) update,
@@ -199,11 +189,8 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
     emit(state.copyWith(action: const ShowPreviewImageSourceSheetAction()));
   }
 
-  /// Pick → crop → store. Cancelling the picker or cropper changes nothing.
-  ///
-  /// A replaced image isn't deleted here, even one picked earlier on this
-  /// screen: preview images are deleted only by the startup sweep, once no
-  /// link uses them.
+  /// A replaced image isn't deleted here; only the startup sweep deletes
+  /// images, once no link uses them.
   Future<void> _onPickPreviewImageRequested(
     OnPickPreviewImageRequested event,
     Emitter<LinkFormState> emit,
@@ -266,10 +253,8 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
       return;
     }
 
-    // The folder comes from the database, so it always has an id.
     final folderId = state.selectedFolder.id;
     if (folderId == null) return;
-    // Selected tags always come from the database, so they all have an id.
     final tagIds = state.selectedTags.map((tag) => tag.id).nonNulls.toList();
     final link = state.savedUrl;
 
@@ -291,7 +276,6 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
           tagIds: tagIds,
         );
       } else {
-        // The store sets updatedAt and keeps createdAt and trash.
         await urlStore.updateUrl(
           url: link.copyWith(
             url: state.urlString.trim(),
@@ -312,7 +296,6 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
         ),
       );
     } on UrlNotFoundException catch (e, st) {
-      // The link was moved to the trash or deleted elsewhere.
       _onSaveFailed(emit, 'Link no longer exists', e, st);
     } on DuplicateUrlException catch (e, st) {
       _onSaveFailed(emit, 'Link already exists', e, st);
@@ -344,8 +327,7 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
     );
   }
 
-  /// Moves the edited link to the trash right away, without asking: it can be
-  /// restored from the trash page.
+  /// No confirmation: the link can be restored from the trash page.
   Future<void> _onMoveToTrashClicked(
     OnMoveToTrashClicked event,
     Emitter<LinkFormState> emit,

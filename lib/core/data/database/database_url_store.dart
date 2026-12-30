@@ -39,7 +39,6 @@ class DatabaseUrlStore implements UrlStore {
     return db.urlDao;
   }
 
-  // Insert Operations
   @override
   Future<int> insertFolder(Folder folder) async =>
       (await _dao).createFolder(folder);
@@ -47,7 +46,6 @@ class DatabaseUrlStore implements UrlStore {
   @override
   Future<int> insertTag(Tag tag) async => (await _dao).createTag(tag);
 
-  // Query Operations
   @override
   Future<Folder?> findFolderForUrlId(int id) async =>
       (await _dao).findFolderForUrlId(id);

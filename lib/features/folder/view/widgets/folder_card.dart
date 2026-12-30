@@ -3,7 +3,6 @@ import 'package:keep_links/features/folder/bloc/folder_state.dart';
 import 'package:keep_links/features/folder/view/widgets/folder_preview.dart';
 import 'package:keep_links/features/theme/keep_links_colors.dart';
 
-/// A folder in the grid: its name, link count and link preview.
 class FolderCard extends StatelessWidget {
   const FolderCard({super.key, required this.item, required this.onTap});
 
@@ -20,7 +19,6 @@ class FolderCard extends StatelessWidget {
     final textHeight =
         (textScaler.scale(_titleFontSize) + textScaler.scale(_countFontSize)) *
         _lineHeight;
-    // Paddings, borders and gaps around the texts and the preview.
     const spacing = 68.0;
     return spacing + textHeight + FolderPreview.totalHeight;
   }

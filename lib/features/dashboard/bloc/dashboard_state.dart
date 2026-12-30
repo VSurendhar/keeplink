@@ -11,17 +11,14 @@ sealed class DashboardState extends Equatable {
   List<Object?> get props => [];
 }
 
-/// The links and tags are being loaded.
 final class DashboardLoadingState extends DashboardState {
   const DashboardLoadingState();
 }
 
-/// The links and tags couldn't be loaded.
 final class DashboardErrorState extends DashboardState {
   const DashboardErrorState();
 }
 
-/// The links and tags are loaded and shown.
 final class DashboardSuccessState extends DashboardState {
   const DashboardSuccessState({
     this.selectedTagId,
@@ -31,19 +28,14 @@ final class DashboardSuccessState extends DashboardState {
     this.tags = const [],
   });
 
-  /// The selected tag chip, or `null` when "All Items" is selected.
   final int? selectedTagId;
 
-  /// The selected view. Every app start opens in the thumbnail view.
   final LinkViewMode viewMode;
 
-  /// How [urls] are ordered.
   final LinkSortOption sortOption;
 
-  /// The links to show.
   final List<Url> urls;
 
-  /// The tags shown as chips, after "All Items".
   final List<Tag> tags;
 
   @override

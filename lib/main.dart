@@ -33,7 +33,7 @@ Future<void> main() async {
   unawaited(createExportFolder());
 }
 
-/// A failure is only logged; export creates the folder again.
+/// Only logged; export creates the folder again.
 Future<void> createExportFolder() async {
   try {
     final downloadsStorage = GetIt.instance.get<DownloadsStorage>();
@@ -50,8 +50,7 @@ Future<void> createExportFolder() async {
 }
 
 Future<void> bootstrap() async {
-  // Errors show a toast only in debug builds, so users never see raw error
-  // text such as overflow messages.
+  // Error toasts are debug only, so users never see raw error text.
   FlutterError.onError = (details) {
     logError(
       details.exceptionAsString(),

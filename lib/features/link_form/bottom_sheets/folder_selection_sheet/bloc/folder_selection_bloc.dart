@@ -29,8 +29,6 @@ class FolderSelectionBloc
   late final TextEditingController createFolderController;
   late final FocusNode createFolderFocusNode;
 
-  /// Link count per folder id. Refreshed after a delete moves links, and
-  /// read whenever the folder stream emits.
   Map<int, int> _urlCountByFolderId = const {};
 
   @override
@@ -40,7 +38,6 @@ class FolderSelectionBloc
     return super.close();
   }
 
-  /// Whether [folder] is the default folder, which can't be deleted.
   bool isDefaultFolder(Folder folder) => AppDefaults.isDefaultFolder(folder);
 
   void _onToggleCreateMode(
@@ -93,11 +90,8 @@ class FolderSelectionBloc
     }
   }
 
-  /// Deletes the folder and moves its saved links into the default folder.
-  ///
-  /// If the deleted folder was the selected one, the sheet closes with the
-  /// default folder selected, so the Add Link page never keeps a deleted
-  /// folder.
+  /// If the deleted folder was selected, the sheet closes with the default one,
+  /// so the form never keeps a deleted folder.
   Future<void> _onDeleteFolderClicked(
     OnDeleteFolderClicked event,
     Emitter<FolderSelectionState> emit,
@@ -144,7 +138,6 @@ class FolderSelectionBloc
       return;
     }
 
-    // Moved links change the default folder's count.
     _urlCountByFolderId = await _loadUrlCounts();
     final remainingFolders = state.folders
         .map((item) => item.folder)
@@ -164,14 +157,8 @@ class FolderSelectionBloc
     emit(state.copyWith(clearAction: true));
   }
 
-  /// Returns the loaded folder that matches the current selection.
-  ///
-  /// The selection passed in can be a folder without an `id`, such as the
-  /// default `Folder(folderName: 'Defaults')` from `AppDefaults`. The sheet
-  /// highlights a folder only when both `id` and name match, so the selection
-  /// is swapped for the loaded database copy (matched by `id` or name). That
-  /// way it is highlighted, and the folder returned to the Add Link page has
-  /// its `id`. If no loaded folder matches, the selection is kept as it is.
+  /// The passed selection may have no `id` (e.g. from `AppDefaults`), so it is
+  /// swapped for the database copy to highlight it and return an `id`.
   Folder _matchSelectedFolder(List<FolderItem> items) {
     final currentSelection = state.selectedFolder;
     final match = items.where(
@@ -182,7 +169,6 @@ class FolderSelectionBloc
     return match.firstOrNull?.folder ?? currentSelection;
   }
 
-  /// Link counts per folder id, or an empty map (all counts 0) on failure.
   Future<Map<int, int>> _loadUrlCounts() async {
     try {
       return await urlStore.findUrlCountPerFolder();

@@ -3,8 +3,6 @@ import 'package:keep_links/common/models/link_view_mode.dart';
 import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
-/// Two icons to switch between the thumbnail and list views. The selected
-/// one is highlighted.
 class ViewModeToggle extends StatelessWidget {
   const ViewModeToggle({
     super.key,

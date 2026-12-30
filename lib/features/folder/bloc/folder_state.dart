@@ -11,17 +11,14 @@ sealed class FolderState extends Equatable {
   List<Object?> get props => [];
 }
 
-/// The folders are being loaded.
 final class FolderLoadingState extends FolderState {
   const FolderLoadingState();
 }
 
-/// The folders couldn't be loaded.
 final class FolderErrorState extends FolderState {
   const FolderErrorState();
 }
 
-/// The folders are loaded and shown.
 final class FolderSuccessState extends FolderState {
   const FolderSuccessState({
     this.folderItemsList = const [],
@@ -30,17 +27,12 @@ final class FolderSuccessState extends FolderState {
     this.totalAvailableUrl = 0,
   });
 
-  /// One item per folder, with its URL count and first URL.
   final List<FolderItem> folderItemsList;
 
-  /// Whether a folder is being created; drives the create button's loading
-  /// state.
   final bool isFolderCreating;
 
-  /// One-shot UI action for the view to perform, or `null` if there is none.
   final FolderAction? action;
 
-  /// Total Available Url in the Database.
   final int totalAvailableUrl;
 
   @override
@@ -72,7 +64,6 @@ final class FolderSuccessState extends FolderState {
   }
 }
 
-/// A folder shown in the list, with its URL count and first URL.
 class FolderItem extends Equatable {
   const FolderItem({
     required this.folder,
@@ -82,10 +73,8 @@ class FolderItem extends Equatable {
 
   final Folder folder;
 
-  /// Number of URLs in the folder.
   final int totalUrl;
 
-  /// Address of the folder's earliest saved URL, or `null` if it has none.
   final String? firstUrl;
 
   @override

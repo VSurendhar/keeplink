@@ -60,7 +60,6 @@ class AppSettingsView extends StatelessWidget {
           _showExportConfirmation(context);
         }
 
-        // Clear the action immediately so the same action can be re-triggered.
         context.read<AppSettingsBloc>().add(const ActionHandled());
       },
       builder: (context, state) {
@@ -103,7 +102,6 @@ class AppSettingsView extends StatelessWidget {
                     _buildBackupCard(context, state),
                     const SizedBox(height: 16),
                   ],
-                  // The Play Store is only on Android.
                   if (defaultTargetPlatform == TargetPlatform.android) ...[
                     _buildRateAppCard(context),
                     const SizedBox(height: 16),

@@ -2,8 +2,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'backup_tag.g.dart';
 
-/// A tag in `backup.json`. [id] is a counter made for the backup, not the
-/// database id.
+/// [id] is a counter made for the backup, not the database id.
 @JsonSerializable()
 class BackupTag {
   const BackupTag({required this.id, required this.name, required this.trash});

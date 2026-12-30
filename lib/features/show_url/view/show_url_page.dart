@@ -15,8 +15,6 @@ import 'package:keep_links/features/show_url/bloc/show_url_event.dart';
 import 'package:keep_links/features/show_url/bloc/show_url_state.dart';
 import 'package:keep_links/features/theme/keep_links_colors.dart';
 
-/// The links of one folder, filtered by one tag and a search, in a thumbnail
-/// grid or a list. Opened by tapping a folder.
 class ShowUrlPage extends StatelessWidget {
   const ShowUrlPage({
     super.key,
@@ -26,7 +24,6 @@ class ShowUrlPage extends StatelessWidget {
 
   final int folderId;
 
-  /// Shown as the title.
   final String folderName;
 
   @override
@@ -45,7 +42,6 @@ class ShowUrlPage extends StatelessWidget {
 class ShowUrlView extends StatelessWidget {
   const ShowUrlView({super.key, required this.folderName});
 
-  /// Shown as the title.
   final String folderName;
 
   static const double _spacing = 16;
@@ -159,7 +155,6 @@ class ShowUrlView extends StatelessWidget {
     );
   }
 
-  /// The search bar, then the tag chips with the view toggle.
   Widget _buildHeader(BuildContext context, ShowUrlSuccessState state) {
     final bloc = context.read<ShowUrlBloc>();
 
@@ -198,9 +193,6 @@ class ShowUrlView extends StatelessWidget {
     );
   }
 
-  /// The folder has no links, or none match the search. A tag chip only
-  /// exists while one of the folder's links has the tag, so a tag alone can't
-  /// empty the list.
   Widget _buildEmptyMessage(BuildContext context) {
     final searchText = context.read<ShowUrlBloc>().searchController.text;
     final hasSearch = searchText.trim().isNotEmpty;
@@ -225,8 +217,6 @@ class ShowUrlView extends StatelessWidget {
     );
   }
 
-  /// Opens the link to edit it or move it to the trash. The list updates by
-  /// itself through the links stream.
   void _openLinkForm(BuildContext context, Url url) {
     Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => LinkFormPage(url: url)));

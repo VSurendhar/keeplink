@@ -2,8 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/core/data/database/entity/tag.dart';
 import 'package:keep_links/features/theme/keep_links_colors.dart';
 
-/// "All Items", then one chip per tag, in a row that scrolls sideways. One
-/// chip is selected at a time.
 class TagFilterChips extends StatelessWidget {
   const TagFilterChips({
     super.key,
@@ -14,10 +12,8 @@ class TagFilterChips extends StatelessWidget {
 
   final List<Tag> tags;
 
-  /// The selected tag, or `null` when "All Items" is selected.
   final int? selectedTagId;
 
-  /// Called with the tapped tag's id, or `null` for "All Items".
   final ValueChanged<int?> onSelected;
 
   @override

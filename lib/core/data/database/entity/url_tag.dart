@@ -6,14 +6,12 @@ import 'package:keep_links/core/data/database/entity/url.dart';
   tableName: 'url_tag',
   primaryKeys: ['url_id', 'tag_id'],
   foreignKeys: [
-    // Deleting a URL removes its tag links.
     ForeignKey(
       childColumns: ['url_id'],
       parentColumns: ['id'],
       entity: Url,
       onDelete: ForeignKeyAction.cascade,
     ),
-    // Deleting a tag removes its URL links.
     ForeignKey(
       childColumns: ['tag_id'],
       parentColumns: ['id'],

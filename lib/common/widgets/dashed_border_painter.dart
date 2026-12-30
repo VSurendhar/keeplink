@@ -2,10 +2,6 @@ import 'dart:ui' show PathMetric;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Paints a dashed rounded-rectangle border inside the canvas bounds.
-///
-/// Use it as a `foregroundPainter` of a [CustomPaint] so the border is drawn
-/// on top of the child.
 class DashedBorderPainter extends CustomPainter {
   const DashedBorderPainter({
     required this.color,
@@ -19,10 +15,8 @@ class DashedBorderPainter extends CustomPainter {
   final double strokeWidth;
   final double radius;
 
-  /// Length of each dash along the border.
   final double dashLength;
 
-  /// Space between two dashes.
   final double gapLength;
 
   @override

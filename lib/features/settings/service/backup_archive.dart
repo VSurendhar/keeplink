@@ -9,8 +9,7 @@ import 'package:keep_links/features/settings/models/backup_data.dart';
 class BackupArchive {
   const BackupArchive({required this.data, required this.images});
 
-  /// Writes a backup file to [zipPath]. Images are streamed from [imagePaths],
-  /// their paths by file name, one at a time.
+  /// Images are streamed one at a time to limit memory use.
   static Future<void> write(
     String zipPath,
     BackupData data,
@@ -29,11 +28,6 @@ class BackupArchive {
     }
   }
 
-  /// Reads and checks a whole backup file.
-  ///
-  /// Throws [CorruptedBackupException] if [bytes] aren't a valid ZIP, a file in
-  /// it can't be extracted, `backup.json` is missing or doesn't match the model,
-  /// or a link refers to something that isn't in the backup.
   factory BackupArchive.decode(Uint8List bytes) {
     try {
       final files = <String, Uint8List>{};
@@ -84,7 +78,6 @@ class BackupArchive {
 
   final BackupData data;
 
-  /// Image content by file name.
   final Map<String, Uint8List> images;
 
   static bool _isPlainFileName(String name) =>

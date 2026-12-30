@@ -1,4 +1,3 @@
-/// How a links screen orders its links.
 enum LinkSortOption {
   lastUpdatedNewest('Last Updated (Newest)'),
   lastUpdatedOldest('Last Updated (Oldest)'),

@@ -12,7 +12,6 @@ import 'package:keep_links/features/show_url/view/show_url_page.dart';
 import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:keep_links/features/trash/view/trash_page.dart';
 
-/// Lists the folders, with each folder's URL count and first URL.
 class FolderPage extends StatelessWidget {
   const FolderPage({super.key});
 
@@ -31,8 +30,6 @@ class FolderPage extends StatelessWidget {
 class FolderView extends StatelessWidget {
   const FolderView({super.key});
 
-  /// Size of the floating button. The list leaves room for it, so its last
-  /// item can be scrolled clear of the button.
   static const double _fabSize = 56;
 
   @override
@@ -68,7 +65,6 @@ class FolderView extends StatelessWidget {
     );
   }
 
-  /// Actions only exist on [FolderSuccessState].
   static FolderAction? _actionOf(FolderState state) =>
       state is FolderSuccessState ? state.action : null;
 
@@ -132,7 +128,7 @@ class FolderView extends StatelessWidget {
         dimension: _fabSize,
         child: FloatingActionButton(
           // No hero: the home tabs share one route (IndexedStack), so their
-          // FABs would share the default hero tag and crash on navigation.
+          // FABs would share the default hero tag and crash.
           heroTag: null,
           backgroundColor: context.colors.accent,
           foregroundColor: context.colors.onAccent,
@@ -228,8 +224,7 @@ class FolderView extends StatelessWidget {
     );
   }
 
-  /// A [Wrap], so the totals move below the title when they don't fit next
-  /// to it.
+  /// A [Wrap], so the totals move below the title when they don't fit.
   Widget _buildHeader(
     BuildContext context, {
     required int totalFolders,

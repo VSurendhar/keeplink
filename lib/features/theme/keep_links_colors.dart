@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/core/data/hive/models/app_settings.dart';
 
-/// Every colour used by the app, one instance per [AppSkin]. Read the
-/// selected skin's colours with `context.colors`.
 class KeepLinksColors extends ThemeExtension<KeepLinksColors> {
   const KeepLinksColors({
     required this.primary,
@@ -107,9 +105,9 @@ class KeepLinksColors extends ThemeExtension<KeepLinksColors> {
     overlay: Color(0xFF000000),
   );
 
-  /// A skin seeded by [primary] and [accent]. Every other tinted colour keeps
-  /// its lightness and takes the hue of [primary]. Status colours, white and
-  /// black stay as they are.
+  /// Derived colours keep their lightness and take the hue of [primary], so
+  /// every skin has the same contrast. Status colours, white and black don't
+  /// change.
   KeepLinksColors _recoloured({required Color primary, required Color accent}) {
     final from = HSLColor.fromColor(this.primary);
     final to = HSLColor.fromColor(primary);
@@ -164,21 +162,17 @@ class KeepLinksColors extends ThemeExtension<KeepLinksColors> {
     );
   }
 
-  // Brand.
   final Color primary;
   final Color primaryDark;
   final Color secondary;
 
-  // Surfaces.
   final Color background;
   final Color surface;
 
-  // Actions: buttons, links and highlighted icons.
   final Color accent;
   final Color accentStrong;
   final Color onAccent;
 
-  // Text and icons.
   final Color textPrimary;
   final Color textSecondary;
   final Color textStrong;
@@ -188,25 +182,21 @@ class KeepLinksColors extends ThemeExtension<KeepLinksColors> {
   final Color textDisabled;
   final Color iconFaint;
 
-  // Borders and dividers.
   final Color border;
   final Color cardBorder;
   final Color divider;
   final Color chipBorder;
   final Color dashedBorder;
 
-  // Fills.
   final Color placeholderFill;
   final Color selectedFill;
   final Color selectedIconFill;
 
-  // Folder artwork.
   final Color folderBackLayer;
   final Color folderMiddleLayer;
   final Color folderLayerBorder;
   final Color folderFrontBorder;
 
-  // Status.
   final Color error;
   final Color themeError;
   final Color danger;
@@ -214,7 +204,6 @@ class KeepLinksColors extends ThemeExtension<KeepLinksColors> {
   final Color dangerFill;
   final Color success;
 
-  // Drawn with transparency.
   final Color shadow;
   final Color overlay;
 
@@ -344,7 +333,6 @@ class KeepLinksColors extends ThemeExtension<KeepLinksColors> {
 }
 
 extension KeepLinksColorsContext on BuildContext {
-  /// The colours of the selected skin.
   KeepLinksColors get colors =>
       Theme.of(this).extension<KeepLinksColors>() ?? KeepLinksColors.peach;
 }

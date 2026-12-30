@@ -15,7 +15,6 @@ class Tag {
   @ColumnInfo(name: "tag_name")
   final String tagName;
 
-  /// Whether the user deleted this tag while a trashed URL still uses it.
   @ColumnInfo(name: 'trash')
   final bool trash;
 

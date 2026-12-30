@@ -26,18 +26,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * Serves `DownloadsStorage` (the export folder and the ZIP picker) and
- * `LauncherSkinService` (the app icon and splash screen) in Dart.
- */
 class MainActivity : FlutterFragmentActivity() {
-    /** One at a time, so two calls never write to the export folder together. */
     private val fileDispatcher = Dispatchers.IO.limitedParallelism(1)
 
-    /** Set while the storage permission dialog is open. */
     private var permissionAnswer: CompletableDeferred<Boolean>? = null
 
-    /** Set while a ZIP file is being picked. */
     private var pickedZip: CompletableDeferred<Uri?>? = null
 
     private val permissionLauncher =
@@ -57,13 +50,8 @@ class MainActivity : FlutterFragmentActivity() {
             .setMethodCallHandler(::onSkinCall)
     }
 
-    /** The skin whose app icon is still to be shown. */
     private var pendingIconSkin: String? = null
 
-    /**
-     * Sets the color of the system splash screen for later launches, and of the
-     * app icon once the app leaves the screen.
-     */
     private fun onSkinCall(call: MethodCall, result: MethodChannel.Result) {
         if (call.method != "setSkin") {
             result.notImplemented()
@@ -74,7 +62,6 @@ class MainActivity : FlutterFragmentActivity() {
             result.error("bad_arguments", "skin is required", null)
             return
         }
-        // Only Android 12 and newer let an app change the splash screen.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             splashScreen.setSplashScreenTheme(launchThemeFor(skin))
         }
@@ -82,8 +69,6 @@ class MainActivity : FlutterFragmentActivity() {
         result.success(null)
     }
 
-    // Changing the launcher entry while the app is on screen can close it on
-    // some devices, so it waits until here.
     override fun onStop() {
         super.onStop()
         val skin = pendingIconSkin ?: return
@@ -91,12 +76,9 @@ class MainActivity : FlutterFragmentActivity() {
         showLauncherIcon(skin)
     }
 
-    /** Enables the launcher alias of [skin] and disables the others. */
     private fun showLauncherIcon(skin: String) {
-        // The icons of the other skins are adaptive, which needs Android 8.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val chosen = if (skin in LAUNCHER_ALIASES) skin else "peach"
-        // Enable first, so there is never a moment without a launcher entry.
         setAliasEnabled(chosen, true)
         LAUNCHER_ALIASES.keys.filter { it != chosen }.forEach { setAliasEnabled(it, false) }
     }
@@ -113,7 +95,6 @@ class MainActivity : FlutterFragmentActivity() {
         packageManager.setComponentEnabledSetting(component, state, PackageManager.DONT_KILL_APP)
     }
 
-    /** The launch theme of an `AppSkin` name. */
     private fun launchThemeFor(skin: String) = when (skin) {
         "sage" -> R.style.LaunchTheme_Sage
         "lavender" -> R.style.LaunchTheme_Lavender
@@ -141,7 +122,6 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
-    /** Sends the value of [work], or its failure, to Dart. */
     private fun reply(result: MethodChannel.Result, work: suspend () -> Any?) {
         lifecycleScope.launch {
             try {
@@ -157,7 +137,6 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
-    // Android 10 and newer write to Downloads through MediaStore, without a permission.
     private fun hasStoragePermission() =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ||
             checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
@@ -165,7 +144,6 @@ class MainActivity : FlutterFragmentActivity() {
 
     private suspend fun ensureStoragePermission() {
         if (hasStoragePermission()) return
-        // One dialog answers every waiting call.
         val answer = permissionAnswer ?: CompletableDeferred<Boolean>().also {
             permissionAnswer = it
             permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
@@ -173,7 +151,6 @@ class MainActivity : FlutterFragmentActivity() {
         if (!answer.await()) throw PermissionDeniedException()
     }
 
-    /** Never asks for the permission: this runs when the app opens. */
     private suspend fun createExportFolder() {
         if (!hasStoragePermission()) return
         withContext(fileDispatcher) { ensureNoMediaFile() }
@@ -182,7 +159,6 @@ class MainActivity : FlutterFragmentActivity() {
     private suspend fun saveExport(fileName: String, source: File) {
         ensureStoragePermission()
         withContext(fileDispatcher) {
-            // May be missing: skipped or failed at app start, or deleted since.
             ensureNoMediaFile()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 saveWithMediaStore(fileName, source)
@@ -198,7 +174,6 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
-    /** The path of a copy of the picked ZIP, or `null` if the user cancelled. */
     private suspend fun pickZip(): String? {
         check(pickedZip == null) { "The file picker is already open" }
         val picked = CompletableDeferred<Uri?>()
@@ -212,7 +187,6 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
-    /** The export folder on Android 9 and older, created if missing. */
     @Suppress("DEPRECATION")
     private fun legacyExportFolder(): File {
         val downloads =
@@ -224,7 +198,6 @@ class MainActivity : FlutterFragmentActivity() {
         return folder
     }
 
-    /** Adds `.nomedia`, which also creates the export folder. */
     private fun ensureNoMediaFile() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             addNoMediaFile()
@@ -244,8 +217,6 @@ class MainActivity : FlutterFragmentActivity() {
     private fun addNoMediaFile() {
         if (hasNoMediaFile()) return
         val uri = insertDownload(NO_MEDIA, "application/octet-stream", pending = false)
-        // A file from an earlier install may be hidden from the query above.
-        // MediaStore then renames the new one, which is removed again.
         val name = contentResolver
             .query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)
             ?.use { if (it.moveToFirst()) it.getString(0) else null }
@@ -253,7 +224,6 @@ class MainActivity : FlutterFragmentActivity() {
             contentResolver.delete(uri, null, null)
             return
         }
-        // Writing creates the file itself.
         openForWriting(uri).close()
     }
 
@@ -307,7 +277,6 @@ class MainActivity : FlutterFragmentActivity() {
 
     private class PermissionDeniedException : Exception("Storage permission was refused")
 
-    /** The system file picker, starting at Downloads. */
     private class OpenFromDownloads : ActivityResultContracts.OpenDocument() {
         override fun createIntent(context: Context, input: Array<String>): Intent =
             super.createIntent(context, input).apply {

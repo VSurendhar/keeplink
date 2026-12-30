@@ -4,7 +4,6 @@ import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Export and import, grouped with the progress of whichever one is running.
 class BackupCard extends StatelessWidget {
   const BackupCard({
     super.key,
@@ -17,13 +16,11 @@ class BackupCard extends StatelessWidget {
 
   final AppSettingsBackupStatus backupStatus;
 
-  /// Disables both buttons.
   final bool isBusy;
 
   final VoidCallback onExport;
   final VoidCallback onImport;
 
-  /// Opens the explanation of export and import. Works even while busy.
   final VoidCallback onInfo;
 
   @override
@@ -44,7 +41,6 @@ class BackupCard extends StatelessWidget {
             _buildHeader(context),
             const SizedBox(height: 16),
             _buildButtons(context),
-            // The card grows to make room for the progress bar.
             AnimatedSize(
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeOut,

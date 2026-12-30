@@ -11,17 +11,14 @@ sealed class ShowUrlState extends Equatable {
   List<Object?> get props => [];
 }
 
-/// The folder's links and tags are being loaded.
 final class ShowUrlLoadingState extends ShowUrlState {
   const ShowUrlLoadingState();
 }
 
-/// The folder's links and tags couldn't be loaded.
 final class ShowUrlErrorState extends ShowUrlState {
   const ShowUrlErrorState();
 }
 
-/// The folder's links and tags are loaded and shown.
 final class ShowUrlSuccessState extends ShowUrlState {
   const ShowUrlSuccessState({
     this.selectedTagId,
@@ -31,20 +28,14 @@ final class ShowUrlSuccessState extends ShowUrlState {
     this.tags = const [],
   });
 
-  /// The selected tag chip, or `null` when "All Items" is selected.
   final int? selectedTagId;
 
-  /// The selected view. The screen always opens in the thumbnail view.
   final LinkViewMode viewMode;
 
-  /// How [urls] are ordered.
   final LinkSortOption sortOption;
 
-  /// The folder's links to show, after the tag and search filters.
   final List<Url> urls;
 
-  /// The tags shown as chips, after "All Items": only the ones that at least
-  /// one of the folder's links has.
   final List<Tag> tags;
 
   @override

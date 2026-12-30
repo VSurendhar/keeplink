@@ -22,7 +22,6 @@ import 'package:keep_links/features/home/constants/constants.dart';
 import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:keep_links/utils/utils.dart';
 
-/// Adds a new link, or edits the saved [url] when it is given.
 class LinkFormPage extends StatelessWidget {
   const LinkFormPage({super.key, this.url, this.initialUrlString});
 
@@ -97,8 +96,6 @@ class LinkFormView extends StatelessWidget {
     );
   }
 
-  /// The trash icon and Save are shown only with the form, so nothing can be
-  /// saved or trashed while loading or after an error.
   PreferredSizeWidget _buildAppBar(BuildContext context, LinkFormState state) {
     return AppBar(
       backgroundColor: context.colors.background,
@@ -219,7 +216,6 @@ class LinkFormView extends StatelessWidget {
     );
   }
 
-  /// Set [isRequired] to append a red asterisk marking a mandatory field.
   Widget _buildSectionHeader(
     BuildContext context,
     String title, {
@@ -382,7 +378,6 @@ class LinkFormView extends StatelessWidget {
     );
   }
 
-  /// The full path is built here, at display time, from the stored file name.
   Widget _buildPreviewImageBox(
     BuildContext context, {
     required String? previewImageName,

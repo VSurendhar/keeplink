@@ -8,7 +8,6 @@ import 'package:keep_links/features/folder/bloc/folder_event.dart';
 import 'package:keep_links/features/folder/bloc/folder_state.dart';
 import 'package:keep_links/features/logger/logger.dart';
 
-/// The folders and URLs read from the same store.
 typedef FoldersAndUrls = ({List<Folder> folders, List<Url> urls});
 
 class FolderBloc extends Bloc<FolderEvent, FolderState> {
@@ -26,10 +25,8 @@ class FolderBloc extends Bloc<FolderEvent, FolderState> {
 
   final UrlStore Function() _urlStoreProvider;
 
-  /// Emits when the store is replaced (mock/real switch in Developer Options).
   final Stream<void> _storeChanges;
 
-  /// Emits when the user asks to load the folders again.
   final StreamController<void> _refreshController =
       StreamController<void>.broadcast();
 
@@ -39,11 +36,8 @@ class FolderBloc extends Bloc<FolderEvent, FolderState> {
     await _refreshController.close();
   }
 
-  /// Loads the folders and keeps them up to date with the folder and URL
-  /// streams, until the BLoC closes.
-  ///
-  /// `emit.forEach` has no `onError`, so a stream error stops listening and is
-  /// handled in the `catch`. Retrying starts listening again.
+  /// `emit.forEach` has no `onError`, so a stream error stops listening and
+  /// lands in the `catch`; retrying listens again.
   Future<void> _onInit(OnInitEvent event, Emitter<FolderState> emit) async {
     emit(const FolderLoadingState());
     try {
@@ -57,10 +51,6 @@ class FolderBloc extends Bloc<FolderEvent, FolderState> {
     }
   }
 
-  /// Reads the folders and URLs again from the current store.
-  ///
-  /// After an error nothing is listening anymore (see [_onInit]), so it starts
-  /// listening again instead.
   void _onRefreshClicked(OnRefreshClicked event, Emitter<FolderState> emit) {
     final hasFailed = state is FolderErrorState;
     emit(const FolderLoadingState());
@@ -71,9 +61,8 @@ class FolderBloc extends Bloc<FolderEvent, FolderState> {
     }
   }
 
-  /// Emits the current store's folders and URLs. Listens to the store again on
-  /// refresh, and to the new one whenever it is replaced (this BLoC outlives
-  /// the switch, IndexedStack).
+  /// Re-subscribes when the store is replaced, because this BLoC outlives the
+  /// switch (IndexedStack).
   Stream<FoldersAndUrls> _watchFoldersAndUrls() {
     return Stream.multi((controller) {
       StreamSubscription<FoldersAndUrls>? dataSubscription;
@@ -107,8 +96,6 @@ class FolderBloc extends Bloc<FolderEvent, FolderState> {
     });
   }
 
-  /// Emits the latest folders and URLs together whenever either stream emits,
-  /// once both have emitted.
   Stream<FoldersAndUrls> _combineLatest(
     Stream<List<Folder>> folderStream,
     Stream<List<Url>> urlStream,
@@ -139,8 +126,6 @@ class FolderBloc extends Bloc<FolderEvent, FolderState> {
     });
   }
 
-  /// The success state for [folders] and [urls], keeping the other fields of
-  /// the current one.
   FolderSuccessState _buildSuccessState(List<Folder> folders, List<Url> urls) {
     final current = state;
     final success = current is FolderSuccessState
@@ -162,8 +147,6 @@ class FolderBloc extends Bloc<FolderEvent, FolderState> {
     }
   }
 
-  /// Clears the action the view has just performed. Actions only exist on
-  /// [FolderSuccessState].
   void _onActionHandled(OnActionHandled event, Emitter<FolderState> emit) {
     final current = state;
     if (current is FolderSuccessState) {
@@ -171,8 +154,6 @@ class FolderBloc extends Bloc<FolderEvent, FolderState> {
     }
   }
 
-  /// Builds one [FolderItem] per folder, with its URL count and first URL
-  /// taken from [urls].
   List<FolderItem> _buildFolderItems(List<Folder> folders, List<Url> urls) {
     final urlCountByFolderId = UrlStore.countById(
       urls.map((url) => url.folderId),
@@ -189,8 +170,6 @@ class FolderBloc extends Bloc<FolderEvent, FolderState> {
     }).toList();
   }
 
-  /// The earliest saved URL (lowest `createdAt`) in each folder, keyed by
-  /// folder id. Folders with no URLs are not in the map.
   Map<int, Url> _findFirstUrlPerFolder(List<Url> urls) {
     final firstUrlByFolderId = <int, Url>{};
     for (final url in urls) {

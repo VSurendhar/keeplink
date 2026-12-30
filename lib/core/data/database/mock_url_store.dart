@@ -65,8 +65,6 @@ class MockUrlStore implements UrlStore {
     _urls.where((url) => url.trash).toList()..sort(_byMostRecentlyChanged),
   );
 
-  /// Newest `updatedAt` first, then the highest id, like the database
-  /// queries' `ORDER BY updated_at DESC, id DESC`.
   static int _byMostRecentlyChanged(Url a, Url b) {
     final byUpdatedAt = b.updatedAt.compareTo(a.updatedAt);
     if (byUpdatedAt != 0) return byUpdatedAt;
@@ -83,7 +81,6 @@ class MockUrlStore implements UrlStore {
   void _notifyUrlTags() =>
       _urlTagStreamController.add(List.unmodifiable(_urlTags));
 
-  // Insert Operations
   @override
   Future<int> insertFolder(Folder folder) async {
     final trashedIndex = _folders.indexWhere(
@@ -96,8 +93,7 @@ class MockUrlStore implements UrlStore {
       return trashedId;
     }
 
-    // Mirrors the database's unique constraint on `folder_name` and primary
-    // key on `id`.
+    // Mirrors the database's unique constraints.
     if (await findFolderByName(folder.folderName) != null) {
       throw StateError('Folder "${folder.folderName}" already exists');
     }
@@ -126,8 +122,7 @@ class MockUrlStore implements UrlStore {
       return trashedId;
     }
 
-    // Mirrors the database's unique constraint on `tag_name` and primary key
-    // on `id`.
+    // Mirrors the database's unique constraints.
     if (await findTagByName(tag.tagName) != null) {
       throw StateError('Tag "${tag.tagName}" already exists');
     }
@@ -136,7 +131,6 @@ class MockUrlStore implements UrlStore {
       throw StateError('Tag id $existingId already exists');
     }
     final int id = existingId ?? _tagIdSeq;
-    // Like SQLite's autoincrement, the next generated id is above any used id.
     if (id >= _tagIdSeq) _tagIdSeq = id + 1;
     final newTag = tag.copyWith(id: id);
     _tags.add(newTag);
@@ -144,7 +138,6 @@ class MockUrlStore implements UrlStore {
     return id;
   }
 
-  // Query Operations
   @override
   Future<Folder?> findFolderForUrlId(int id) async {
     Url? matchedUrl;
@@ -311,7 +304,6 @@ class MockUrlStore implements UrlStore {
     // Validate everything before inserting, so nothing is saved on failure.
     await _checkIfUrlExists(url);
     await _checkIfFolderExists(url.folderId, allowTrashed: url.trash);
-    // A Set links a tag listed twice only once.
     final uniqueTagIds = tagIds.toSet();
     await _checkIfTagsExist(uniqueTagIds, allowTrashed: url.trash);
 
@@ -321,7 +313,7 @@ class MockUrlStore implements UrlStore {
       _urlTags.add(UrlTag(urlId: urlId, tagId: tagId));
     }
     _notifyUrlTags();
-    // After the tags are linked, so listeners see the URL with its tags.
+    // Notify after the tags are linked, so listeners see the URL with its tags.
     _notifyUrls();
     return urlId;
   }
@@ -339,7 +331,6 @@ class MockUrlStore implements UrlStore {
     }
     await _checkIfSavedUrlExists(url);
     await _checkIfFolderExists(url.folderId);
-    // A Set links a tag listed twice only once.
     final newTagIds = tagIds.toSet();
     await _checkIfTagsExist(newTagIds);
 
@@ -359,7 +350,7 @@ class MockUrlStore implements UrlStore {
       _urlTags.add(UrlTag(urlId: urlId, tagId: tagId));
     }
     _notifyUrlTags();
-    // After the tags are linked, so listeners see the URL with its tags.
+    // Notify after the tags are linked, so listeners see the URL with its tags.
     _notifyUrls();
   }
 
@@ -427,8 +418,6 @@ class MockUrlStore implements UrlStore {
     _deleteUrlsById({urlId});
   }
 
-  /// Deletes the URLs in [urlIds] and their tag links, then the trashed folders
-  /// and tags that no URL uses.
   void _deleteUrlsById(Set<int?> urlIds) {
     _urlTags.removeWhere((urlTag) => urlIds.contains(urlTag.urlId));
     _urls.removeWhere((url) => urlIds.contains(url.id));
@@ -469,7 +458,6 @@ class MockUrlStore implements UrlStore {
         _urls[i] = url.copyWith(folderId: targetFolderId, updatedAt: updatedAt);
       }
     }
-    // Trashed URLs stay in the folder, so it's kept for restoring them.
     if (_urls.any((url) => url.folderId == sourceFolderId)) {
       _folders[_folders.indexOf(folder)] = folder.copyWith(trash: true);
     } else {
@@ -497,7 +485,6 @@ class MockUrlStore implements UrlStore {
       (urlTag) =>
           urlTag.tagId == tagId && !trashedUrlIds.contains(urlTag.urlId),
     );
-    // Trashed URLs keep their tag links, so the tag is kept for restoring them.
     if (_urlTags.any((urlTag) => urlTag.tagId == tagId)) {
       _tags[_tags.indexOf(tag)] = tag.copyWith(trash: true);
     } else {
@@ -507,12 +494,6 @@ class MockUrlStore implements UrlStore {
     _notifyTags();
   }
 
-  /// Throws [DuplicateUrlException] if any URL has the same id or a saved URL
-  /// has the same address, or [DuplicateTitleException] if a saved URL has the
-  /// same title.
-  ///
-  /// A trashed [url] may share its address and title with any other URL, so
-  /// only its id is checked.
   Future<void> _checkIfUrlExists(Url url) async {
     final id = url.id;
     final idTaken = id != null && await findUrlById(id) != null;
@@ -524,12 +505,6 @@ class MockUrlStore implements UrlStore {
     await _checkIfSavedUrlExists(url);
   }
 
-  /// Throws [DuplicateUrlException] if another saved URL has the same address
-  /// as [url], or [DuplicateTitleException] if another saved URL has the same
-  /// title.
-  ///
-  /// A saved URL with [url]'s own id isn't a duplicate, so an edited URL can
-  /// keep its address and title.
   Future<void> _checkIfSavedUrlExists(Url url) async {
     final sameAddress = await findUrlByUrlString(url.url);
     if (sameAddress != null && sameAddress.id != url.id) {
@@ -541,8 +516,6 @@ class MockUrlStore implements UrlStore {
     }
   }
 
-  /// Throws [FolderNotFoundException] if no folder has [folderId], or if it is
-  /// trashed and not [allowTrashed].
   Future<void> _checkIfFolderExists(
     int folderId, {
     bool allowTrashed = false,
@@ -553,8 +526,6 @@ class MockUrlStore implements UrlStore {
     }
   }
 
-  /// Throws [TagNotFoundException] for the first id in [tagIds] with no tag, or
-  /// whose tag is trashed and not [allowTrashed].
   Future<void> _checkIfTagsExist(
     Iterable<int> tagIds, {
     bool allowTrashed = false,
@@ -608,7 +579,6 @@ class MockUrlStore implements UrlStore {
         .map((urlTag) => urlTag.tagId)
         .toSet();
 
-    // Id in the snapshot to id in this store.
     final folderIds = <int?, int>{};
     for (final folder in snapshot.folders) {
       final isNeeded = savedFolderIds.contains(folder.id);

@@ -2,8 +2,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'backup_folder.g.dart';
 
-/// A folder in `backup.json`. [id] is a counter made for the backup, not the
-/// database id.
+/// [id] is a counter made for the backup, not the database id.
 @JsonSerializable()
 class BackupFolder {
   const BackupFolder({

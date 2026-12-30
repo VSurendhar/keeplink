@@ -14,9 +14,6 @@ import 'package:keep_links/features/settings/service/backup_archive.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-/// Saves all data as a backup ZIP in the Downloads export folder.
-///
-/// Errors are not caught here: callers in the business layer handle them.
 @lazySingleton
 class BackupExportService {
   BackupExportService(this._previewImageStorage, this._downloadsStorage);
@@ -45,7 +42,7 @@ class BackupExportService {
     Map<String, String> imagePaths,
   ) => Isolate.run(() => BackupArchive.write(zipPath, data, imagePaths));
 
-  /// Failures are only logged, so the export's own result isn't replaced.
+  /// Only logged, so the export's own result isn't replaced.
   Future<void> _deleteTemporary(File file) async {
     try {
       if (await file.exists()) await file.delete();
@@ -54,11 +51,9 @@ class BackupExportService {
     }
   }
 
-  /// The backup's data, and the path of each image it uses by file name.
   Future<(BackupData, Map<String, String>)> _collect(
     DatabaseSnapshot snapshot,
   ) async {
-    // Counter ids for the backup, by database id.
     final folderIds = <int?, int>{};
     final folders = <BackupFolder>[];
     for (final folder in snapshot.folders) {
@@ -120,7 +115,6 @@ class BackupExportService {
     return (BackupData(folders: folders, tags: tags, links: links), imagePaths);
   }
 
-  /// E.g. `keep_links_backup_20261222_153000.zip`.
   String _fileName(DateTime time) {
     String two(int value) => value.toString().padLeft(2, '0');
     return 'keep_links_backup_${time.year}${two(time.month)}${two(time.day)}_'

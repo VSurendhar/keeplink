@@ -10,13 +10,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 import 'package:keep_links/features/theme/keep_links_colors.dart';
 
-/// Picks, crops and stores links' preview images.
-///
-/// Images are kept in `<app documents>/keep_links/`, which the OS doesn't
-/// clear, and are identified by file name only; build the full path with
-/// [filePathFor].
-///
-/// Errors are not caught here: callers in the business layer handle them.
+/// Images live in app documents, which the OS doesn't clear, and are identified
+/// by file name only. Errors aren't caught here; the business layer handles
+/// them.
 @lazySingleton
 class PreviewImageStorage {
   static const folderName = 'keep_links';
@@ -28,11 +24,6 @@ class PreviewImageStorage {
   Future<Directory>? _directoryFuture;
   String? _directoryPath;
 
-  /// Lets the user pick an image from [source] and crop it to
-  /// [kPreviewImageAspectRatio] (locked). The cropper is painted with [colors].
-  ///
-  /// Returns the cropped file, still in a temporary location, or `null` if
-  /// the user cancelled the picker or the cropper. Store it with [store].
   Future<CroppedFile?> pickAndCrop(
     ImageSource source,
     KeepLinksColors colors,
@@ -65,8 +56,6 @@ class PreviewImageStorage {
     );
   }
 
-  /// Copies [croppedFile] into the preview image folder under a new random
-  /// name and returns that file name (e.g. `3f2b…e91a.jpg`).
   Future<String> store(CroppedFile croppedFile) async {
     final directory = await _directory();
     final fileName = '${_uuid.v4()}${p.extension(croppedFile.path)}';
@@ -74,11 +63,8 @@ class PreviewImageStorage {
     return fileName;
   }
 
-  /// Stores [bytes] as [fileName] and returns the name used.
-  ///
-  /// An existing image is never overwritten: if the name is taken, the current
-  /// time in milliseconds is used with the same extension, or the next free
-  /// millisecond.
+  /// Never overwrites an existing image: a taken name is replaced by a
+  /// timestamp.
   Future<String> storeAs(String fileName, Uint8List bytes) async {
     final directory = await _directory();
     var name = fileName;
@@ -97,14 +83,12 @@ class PreviewImageStorage {
     return name;
   }
 
-  /// Full path of the stored image [fileName], or `null` if it doesn't exist.
   Future<String?> existingPath(String fileName) async {
     final directory = await _directory();
     final file = File(p.join(directory.path, fileName));
     return await file.exists() ? file.path : null;
   }
 
-  /// Deletes the stored image [fileName]. Does nothing if it doesn't exist.
   Future<void> delete(String fileName) async {
     final directory = await _directory();
     final file = File(p.join(directory.path, fileName));
@@ -113,7 +97,6 @@ class PreviewImageStorage {
     }
   }
 
-  /// File names of all stored images, in no particular order.
   Future<List<String>> listFileNames() async {
     final directory = await _directory();
     return directory
@@ -123,18 +106,12 @@ class PreviewImageStorage {
         .toList();
   }
 
-  /// Full path of the stored image [fileName], for display.
-  ///
-  /// Returns `null` until the folder has been resolved, which [store] and
-  /// [resolveDirectory] do, so a name returned by [store] always has a path.
   String? filePathFor(String fileName) {
     final directoryPath = _directoryPath;
     if (directoryPath == null) return null;
     return p.join(directoryPath, fileName);
   }
 
-  /// Resolves the preview image folder, so [filePathFor] can build paths of
-  /// images stored earlier, e.g. before showing saved links.
   Future<void> resolveDirectory() => _directory();
 
   Future<Directory> _directory() => _directoryFuture ??= _createDirectory();

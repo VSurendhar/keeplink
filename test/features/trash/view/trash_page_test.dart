@@ -119,23 +119,19 @@ void main() {
       );
       await tester.pump();
 
-      // Menu button is visible.
       expect(find.byIcon(Icons.more_vert_rounded), findsOneWidget);
 
-      // Open menu and verify both options.
       await tester.tap(find.byIcon(Icons.more_vert_rounded));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Restore All'), findsOneWidget);
       expect(find.text('Delete All'), findsOneWidget);
 
-      // Tap Delete All -> opens confirmation dialog.
       await tester.tap(find.text('Delete All'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Delete All Links'), findsOneWidget);
 
-      // Cancel closes dialog without deleting.
       await tester.tap(find.text('Cancel'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
@@ -144,7 +140,6 @@ void main() {
         hasLength(2),
       );
 
-      // Open menu and tap Restore All.
       await tester.tap(find.byIcon(Icons.more_vert_rounded));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
@@ -221,7 +216,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    // Confirm Delete All in dialog.
     await tester.tap(find.widgetWithText(ElevatedButton, 'Delete All'));
     await tester.runAsync(
       () => bloc.stream.firstWhere(

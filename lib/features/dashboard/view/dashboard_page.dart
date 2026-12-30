@@ -17,8 +17,6 @@ import 'package:keep_links/features/home/constants/constants.dart';
 import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:keep_links/features/trash/view/trash_page.dart';
 
-/// The Home tab: every saved link, filtered by one tag and a search, in a
-/// thumbnail grid or a list.
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
 
@@ -38,8 +36,6 @@ class DashboardPage extends StatelessWidget {
 class DashboardView extends StatelessWidget {
   const DashboardView({super.key});
 
-  /// Size of the floating button. The list leaves room for it, so its last
-  /// card can be scrolled clear of the button.
   static const double _fabSize = 56;
 
   static const double _spacing = 16;
@@ -102,9 +98,6 @@ class DashboardView extends StatelessWidget {
     );
   }
 
-  /// Opens the link form to add a link. A saved link shows up by itself
-  /// through the links stream, which also selects "All Items" and clears the
-  /// search.
   Widget _buildFab(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: paddingForBottomNavBar),
@@ -112,7 +105,7 @@ class DashboardView extends StatelessWidget {
         dimension: _fabSize,
         child: FloatingActionButton(
           // No hero: the home tabs share one route (IndexedStack), so their
-          // FABs would share the default hero tag and crash on navigation.
+          // FABs would share the default hero tag and crash.
           heroTag: null,
           tooltip: 'Add link',
           backgroundColor: context.colors.accent,
@@ -185,7 +178,6 @@ class DashboardView extends StatelessWidget {
     );
   }
 
-  /// "Your Links", the search bar, and the tag chips with the view toggle.
   Widget _buildHeader(BuildContext context, DashboardSuccessState state) {
     final bloc = context.read<DashboardBloc>();
 
@@ -224,9 +216,6 @@ class DashboardView extends StatelessWidget {
     );
   }
 
-  /// No saved links at all, or none matching the search. A tag chip only
-  /// exists while a saved link has the tag, so a tag alone can't empty the
-  /// list: an empty list with no search means nothing is saved yet.
   Widget _buildEmptyMessage(BuildContext context) {
     final searchText = context.read<DashboardBloc>().searchController.text;
     final hasSearch = searchText.trim().isNotEmpty;

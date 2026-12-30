@@ -1,4 +1,3 @@
-/// Tags created by "Initialize Database Setup" in Developer Options.
 const List<String> seedTagNames = [
   'flutter',
   'dart',
@@ -7,11 +6,8 @@ const List<String> seedTagNames = [
   'tutorial',
 ];
 
-/// Links created by "Initialize Database Setup" in Developer Options, keyed by
-/// the name of their folder: 10 folders with 50 links in total.
-///
-/// Titles and URLs must be unique, as in the database. The folder sizes vary,
-/// and some names and URLs are long, to cover every look of a folder card.
+/// Titles and URLs are unique, as in the database. Folder sizes and text
+/// lengths vary to cover every folder card look.
 const Map<String, List<({String title, String urlString})>>
 seedLinksByFolder = {
   'Flutter Resources': [

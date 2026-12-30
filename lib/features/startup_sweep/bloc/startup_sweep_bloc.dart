@@ -6,11 +6,8 @@ import 'package:keep_links/features/logger/logger.dart';
 import 'package:keep_links/features/startup_sweep/bloc/startup_sweep_event.dart';
 import 'package:keep_links/features/startup_sweep/bloc/startup_sweep_state.dart';
 
-/// Cleans up the preview image folder when the app starts. See
-/// `spec/startup_sweep.md`.
-///
-/// An image is in use while any link points to it, saved or trashed, so only
-/// images that no link points to are deleted. Links are never changed.
+/// Trashed links count as using their image, so they can be restored with it.
+/// See `spec/startup_sweep.md`.
 class StartupSweepBloc extends Bloc<StartupSweepEvent, StartupSweepState> {
   StartupSweepBloc({
     required PreviewImageStorage previewImageStorage,

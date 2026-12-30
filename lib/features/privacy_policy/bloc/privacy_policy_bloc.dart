@@ -31,8 +31,7 @@ class PrivacyPolicyBloc extends Bloc<PrivacyPolicyEvent, PrivacyPolicyState> {
     }
   }
 
-  /// Opens the policy in the browser, then remembers its version. A policy
-  /// that couldn't be opened stays unseen.
+  /// A policy that couldn't be opened stays unseen.
   Future<void> _onVisitClicked(
     OnVisitClicked event,
     Emitter<PrivacyPolicyState> emit,
@@ -57,8 +56,7 @@ class PrivacyPolicyBloc extends Bloc<PrivacyPolicyEvent, PrivacyPolicyState> {
     await _saveSeenVersion();
   }
 
-  /// The sheet was closed without tapping "Visit" (back, swipe or tap outside).
-  /// The user has been told about the change, so the version counts as seen.
+  /// Closing the sheet counts as seen: the user has been told.
   Future<void> _onSheetDismissed(
     OnSheetDismissed event,
     Emitter<PrivacyPolicyState> emit,

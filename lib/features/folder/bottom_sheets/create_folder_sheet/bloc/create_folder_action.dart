@@ -7,7 +7,6 @@ sealed class CreateFolderAction extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Triggered when the view should show a toast with [message].
 final class ShowToast extends CreateFolderAction {
   const ShowToast(this.message);
 
@@ -22,8 +21,6 @@ final class ShowToast extends CreateFolderAction {
   }
 }
 
-/// Triggered after the folder is created: the view shows [message] as a toast
-/// and closes the sheet.
 final class CloseWithMessage extends CreateFolderAction {
   const CloseWithMessage(this.message);
 

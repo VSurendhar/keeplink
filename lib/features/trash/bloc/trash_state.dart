@@ -11,17 +11,14 @@ sealed class TrashState extends Equatable {
   List<Object?> get props => [];
 }
 
-/// The trash is being loaded.
 final class TrashLoadingState extends TrashState {
   const TrashLoadingState();
 }
 
-/// The trash couldn't be loaded.
 final class TrashErrorState extends TrashState {
   const TrashErrorState();
 }
 
-/// The trash is loaded and shown.
 final class TrashSuccessState extends TrashState {
   const TrashSuccessState({
     this.trashedUrls = const [],
@@ -30,17 +27,12 @@ final class TrashSuccessState extends TrashState {
     this.action,
   });
 
-  /// The trashed URLs matching the search, most recently trashed first.
   final List<TrashedUrl> trashedUrls;
 
-  /// Whether there is at least one URL in the trash, regardless of search.
   final bool hasAnyTrashedUrls;
 
-  /// Whether a restore, delete or empty is running. Other operations are
-  /// ignored meanwhile, so one can't be started twice.
   final bool isProcessing;
 
-  /// One-shot UI action for the view to perform, or `null` if there is none.
   final TrashAction? action;
 
   @override

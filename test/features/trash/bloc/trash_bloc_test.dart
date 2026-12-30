@@ -68,7 +68,6 @@ void main() {
         ]);
         expect(initialSuccess.hasAnyTrashedUrls, isTrue);
 
-        // Search by title.
         bloc.searchController.text = 'flutter';
         bloc.add(const OnSearchQueryChanged());
         final titleMatch = await bloc.stream.firstWhere(
@@ -79,7 +78,6 @@ void main() {
         ) as TrashSuccessState;
         expect(titleMatch.hasAnyTrashedUrls, isTrue);
 
-        // Search by URL.
         bloc.searchController.text = 'dart.dev';
         bloc.add(const OnSearchQueryChanged());
         final urlMatch = await bloc.stream.firstWhere(
@@ -90,7 +88,6 @@ void main() {
         ) as TrashSuccessState;
         expect(urlMatch.hasAnyTrashedUrls, isTrue);
 
-        // Search with no matches keeps hasAnyTrashedUrls true.
         bloc.searchController.text = 'nonexistent';
         bloc.add(const OnSearchQueryChanged());
         final noMatch = await bloc.stream.firstWhere(

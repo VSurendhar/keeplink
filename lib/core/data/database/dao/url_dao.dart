@@ -19,19 +19,16 @@ abstract class UrlDao {
   @Query('SELECT * FROM url WHERE trash = 1 ORDER BY updated_at DESC, id DESC')
   Stream<List<Url>> findTrashedUrls();
 
-  /// The folders of trashed URLs, including trashed folders.
   @Query(
     'SELECT * FROM folder WHERE id IN (SELECT folder_id FROM url WHERE trash = 1)',
   )
   Future<List<Folder>> findFoldersOfTrashedUrls();
 
-  /// The tags of trashed URLs, including trashed tags.
   @Query(
     'SELECT * FROM tag WHERE id IN (SELECT tag_id FROM url_tag WHERE url_id IN (SELECT id FROM url WHERE trash = 1))',
   )
   Future<List<Tag>> findTagsOfTrashedUrls();
 
-  /// The tag links of trashed URLs.
   @Query(
     'SELECT * FROM url_tag WHERE url_id IN (SELECT id FROM url WHERE trash = 1)',
   )
@@ -51,11 +48,9 @@ abstract class UrlDao {
   @Query('SELECT * FROM folder WHERE trash = 0')
   Stream<List<Folder>> findAllFolders();
 
-  /// One `folder_id` per saved URL, for counting URLs per folder.
   @Query('SELECT folder_id FROM url WHERE trash = 0')
   Future<List<int>> findAllUrlFolderIds();
 
-  /// One `tag_id` per tag link of a saved URL, for counting URLs per tag.
   @Query(
     'SELECT tag_id FROM url_tag WHERE url_id IN (SELECT id FROM url WHERE trash = 0)',
   )
@@ -77,23 +72,20 @@ abstract class UrlDao {
   @Query('SELECT * FROM url_tag')
   Future<List<UrlTag>> findEveryUrlTag();
 
-  /// Internal to [createUrl], which validates the URL first; call
-  /// [createUrl] instead of this.
+  /// Call [createUrl] instead: it validates the URL first.
   @insert
   Future<int> insertUrl(Url url);
 
-  /// Internal to [createFolder], which reuses a trashed folder with the same name;
-  /// call [createFolder] instead of this.
+  /// Call [createFolder] instead: it reuses a trashed folder with the same
+  /// name.
   @insert
   Future<int> insertFolder(Folder folder);
 
-  /// Internal to [createTag], which reuses a trashed tag with the same name;
-  /// call [createTag] instead of this.
+  /// Call [createTag] instead: it reuses a trashed tag with the same name.
   @insert
   Future<int> insertTag(Tag tag);
 
-  /// Internal to [createUrl], which checks the tags first; call [createUrl]
-  /// instead of this.
+  /// Call [createUrl] instead: it checks the tags first.
   @insert
   Future<void> insertUrlTag(UrlTag urlTag);
 
@@ -120,7 +112,6 @@ abstract class UrlDao {
   )
   Future<List<Tag>> findTagsForUrlId(int urlId);
 
-  /// The tag links of saved URLs with this tag.
   @Query(
     'SELECT * FROM url_tag WHERE tag_id = :tagId AND url_id IN (SELECT id FROM url WHERE trash = 0)',
   )
@@ -161,14 +152,12 @@ abstract class UrlDao {
   @Query('DELETE FROM url WHERE trash = 1')
   Future<void> deleteTrashedUrls();
 
-  /// Deletes the trashed folders that no URL, saved or trashed, uses.
   @Query(
     'DELETE FROM folder WHERE trash = 1 AND id NOT IN (SELECT folder_id FROM url)',
   )
   Future<void> deleteUnusedTrashedFolders();
 
-  /// Deletes the trashed tags that no URL, saved or trashed, uses.
-  /// Checking if not in url_tag coze url_tag is deleted first for trash removal.
+  /// `url_tag` isn't checked: its rows are deleted before this runs.
   @Query(
     'DELETE FROM tag WHERE trash = 1 AND id NOT IN (SELECT tag_id FROM url_tag)',
   )
@@ -269,8 +258,8 @@ abstract class UrlDao {
         updatedAt: DateTime.now().millisecondsSinceEpoch,
       ),
     ]);
-    // Only the changed tag links are touched. The delete adapter is used, not
-    // a DELETE query, because only the adapter notifies the URL-tag stream.
+    // The delete adapter is used, not a DELETE query, because only the adapter
+    // notifies the URL-tag stream.
     final savedUrlTags = await findUrlTagsByUrlId(urlId);
     final savedTagIds = savedUrlTags.map((urlTag) => urlTag.tagId).toSet();
     await deleteUrlTags(
@@ -426,7 +415,6 @@ abstract class UrlDao {
         .map((urlTag) => urlTag.tagId)
         .toSet();
 
-    // Id in the snapshot to id in the database.
     final folderIds = <int?, int>{};
     for (final folder in snapshot.folders) {
       folderIds[folder.id] = await _importFolder(
@@ -471,9 +459,6 @@ abstract class UrlDao {
     }
   }
 
-  /// Internal to [importSnapshot]. Returns the id of the folder named like
-  /// [folder], adding it if there is none. A trashed one that [isNeeded] by a
-  /// saved URL is made visible.
   Future<int> _importFolder(Folder folder, {required bool isNeeded}) async {
     final existing =
         await findFolderByName(folder.folderName) ??
@@ -490,7 +475,6 @@ abstract class UrlDao {
     return existingId;
   }
 
-  /// Like [_importFolder], for a tag.
   Future<int> _importTag(Tag tag, {required bool isNeeded}) async {
     final existing =
         await findTagByName(tag.tagName) ??
@@ -507,12 +491,6 @@ abstract class UrlDao {
     return existingId;
   }
 
-  /// Throws [DuplicateUrlException] if any URL has the same id or a saved URL
-  /// has the same address, or [DuplicateTitleException] if a saved URL has the
-  /// same title.
-  ///
-  /// A trashed [url] may share its address and title with any other URL, so
-  /// only its id is checked.
   Future<void> checkIfUrlExists(Url url) async {
     final id = url.id;
     final idTaken = id != null && await findUrlById(id) != null;
@@ -524,12 +502,6 @@ abstract class UrlDao {
     await checkIfSavedUrlExists(url);
   }
 
-  /// Throws [DuplicateUrlException] if another saved URL has the same address
-  /// as [url], or [DuplicateTitleException] if another saved URL has the same
-  /// title.
-  ///
-  /// A saved URL with [url]'s own id isn't a duplicate, so an edited URL can
-  /// keep its address and title.
   Future<void> checkIfSavedUrlExists(Url url) async {
     var duplicateUrl = await findUrlByUrlString(url.url);
     if (duplicateUrl != null && duplicateUrl.id != url.id) {
@@ -541,8 +513,6 @@ abstract class UrlDao {
     }
   }
 
-  /// Throws [FolderNotFoundException] if no folder has [folderId], or if it is
-  /// trashed and not [allowTrashed].
   Future<void> checkIfFolderExists(
     int folderId, {
     bool allowTrashed = false,
@@ -553,8 +523,6 @@ abstract class UrlDao {
     }
   }
 
-  /// Throws [TagNotFoundException] for the first id in [tagIds] with no tag, or
-  /// whose tag is trashed and not [allowTrashed].
   Future<void> checkIfTagsExist(
     Iterable<int> tagIds, {
     bool allowTrashed = false,

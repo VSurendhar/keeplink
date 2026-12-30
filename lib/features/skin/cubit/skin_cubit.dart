@@ -7,7 +7,6 @@ import 'package:keep_links/features/settings/service/app_settings_service.dart';
 import 'package:keep_links/features/skin/cubit/skin_state.dart';
 import 'package:keep_links/features/skin/service/launcher_skin_service.dart';
 
-/// Owns the selected skin, which the app builds its theme from.
 class SkinCubit extends Cubit<SkinState> {
   SkinCubit({
     required AppSettingsService appSettingsService,
@@ -36,7 +35,7 @@ class SkinCubit extends Cubit<SkinState> {
     }
   }
 
-  /// A failure is only logged; the next launch tries again.
+  /// Only logged; the next launch tries again.
   Future<void> _applyLauncherSkin(AppSkin skin) async {
     try {
       await _launcherSkinService.setSkin(skin);

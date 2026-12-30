@@ -19,11 +19,10 @@ import 'package:keep_links/features/trash/bloc/trash_state.dart';
 class TrashBloc extends Bloc<TrashEvent, TrashState> {
   TrashBloc({required this.urlStore, required this.previewImageStorage})
     : super(const TrashLoadingState()) {
-    // restartable: Retry cancels the previous _onInit first, which stops its
-    // stream listener, so it never runs twice.
+    // restartable: Retry cancels the previous stream listener, so it never runs
+    // twice.
     on<OnInitEvent>(_onInit, transformer: restartable());
-    // restartable: each keystroke cancels the previous handler while it is
-    // still waiting, so only the last one filters (a debounce).
+    // restartable: each keystroke cancels the waiting handler (a debounce).
     on<OnSearchQueryChanged>(_onSearchQueryChanged, transformer: restartable());
     on<OnRestoreClicked>(_onRestoreClicked);
     on<OnDeleteClicked>(_onDeleteConfirmed);
@@ -38,13 +37,8 @@ class TrashBloc extends Bloc<TrashEvent, TrashState> {
   final searchController = TextEditingController();
   List<TrashedUrl>? _allTrashedUrls;
 
-  /// Loads the trash and keeps it up to date, until the BLoC closes.
-  ///
-  /// The preview image folder is resolved first, so the cards can build image
-  /// paths. If that fails, the cards show placeholders instead.
-  ///
-  /// `emit.forEach` has no `onError`, so a stream error stops listening and is
-  /// handled in the `catch`. Retrying starts listening again.
+  /// `emit.forEach` has no `onError`, so a stream error stops listening and
+  /// lands in the `catch`; retrying listens again.
   Future<void> _onInit(OnInitEvent event, Emitter<TrashState> emit) async {
     _allTrashedUrls = null;
     searchController.clear();
@@ -171,12 +165,7 @@ class TrashBloc extends Bloc<TrashEvent, TrashState> {
     _ => 'Error While Restoring Link',
   };
 
-  /// Runs [operation] while [TrashSuccessState.isProcessing] is set, then shows
-  /// [successMessage], or logs the error with [logMessage] and shows the
-  /// message [failureMessageOf] returns for it.
-  ///
-  /// Does nothing unless the trash is shown and no other operation is running.
-  /// The list updates itself from the store's stream.
+  /// Ignored while another operation is running, so none starts twice.
   Future<void> _runOperation(
     Emitter<TrashState> emit, {
     required Future<void> Function() operation,
@@ -203,8 +192,6 @@ class TrashBloc extends Bloc<TrashEvent, TrashState> {
     }
   }
 
-  /// Clears the action the view has just performed. Actions only exist on
-  /// [TrashSuccessState].
   void _onActionHandled(OnActionHandled event, Emitter<TrashState> emit) {
     final current = state;
     if (current is TrashSuccessState) {
@@ -242,7 +229,6 @@ class TrashBloc extends Bloc<TrashEvent, TrashState> {
     return super.close();
   }
 
-  /// The trashed URLs with their folder and tags, kept up to date.
   Stream<List<TrashedUrl>> _watchTrashedUrls(UrlStore urlStore) {
     return urlStore.findTrashedUrls().asyncMap(
       (urls) async => _buildTrashedUrls(
@@ -254,11 +240,8 @@ class TrashBloc extends Bloc<TrashEvent, TrashState> {
     );
   }
 
-  /// Combines each URL in [urls] with its folder and tags, keeping the
-  /// order of [urls].
-  ///
-  /// A URL whose folder isn't in [folders] is left out: it was deleted
-  /// after [urls] was read, and the next emission no longer has it.
+  /// A URL whose folder is missing was deleted after [urls] was read, so it is
+  /// left out.
   List<TrashedUrl> _buildTrashedUrls({
     required List<Url> urls,
     required List<Folder> folders,
@@ -291,16 +274,13 @@ class TrashBloc extends Bloc<TrashEvent, TrashState> {
   }
 }
 
-/// A URL in the trash with the folder and tags it returns to when restored.
 class TrashedUrl {
   TrashedUrl({required this.url, required this.folder, required this.tags});
 
   final Url url;
 
-  /// May be trashed itself.
   final Folder folder;
 
-  /// Any of them may be trashed.
   final List<Tag> tags;
 
   @override
@@ -309,5 +289,4 @@ class TrashedUrl {
   }
 }
 
-/// Actions available from the trash page overflow menu.
 enum TrashMenuAction { restoreAll, deleteAll }

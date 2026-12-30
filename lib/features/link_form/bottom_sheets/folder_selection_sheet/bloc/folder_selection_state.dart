@@ -19,10 +19,8 @@ final class FolderSelectionState extends Equatable {
   final List<FolderItem> folders;
   final Folder selectedFolder;
 
-  /// Whether the create folder input is open.
   final bool isCreating;
 
-  /// Whether a new folder is being saved.
   final bool isSaving;
   final FolderSelectionAction? action;
 

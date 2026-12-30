@@ -3,8 +3,6 @@ import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Explains export and import in everyday words: what happens, when it works
-/// and when it doesn't.
 class BackupHelpPage extends StatelessWidget {
   const BackupHelpPage({super.key});
 

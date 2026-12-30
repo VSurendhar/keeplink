@@ -5,8 +5,6 @@ import 'package:keep_links/common/widgets/url_card_frame.dart';
 import 'package:keep_links/common/widgets/url_card_texts.dart';
 import 'package:keep_links/common/widgets/link_preview_image.dart';
 
-/// A link in the list view: a square preview image, then the title and URL.
-/// Every card has the height [heightOf] returns.
 class LinkListCard extends StatelessWidget {
   const LinkListCard({
     super.key,
@@ -20,7 +18,6 @@ class LinkListCard extends StatelessWidget {
 
   final Url url;
 
-  /// Full path of the link's preview image, or `null` to show a placeholder.
   final String? imagePath;
 
   final VoidCallback onTap;

@@ -39,12 +39,8 @@ class TagSelectionBloc extends Bloc<TagSelectionEvent, TagSelectionState> {
 
   bool isDefaultTag(Tag tag) => AppDefaults.isDefaultTag(tag);
 
-  /// Deletes the tag and unlinks it from all its saved links.
-  ///
-  /// The tag is only removed: links keep their other tags (possibly none).
-  /// If the deleted tag was selected, only it leaves the selection; the other
-  /// selected tags stay, and no tag, including the default one, is selected
-  /// in its place. Deleting the only selected tag leaves the selection empty.
+  /// No other tag, not even the default one, is selected in place of a deleted
+  /// one.
   Future<void> _onDeleteTagClicked(
     OnDeleteTagClicked event,
     Emitter<TagSelectionState> emit,
@@ -117,7 +113,7 @@ class TagSelectionBloc extends Bloc<TagSelectionEvent, TagSelectionState> {
       final id = await urlStore.insertTag(Tag(tagName: name));
       createTagController.clear();
 
-      // Tags are multi-select: add the new tag to the selection, keep the sheet open.
+      // Tags are multi-select, so the sheet stays open.
       emit(
         state.copyWith(
           isCreating: false,
@@ -164,7 +160,6 @@ class TagSelectionBloc extends Bloc<TagSelectionEvent, TagSelectionState> {
           return TagItem(tag: tag, linkCount: linkCount);
         }).toList();
 
-        // No matching like _matchSelectedFolder: selected tags always come from the database, so they already have an id.
         return state.copyWith(
           isLoading: false,
           tags: items,

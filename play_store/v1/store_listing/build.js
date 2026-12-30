@@ -1,5 +1,3 @@
-// Builds the Play Store images (1080x1920) from ../screenshots.
-// Run: node play_store/v1/store_listing/build.js
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -21,7 +19,6 @@ const phone = (name) => `
     <i></i>
   </div>`;
 
-// A piece of a screenshot, lifted out of the phone. [x, y, w, h] are screenshot pixels.
 const lift = (name, [x, y, w, h], zoom, left, top, rotate = 0, radius = 22) => `
   <div class="lift" style="left:${left}px;top:${top}px;width:${w * zoom}px;height:${h * zoom}px;
     transform:rotate(${rotate}deg);border-radius:${radius}px;
@@ -31,7 +28,6 @@ const lift = (name, [x, y, w, h], zoom, left, top, rotate = 0, radius = 22) => `
 const tag = (text, left, top, color, rotate = 0) =>
   `<div class="tag" style="left:${left}px;top:${top}px;background:${color};transform:rotate(${rotate}deg)">${text}</div>`;
 
-// Hand-drawn arrow: a curve from (x1,y1) to (x2,y2) bent towards (cx,cy).
 const arrow = (x1, y1, cx, cy, x2, y2, color = '#2D2926') => {
   const a = Math.atan2(y2 - cy, x2 - cx);
   const head = (d) => `${x2 - 34 * Math.cos(a + d)},${y2 - 34 * Math.sin(a + d)}`;
@@ -43,8 +39,6 @@ const arrow = (x1, y1, cx, cy, x2, y2, color = '#2D2926') => {
 const svg = (body, z = 0) =>
   `<svg style="position:absolute;left:0;top:0;z-index:${z}" width="1080" height="1920">${body}</svg>`;
 
-// The thread that runs through all six images: it leaves each one at the
-// height where it enters the next, so they join up when swiped.
 const THREAD = [1560, 760, 1420, 700, 1380, 820, 1500];
 const thread = (i, color) => {
   const a = THREAD[i], b = THREAD[i + 1];
@@ -52,7 +46,6 @@ const thread = (i, color) => {
     fill="none" stroke="${color}" stroke-width="26" stroke-linecap="round"/>`);
 };
 
-// Two interlocked chain links.
 const chain = (x, y, size, color, rotate) => svg(`
   <g transform="translate(${x} ${y}) rotate(${rotate}) scale(${size / 200})" fill="none" stroke="${color}" stroke-width="30">
     <rect x="-130" y="-52" width="164" height="104" rx="52"/>
@@ -77,7 +70,6 @@ const bars = (x, y, widths, color) => svg(widths.map((w, i) =>
 const INK = '#2D2926';
 const APRICOT = '#FFD9C6', COCOA = '#895032', PEACH = '#FFB38E', BROWN = '#895032', MINT = '#CDEBC5', LILAC = '#E2D4FB', SUN = '#FFD66B';
 
-// A highlight: the piece of the screen, enlarged over its own spot in the phone.
 const zoomIn = (name, [x, y, w, h], times, radius) => {
   const zoom = SCALE * times;
   const left = PHONE.left + (x + w / 2) * SCALE - (w * zoom) / 2;
@@ -85,8 +77,6 @@ const zoomIn = (name, [x, y, w, h], times, radius) => {
   return lift(name, [x, y, w, h], zoom, left, top, 0, radius);
 };
 
-// One background per slide, each clearly darker than the app's cream screens,
-// with a deeper shade of it for the shapes.
 const slides = [
   {
     file: '01_home', bg: '#B9DCCB', shade: '#86BCA3',
@@ -164,7 +154,6 @@ for (const [i, s] of slides.entries()) {
   const html = path.join(tmp, `${s.file}.html`);
   const raw = path.join(tmp, `${s.file}.png`);
   fs.writeFileSync(html, page(s, i));
-  // The window is taller than the slide, then cropped, so browser chrome can't shorten it.
   execFileSync(CHROME, [
     '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
     '--allow-file-access-from-files', `--user-data-dir=${path.join(tmp, 'profile')}`,

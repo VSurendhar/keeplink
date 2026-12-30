@@ -14,7 +14,6 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Generate GitHub App installation token
       - name: Generate GitHub App Token
         id: app-token
         uses: actions/create-github-app-token@v3
@@ -22,14 +21,12 @@ jobs:
           app-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
 
-      # Checkout using GitHub App token
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
           ref: ${{ github.base_ref }}
           token: ${{ steps.app-token.outputs.token }}
 
-      # Increment build number
       - name: Set new version of app
         run: |
           CURRENT_BUILD=$(grep "^version:" pubspec.yaml | sed 's/.*+//')
@@ -37,7 +34,6 @@ jobs:
           sed -i "/^version:/s/+${CURRENT_BUILD}$/+${NEW_BUILD}/" pubspec.yaml
           cat pubspec.yaml
 
-      # Commit and push using GitHub App identity
       - name: Commit Version Bump
         uses: stefanzweifel/git-auto-commit-action@v5
         with:

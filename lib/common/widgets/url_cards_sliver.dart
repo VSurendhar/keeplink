@@ -4,8 +4,6 @@ import 'package:keep_links/common/widgets/url_list_card.dart';
 import 'package:keep_links/common/widgets/url_thumbnail_card.dart';
 import 'package:keep_links/core/data/database/entity/url.dart';
 
-/// [urls] as a sliver: two thumbnail cards per row, or one list card per
-/// row, depending on [viewMode].
 class UrlCardsSliver extends StatelessWidget {
   const UrlCardsSliver({
     super.key,
@@ -20,10 +18,8 @@ class UrlCardsSliver extends StatelessWidget {
   final List<Url> urls;
   final LinkViewMode viewMode;
 
-  /// Full path of a link's preview image, or `null` to show a placeholder.
   final String? Function(Url url) imagePathOf;
 
-  /// Called with the tapped link.
   final ValueChanged<Url> onTap;
 
   @override
@@ -34,8 +30,6 @@ class UrlCardsSliver extends StatelessWidget {
     };
   }
 
-  /// Two cards per row. The card height follows the width, so every image
-  /// keeps the preview image shape.
   Widget _buildGrid() {
     return SliverLayoutBuilder(
       builder: (context, constraints) {

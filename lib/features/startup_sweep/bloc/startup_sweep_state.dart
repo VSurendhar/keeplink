@@ -5,7 +5,6 @@ final class StartupSweepState extends Equatable {
 
   final bool isSweeping;
 
-  /// Number of unused preview images the last sweep deleted.
   final int deletedCount;
 
   StartupSweepState copyWith({bool? isSweeping, int? deletedCount}) {

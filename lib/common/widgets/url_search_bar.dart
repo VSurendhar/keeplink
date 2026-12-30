@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/features/theme/keep_links_colors.dart';
 
-/// The white, rounded search box above a list of links. The screen's BLoC
-/// owns [controller], so it can clear the text.
 class UrlSearchBar extends StatelessWidget {
   const UrlSearchBar({
     super.key,
@@ -13,7 +11,6 @@ class UrlSearchBar extends StatelessWidget {
 
   final TextEditingController controller;
 
-  /// Called with the new text on every keystroke.
   final ValueChanged<String> onChanged;
 
   final String hintText;

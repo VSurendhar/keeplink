@@ -1,5 +1,3 @@
-// Builds keep_links_promo.mp4 (1080x1920) from keep_links_demo.mp4 and voice/s0-s7.wav.
-// Run: node play_store/v1/video/build_promo.js
 const fs = require('fs'), os = require('os'), path = require('path');
 const { execFileSync } = require('child_process');
 const DIR = __dirname;
@@ -11,7 +9,6 @@ const logo = fileUrl(path.join(DIR, '../../../assets/app_logo.png'));
 const ffmpeg = (args) => execFileSync('ffmpeg', ['-loglevel', 'error', '-y', ...args], { stdio: ['pipe', 'pipe', 'inherit'] });
 const seconds = (f) => +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]);
 
-// [from, to] are seconds in the screen recording; scenes without them are title cards.
 const scenes = [
   { bg: '#B9DCCB', card: 'intro' },
   { bg: '#FFDD8C', title: 'Sort it <em>your way</em>', sub: 'Newest · Oldest · A to Z', from: 0, to: 5 },
@@ -30,7 +27,6 @@ p{margin:24px 0 0;font-size:42px;font-weight:600;opacity:.8}.box{position:absolu
 .logo{width:240px;height:240px;border-radius:60px;background:#FFB38E;box-shadow:0 30px 60px rgba(45,25,20,.25)}
 .pill{display:inline-block;margin-top:70px;padding:30px 60px;border-radius:99px;background:#895032;color:#FFF8F5;font-size:44px;font-weight:800}</style>`;
 
-// Renders HTML to a PNG; `clear` keeps the unpainted area transparent.
 function render(name, html, clear) {
   const page = t(name + '.html'), raw = t(name + '_raw.png'), png = t(name + '.png');
   fs.writeFileSync(page, `<!DOCTYPE html><meta charset="utf-8">${css}<body>${html}</body>`);
@@ -60,7 +56,6 @@ scenes.forEach((s, i) => {
   const d = Math.ceil(Math.max(clip, seconds(voice) + 0.7) * 30) / 30;
   const out = t(`scene${i}.mp4`);
   const base = `<div style="position:absolute;inset:0;background:${s.bg}"></div>${confetti}`;
-  // Captions drop in from above with a little overshoot.
   const pop = `y='if(lt(t,0.55),-90*(1-t/0.55)*cos(7*t),0)'`;
   const layer = (png) => ['-loop', '1', '-framerate', '30', '-t', `${d}`, '-i', png];
   if (s.card) {
@@ -89,7 +84,6 @@ scenes.forEach((s, i) => {
   console.log(`scene ${i}: ${d.toFixed(1)}s`);
 });
 
-// An original, bouncy four-chord loop: kick, claps, hats, bass and plucks at 124 bpm.
 function music(file, length) {
   const R = 44100, beat = 60 / 124, n = Math.ceil(length * R), a = new Float32Array(n);
   let seed = 7;
@@ -118,7 +112,6 @@ music(t('music.wav'), clock);
 fs.writeFileSync(t('list.txt'), parts.map((p) => `file '${p.replace(/\\/g, '/')}'`).join('\n'));
 ffmpeg(['-f', 'concat', '-safe', '0', '-i', t('list.txt'), '-c', 'copy', t('video.mp4')]);
 
-// Voice lines at their scene starts; the music dips while the voice speaks.
 const inputs = cues.flatMap((c) => ['-i', c.voice]);
 const delayed = cues.map((c, i) => `[${i + 2}]aresample=44100,adelay=${Math.round(c.at * 1000)}:all=1[v${i}]`).join(';');
 ffmpeg(['-i', t('video.mp4'), '-i', t('music.wav'), ...inputs, '-filter_complex',

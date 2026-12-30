@@ -20,56 +20,36 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     required this.previewImageStorage,
   }) : _urlStoreProvider = urlStoreProvider,
        super(const DashboardLoadingState()) {
-    // restartable: a new OnInitEvent (Retry, or a store switch) cancels the
-    // previous _onInit first, which stops its stream listeners, so they never
-    // run twice.
+    // restartable: a new OnInitEvent cancels the previous stream listeners, so
+    // they never run twice.
     on<OnInitEvent>(_onInit, transformer: restartable());
-    // restartable: each keystroke cancels the previous handler while it is
-    // still waiting, so only the last one filters (a debounce).
+    // restartable: each keystroke cancels the waiting handler (a debounce).
     on<OnSearchQueryChanged>(_onSearchQueryChanged, transformer: restartable());
     on<OnTagClicked>(_onTagClicked);
     on<OnViewModeChanged>(_onViewModeChanged);
     on<OnSortOptionChanged>(_onSortOptionChanged);
 
-    // This BLoC outlives a mock/real switch in Developer Options (the home
-    // tabs stay alive in an IndexedStack), so it loads again from the new
-    // store, the same way Retry does.
+    // This BLoC outlives a mock/real store switch (IndexedStack), so it loads
+    // again from the new store.
     _storeChangesSubscription = storeChanges.listen(
       (_) => add(const OnInitEvent()),
     );
   }
 
-  /// How long the search waits after the last keystroke before filtering.
   static const _searchDebounce = Duration(milliseconds: 300);
 
-  /// Gives the current store; it is read on each load, because the store can
-  /// be replaced while this BLoC is alive.
+  /// A getter, because the store can be replaced while this BLoC is alive.
   final UrlStore Function() _urlStoreProvider;
   final PreviewImageStorage previewImageStorage;
   late final StreamSubscription<void> _storeChangesSubscription;
 
-  /// The search bar's text, and the only copy of it: the links are filtered
-  /// by its text. The BLoC owns it so it can clear the text after a link is
-  /// saved, and on Retry.
+  /// The only copy of the search text; owned here so the BLoC can clear it.
   final searchController = TextEditingController();
 
-  /// Everything the database streams last sent, unfiltered, or `null` until
-  /// each stream first sends. The state holds only what the UI shows.
   List<Url>? _urls;
   List<Tag>? _tags;
   List<UrlTag>? _urlTags;
 
-  /// Shows the loading state, resolves the preview image folder, then listens
-  /// to the saved links, the saved tags and the URL-tag rows until the BLoC
-  /// closes. The success state is shown once all three have sent, and the
-  /// error state if any of them fails.
-  ///
-  /// If the folder can't be resolved, the cards show placeholders instead.
-  ///
-  /// A new [OnInitEvent], e.g. from Retry on the error state, stops the
-  /// listeners of the previous one first, so they never run twice. It also
-  /// starts again with no search and "All Items": the search box is cleared
-  /// here, and the success state after loading starts with no selected tag.
   Future<void> _onInit(OnInitEvent event, Emitter<DashboardState> emit) async {
     _urls = null;
     _tags = null;
@@ -89,9 +69,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         onData: (urls) {
           final previousUrls = _urls;
           _urls = urls;
-          // A new or changed link was just saved, edited, restored or
-          // seeded, so "All Items" and no search make sure it isn't hidden.
-          // The first load doesn't count.
+          // Reset the filters so a new or changed link isn't hidden. The first
+          // load doesn't count.
           if (previousUrls != null && _hasNewOrChangedUrl(previousUrls, urls)) {
             _clearFilters(emit);
           }
@@ -118,11 +97,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     ]);
   }
 
-  /// Filters the links again after [_searchDebounce], with the text in
-  /// [searchController] at that time, from the lists already held in the
-  /// BLoC, without querying the database.
-  ///
-  /// Ignored while loading or on error, where the search bar isn't shown.
   Future<void> _onSearchQueryChanged(
     OnSearchQueryChanged event,
     Emitter<DashboardState> emit,
@@ -132,11 +106,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     emit(_resolveState());
   }
 
-  /// Saves the tapped tag in the state (`null` for "All Items"), then filters
-  /// the links again from the lists already held in the BLoC, keeping the
-  /// search text.
-  ///
-  /// Ignored while loading or on error, where the tag chips aren't shown.
   void _onTagClicked(OnTagClicked event, Emitter<DashboardState> emit) {
     final current = state;
     if (current is! DashboardSuccessState) return;
@@ -147,10 +116,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     emit(_resolveState());
   }
 
-  /// Switches between the thumbnail and list views. The links don't change,
-  /// so nothing is filtered again.
-  ///
-  /// Ignored while loading or on error, where the view toggle isn't shown.
   void _onViewModeChanged(
     OnViewModeChanged event,
     Emitter<DashboardState> emit,
@@ -160,9 +125,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     emit(current.copyWith(viewMode: event.viewMode));
   }
 
-  /// Changes the sort order and re-resolves the visible links in that order.
-  ///
-  /// Ignored while loading or on error, where the sort icon isn't shown.
   void _onSortOptionChanged(
     OnSortOptionChanged event,
     Emitter<DashboardState> emit,
@@ -173,17 +135,11 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     emit(_resolveState());
   }
 
-  /// Whether [urls] has a link that isn't in [previousUrls] exactly as it is:
-  /// a new link, or one with any field changed. `Url` compares every field,
-  /// so both cases are one check. A link that was only removed, e.g. moved to
-  /// the trash, doesn't count.
   bool _hasNewOrChangedUrl(List<Url> previousUrls, List<Url> urls) {
     final previous = previousUrls.toSet();
     return urls.any((url) => !previous.contains(url));
   }
 
-  /// Clears the search box and selects "All Items". The links are filtered
-  /// again by the caller.
   void _clearFilters(Emitter<DashboardState> emit) {
     searchController.clear();
     final current = state;
@@ -199,26 +155,14 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     return super.close();
   }
 
-  /// Logs a stream error and shows the error state.
   DashboardState _onStreamError(String what, Object e, StackTrace st) {
     logError('Failed to load the $what', e, stackTrace: st);
     return const DashboardErrorState();
   }
 
-  /// Works out what the UI shows from [_urls], [_tags] and [_urlTags], with
-  /// the current search query and selected tag. Stays loading until all three
-  /// streams have sent, and stays in the error state until Retry.
-  ///
-  /// `findAllUrl()` and `findAllTags()` already leave out trashed links and
-  /// tags, but `findAllUrlTags()` also has the rows of trashed links.
   DashboardState _resolveState() {
-    // The error state stays until Retry sends OnInitEvent again. The three
-    // streams keep listening after one of them fails, so without this, an
-    // update from a stream that still works would switch back to success:
-    // - the UI would flicker between error and success;
-    // - the failed stream's list would be its last, stale value;
-    // - the search, selected tag and view mode would reset, because the
-    //   success state is rebuilt from scratch after the error state.
+    // The error state stays until Retry. The other streams keep emitting, which
+    // would flicker back to success with stale data and reset the filters.
     if (state is DashboardErrorState) return state;
 
     final urls = _urls;
@@ -244,8 +188,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     );
   }
 
-  /// The current state if it is a success state, otherwise a new one, so
-  /// `copyWith` keeps the tag and view mode set so far.
   DashboardSuccessState get _successState {
     final current = state;
     return current is DashboardSuccessState

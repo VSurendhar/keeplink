@@ -1,10 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/features/theme/keep_links_colors.dart';
 
-/// A stack of up to three layers previewing a folder's links.
-///
-/// The first (front) layer is always shown and holds the folder's first URL.
-/// The second layer is shown from two links, and the third from three.
 class FolderPreview extends StatelessWidget {
   const FolderPreview({
     super.key,
@@ -14,15 +10,12 @@ class FolderPreview extends StatelessWidget {
 
   static const double _layerHeight = 56;
 
-  /// How far each layer sticks out above, and is inset from, the one in front.
   static const double _layerOffset = 8;
 
   static const double totalHeight = _layerHeight + _layerOffset * 2;
 
-  /// Number of URLs in the folder.
   final int totalUrl;
 
-  /// Address shown on the first layer, or `null` if the folder has no URLs.
   final String? firstUrl;
 
   @override

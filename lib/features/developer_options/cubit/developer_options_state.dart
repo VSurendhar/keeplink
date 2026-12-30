@@ -6,7 +6,6 @@ export 'package:keep_links/features/developer_options/cubit/developer_options_ac
 final class DeveloperOptionsState extends Equatable {
   const DeveloperOptionsState({required this.isMockStore, this.action});
 
-  /// Whether the in-memory `MockUrlStore` is the active `UrlStore`.
   final bool isMockStore;
   final DeveloperOptionsAction? action;
 

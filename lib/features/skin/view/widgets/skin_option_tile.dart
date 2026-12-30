@@ -3,7 +3,6 @@ import 'package:keep_links/features/theme/keep_links_colors.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One skin in the picker: a preview swatch, its name and what it looks like.
 class SkinOptionTile extends StatelessWidget {
   const SkinOptionTile({
     super.key,

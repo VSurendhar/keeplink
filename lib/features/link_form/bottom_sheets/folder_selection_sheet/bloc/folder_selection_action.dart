@@ -8,8 +8,6 @@ sealed class FolderSelectionAction extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Closes the sheet and returns [folder] as the selected folder, showing
-/// [message] as a toast when it is set.
 final class CloseWithSelectedFolder extends FolderSelectionAction {
   const CloseWithSelectedFolder(this.folder, {this.message});
 

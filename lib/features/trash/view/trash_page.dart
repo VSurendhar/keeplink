@@ -12,8 +12,6 @@ import 'package:keep_links/features/trash/dialog/show_delete_all_links_dialog.da
 import 'package:keep_links/features/trash/view/widgets/trash_card.dart';
 import 'package:keep_links/utils/utils.dart';
 
-/// Lists the trashed links, most recently trashed first. Each one can be
-/// restored or permanently deleted.
 class TrashPage extends StatelessWidget {
   const TrashPage({super.key});
 
@@ -70,7 +68,6 @@ class TrashView extends StatelessWidget {
     );
   }
 
-  /// Actions only exist on [TrashSuccessState].
   static TrashAction? _actionOf(TrashState state) =>
       state is TrashSuccessState ? state.action : null;
 

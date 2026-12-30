@@ -38,8 +38,8 @@ class AppSettingsBloc extends Bloc<AppSettingsEvent, AppSettingsState> {
   final BackupImportService _backupImportService;
   final DownloadsStorage _downloadsStorage;
 
-  /// On every use so a mock/real switch in Developer Options is
-  /// picked up even though this BLoC outlives the switch (IndexedStack).
+  /// Resolved on every use, because this BLoC outlives a mock/real store switch
+  /// (IndexedStack).
   final UrlStore Function() _urlStoreProvider;
 
   void _onShowEraseDialogRequested(

@@ -1,10 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:keep_links/features/theme/keep_links_colors.dart';
 
-/// A dialog asking the user to confirm a permanent deletion in the trash.
-///
-/// Cancel, back navigation, and tapping outside pop `false`; [confirmLabel]
-/// pops `true`.
 class TrashConfirmationDialog extends StatelessWidget {
   const TrashConfirmationDialog({
     super.key,
