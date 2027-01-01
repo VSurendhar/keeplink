@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:keep_links/common/widgets/add_fab.dart';
 import 'package:keep_links/core/data/database/entity/url.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
 import 'package:keep_links/core/data/files/preview_image_storage.dart';
@@ -37,10 +38,6 @@ class DashboardPage extends StatelessWidget {
 
 class DashboardView extends StatelessWidget {
   const DashboardView({super.key});
-
-  /// Size of the floating button. The list leaves room for it, so its last
-  /// card can be scrolled clear of the button.
-  static const double _fabSize = 56;
 
   static const double _spacing = 16;
 
@@ -110,21 +107,9 @@ class DashboardView extends StatelessWidget {
   Widget _buildFab(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: paddingForBottomNavBar),
-      child: SizedBox.square(
-        dimension: _fabSize,
-        child: FloatingActionButton(
-          // No hero: the home tabs share one route (IndexedStack), so their
-          // FABs would share the default hero tag and crash on navigation.
-          heroTag: null,
-          tooltip: 'Add link',
-          backgroundColor: KeepLinksColors.current.accent,
-          foregroundColor: KeepLinksColors.current.onAccent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          onPressed: () => _openLinkForm(context),
-          child: const Icon(Icons.add_rounded, size: 32),
-        ),
+      child: AddFab(
+        tooltip: 'Add link',
+        onPressed: () => _openLinkForm(context),
       ),
     );
   }
@@ -176,7 +161,9 @@ class DashboardView extends StatelessWidget {
               _spacing,
               0,
               _spacing,
-              paddingForBottomNavBar + _fabSize + kFloatingActionButtonMargin,
+              paddingForBottomNavBar +
+                  AddFab.size +
+                  kFloatingActionButtonMargin,
             ),
             sliver: UrlCardsSliver(
               urls: state.urls,
