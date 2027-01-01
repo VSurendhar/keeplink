@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:keep_links/common/widgets/add_fab.dart';
 import 'package:keep_links/core/data/database/url_store.dart';
 import 'package:keep_links/features/folder/bloc/folder_bloc.dart';
 import 'package:keep_links/features/folder/bloc/folder_event.dart';
@@ -30,10 +31,6 @@ class FolderPage extends StatelessWidget {
 
 class FolderView extends StatelessWidget {
   const FolderView({super.key});
-
-  /// Size of the floating button. The list leaves room for it, so its last
-  /// item can be scrolled clear of the button.
-  static const double _fabSize = 56;
 
   @override
   Widget build(BuildContext context) {
@@ -127,22 +124,10 @@ class FolderView extends StatelessWidget {
   Widget _buildFab(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: paddingForBottomNavBar),
-      child: SizedBox.square(
-        dimension: _fabSize,
-        child: FloatingActionButton(
-          // No hero: the home tabs share one route (IndexedStack), so their
-          // FABs would share the default hero tag and crash on navigation.
-          heroTag: null,
-          backgroundColor: KeepLinksColors.current.accent,
-          foregroundColor: KeepLinksColors.current.onAccent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          onPressed: () {
-            context.read<FolderBloc>().add(const OnCreateFolderClicked());
-          },
-          child: const Icon(Icons.add_rounded, size: 32),
-        ),
+      child: AddFab(
+        onPressed: () {
+          context.read<FolderBloc>().add(const OnCreateFolderClicked());
+        },
       ),
     );
   }
@@ -194,7 +179,7 @@ class FolderView extends StatelessWidget {
             16,
             0,
             16,
-            paddingForBottomNavBar + _fabSize + kFloatingActionButtonMargin,
+            paddingForBottomNavBar + AddFab.size + kFloatingActionButtonMargin,
           ),
           sliver: SliverGrid.builder(
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
