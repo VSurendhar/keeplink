@@ -25,11 +25,19 @@ import 'package:keep_links/utils/utils.dart';
 
 /// Adds a new link, or edits the saved [url] when it is given.
 class LinkFormPage extends StatelessWidget {
-  const LinkFormPage({super.key, this.url, this.initialUrlString});
+  const LinkFormPage({
+    super.key,
+    this.url,
+    this.initialUrlString,
+    this.initialFolderId,
+  });
 
   final Url? url;
 
   final String? initialUrlString;
+
+  /// The folder preselected for a new link. A saved link keeps its own folder.
+  final int? initialFolderId;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +47,7 @@ class LinkFormPage extends StatelessWidget {
         previewImageStorage: GetIt.instance.get<PreviewImageStorage>(),
         savedUrl: url,
         initialUrlString: initialUrlString,
+        initialFolderId: initialFolderId,
       )..add(const OnInitEvent()),
       child: const LinkFormView(),
     );

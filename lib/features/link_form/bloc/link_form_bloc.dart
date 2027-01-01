@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:keep_links/core/utils/app_defaults.dart';
 import 'package:keep_links/core/data/files/preview_image_storage.dart';
+import 'package:keep_links/core/data/database/entity/folder.dart';
 import 'package:keep_links/core/data/database/entity/tag.dart';
 import 'package:keep_links/core/data/database/entity/url.dart';
 import 'package:keep_links/core/data/database/exception/duplicate_title_exception.dart';
@@ -23,6 +24,7 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
     required this.previewImageStorage,
     this.savedUrl,
     this.initialUrlString,
+    this.initialFolderId,
   }) : super(const LinkFormLoadingState()) {
     nameController = TextEditingController();
     urlController = TextEditingController();
@@ -55,6 +57,7 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
   late final FocusNode urlFocusNode;
 
   final String? initialUrlString;
+  final int? initialFolderId;
 
   /// Whether the page edits a saved link; known before the form is loaded,
   /// for the page title.
@@ -86,18 +89,33 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
     }
   }
 
-  /// An empty form, with the default folder from the database, so a link
-  /// saved without opening the folder sheet has a folder id.
+  /// Takes the folder from the database, so a link saved without opening the
+  /// folder sheet has a folder id.
   Future<LinkFormSuccessState> _loadNewLinkForm() async {
+    final folderId = initialFolderId;
+    return LinkFormSuccessState.forNewLink(
+      folder: folderId == null
+          ? await _findDefaultFolder()
+          : await _findFolder(folderId),
+      initialUrlString: initialUrlString,
+    );
+  }
+
+  Future<Folder> _findDefaultFolder() async {
     final folderName = AppDefaults.defaultFolders.first.folderName;
     final folder = await urlStore.findFolderByName(folderName);
     if (folder == null) {
       throw StateError('Default folder "$folderName" not found');
     }
-    return LinkFormSuccessState.forNewLink(
-      folder: folder,
-      initialUrlString: initialUrlString,
-    );
+    return folder;
+  }
+
+  Future<Folder> _findFolder(int folderId) async {
+    final folder = await urlStore.findFolderById(folderId);
+    if (folder == null) {
+      throw FolderNotFoundException(folderId);
+    }
+    return folder;
   }
 
   /// A form filled with [url], with its folder and tags, which the link has
@@ -107,10 +125,7 @@ class LinkFormBloc extends Bloc<LinkFormEvent, LinkFormState> {
     if (urlId == null) {
       throw ArgumentError('A saved link always has an id', 'link');
     }
-    final folder = await urlStore.findFolderById(url.folderId);
-    if (folder == null) {
-      throw FolderNotFoundException(url.folderId);
-    }
+    final folder = await _findFolder(url.folderId);
     final tags = await urlStore.findTagsForUrlId(urlId);
     return LinkFormSuccessState.forSavedLink(url, folder: folder, tags: tags);
   }
