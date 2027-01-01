@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:keep_links/common/widgets/add_fab.dart';
 import 'package:keep_links/common/widgets/url_cards_sliver.dart';
 import 'package:keep_links/common/widgets/url_search_bar.dart';
 import 'package:keep_links/common/widgets/tag_filter_chips.dart';
@@ -38,13 +39,19 @@ class ShowUrlPage extends StatelessWidget {
         urlStore: GetIt.instance.get<UrlStore>(),
         previewImageStorage: GetIt.instance.get<PreviewImageStorage>(),
       )..add(const OnInitEvent()),
-      child: ShowUrlView(folderName: folderName),
+      child: ShowUrlView(folderId: folderId, folderName: folderName),
     );
   }
 }
 
 class ShowUrlView extends StatelessWidget {
-  const ShowUrlView({super.key, required this.folderName});
+  const ShowUrlView({
+    super.key,
+    required this.folderId,
+    required this.folderName,
+  });
+
+  final int folderId;
 
   /// Shown as the title.
   final String folderName;
@@ -56,6 +63,10 @@ class ShowUrlView extends StatelessWidget {
     return Scaffold(
       backgroundColor: KeepLinksTheme.secondaryLight,
       appBar: _buildAppBar(context),
+      floatingActionButton: AddFab(
+        tooltip: 'Add link',
+        onPressed: () => _openLinkForm(context),
+      ),
       body: SafeArea(
         top: false,
         child: BlocBuilder<ShowUrlBloc, ShowUrlState>(
@@ -152,12 +163,17 @@ class ShowUrlView extends StatelessWidget {
           )
         else
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(_spacing, 0, _spacing, _spacing),
+            padding: const EdgeInsets.fromLTRB(
+              _spacing,
+              0,
+              _spacing,
+              AddFab.size + kFloatingActionButtonMargin * 2,
+            ),
             sliver: UrlCardsSliver(
               urls: state.urls,
               viewMode: state.viewMode,
               imagePathOf: (url) => _imagePathOf(context, url),
-              onTap: (url) => _openLinkForm(context, url),
+              onTap: (url) => _openLinkForm(context, link: url),
             ),
           ),
       ],
@@ -230,10 +246,14 @@ class ShowUrlView extends StatelessWidget {
     );
   }
 
-  /// Opens the link to edit it or move it to the trash. The list updates by
-  /// itself through the links stream.
-  void _openLinkForm(BuildContext context, Url url) {
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => LinkFormPage(url: url)));
+  /// Opens [link] to edit it or move it to the trash, or an empty form for a
+  /// new link in this folder. The list updates by itself through the links
+  /// stream.
+  void _openLinkForm(BuildContext context, {Url? link}) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LinkFormPage(url: link, initialFolderId: folderId),
+      ),
+    );
   }
 }
